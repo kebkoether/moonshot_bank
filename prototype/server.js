@@ -30,6 +30,7 @@ const { getTickerPrices } = require("./lib/price-ticker");
 const { cleanLabel } = require("./lib/sanitize");
 const { classicSupply } = require("./lib/horizon-supply");
 const historyExport = require("./lib/history-export");
+const { xlmAvailable } = require("./lib/xlm-available");
 
 const app = express();
 // Railway/Cloudflare terminate TLS one hop in front of us. Without this,
@@ -360,9 +361,9 @@ app.get("/api/v1/account/:address", async (req, res) => {
       const amount = parseFloat(bal.balance);
 
       if (bal.asset_type === "native") {
-        const reserved =
-          (2 + account.subentry_count * 0.5 + account.num_sponsoring * 0.5 - account.num_sponsored * 0.5);
-        const available = Math.max(0, amount - reserved);
+        // reserved: the minimum balance; inOffers: XLM in open DEX offers.
+        // available: what a payment can send.
+        const { reserved, inOffers, available } = xlmAvailable(account, bal);
         const valueUSD = amount * xlmPrice.usd;
         totalValueUSD += valueUSD;
 
@@ -370,8 +371,9 @@ app.get("/api/v1/account/:address", async (req, res) => {
           type: "native",
           asset: { code: "XLM", issuer: null, domain: "stellar.org", logo: null },
           balance: bal.balance,
-          available: available.toFixed(7),
-          reserved: reserved.toFixed(7),
+          available,
+          reserved,
+          inOffers,
           valueUSD: valueUSD,
           price: xlmPrice,
         });
@@ -1890,8 +1892,6 @@ async function fetchPortfolioForScheduler(address) {
     const amount = parseFloat(bal.balance);
 
     if (bal.asset_type === "native") {
-      const reserved =
-        (2 + account.subentry_count * 0.5 + account.num_sponsoring * 0.5 - account.num_sponsored * 0.5);
       const valueUSD = amount * xlmPrice.usd;
       totalValueUSD += valueUSD;
       balances.push({

@@ -6846,7 +6846,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           <div class="stat-card">
             <div class="stat-label">XLM Balance</div>
             <div class="stat-value">${xlmBal ? fmt(parseFloat(xlmBal.balance), 2) : "0"}</div>
-            <div class="stat-sub">Available: ${xlmBal ? xlmBal.available : "0"}</div>
+            <div class="stat-sub" title="What a payment can send: the balance less the minimum the network holds back (1 XLM, plus 0.5 XLM for each trustline, offer, signer and data entry) and less XLM in open offers.">Available: ${xlmBal ? xlmBal.available : "0"}${xlmBal && parseFloat(xlmBal.inOffers) > 0 ? ` · ${fmt(parseFloat(xlmBal.inOffers), 2)} in offers` : ""}</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">XLM Price</div>
