@@ -103,16 +103,10 @@ function parseStellarToml(text) {
   return out;
 }
 
-async function fetchWithTimeout(url, ms) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), ms);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, redirect: "follow" });
-    return res;
-  } finally {
-    clearTimeout(t);
-  }
-}
+// home_domain is whatever the issuer set, so the toml is fetched from the
+// public internet only (no localhost or private addresses, https, redirects
+// checked): see lib/safe-fetch.js.
+const safeFetch = require("./safe-fetch");
 
 async function fetchToml(domain) {
   if (!domain) return null;
@@ -121,7 +115,7 @@ async function fetchToml(domain) {
 
   const url = `https://${domain}/.well-known/stellar.toml`;
   try {
-    const res = await fetchWithTimeout(url, TOML_FETCH_TIMEOUT_MS);
+    const res = await safeFetch.publicFetch(url, { timeoutMs: TOML_FETCH_TIMEOUT_MS, maxBytes: 256 * 1024 });
     if (!res.ok) {
       tomlCache.set(domain, { toml: null, ts: Date.now() });
       return null;
