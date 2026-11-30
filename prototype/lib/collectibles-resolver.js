@@ -87,6 +87,7 @@ const METADATA_CONCURRENCY = 8;
 // repeat views.
 const METADATA_CACHE_TTL_MS = 60 * 60 * 1000;
 const metadataCache = new Map();
+const safeFetch = require("./safe-fetch");
 
 async function fetchWithTimeout(url, ms, init = {}) {
   const ctrl = new AbortController();
@@ -111,7 +112,9 @@ async function fetchTokenMetadata(tokenUri) {
 
   let metadata = null;
   try {
-    const res = await fetchWithTimeout(tokenUri, METADATA_TIMEOUT_MS);
+    // token_uri is set by the NFT's contract: fetched from the public
+    // internet only (see lib/safe-fetch.js).
+    const res = await safeFetch.publicFetch(tokenUri, { timeoutMs: METADATA_TIMEOUT_MS, maxBytes: 512 * 1024 });
     if (res.ok) {
       const ct = res.headers.get("content-type") || "";
       if (ct.includes("application/json") || ct.includes("text/plain")) {
