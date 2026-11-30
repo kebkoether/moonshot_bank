@@ -23,6 +23,7 @@ const PhoenixAdapter = require("./lib/adapters/phoenix");
 const snapshotScheduler = require("./lib/snapshot-scheduler");
 const rwaYieldFetcher = require("./lib/rwa-yield-fetcher");
 const K2Adapter = require("./lib/adapters/k2");
+const ClassicPoolsAdapter = require("./lib/adapters/classic-pools");
 const defiExplorer = require("./lib/defi-explorer");
 const { dropFallbackLpDuplicates } = require("./lib/lp-duplicates");
 const fxEfficiency = require("./lib/fx-efficiency");
@@ -171,6 +172,8 @@ const PROTOCOL_ADAPTERS = [
   PhoenixAdapter,
   LPDiscoveryAdapter,
   LPPositionsAdapter,
+  // Stellar's built-in AMM pools: the wallet's pool-share trustlines.
+  ClassicPoolsAdapter,
 ];
 
 // Query every configured protocol adapter for a wallet's DeFi positions —
