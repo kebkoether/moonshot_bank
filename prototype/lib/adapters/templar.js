@@ -298,7 +298,9 @@ async function _borrowPosition(p, byId, names, priceCtx) {
     vaultName: `Templar · ${names.get(p.marketId) || `${coll.symbol}/${bor.symbol}`} loan`,
     receiptSymbol: coll.symbol,
     deposited: { amount: _fmt(collateral), asset: coll.symbol },
-    borrow: { amount: _fmt(debt), asset: bor.symbol, valueUSD: debtUSD, apy: Number.isFinite(p.apy) ? p.apy * 100 : null },
+    // Templar names it apy, but documents it as the market's current borrow
+    // APR: its rate curve at today's utilisation, not compounded.
+    borrow: { amount: _fmt(debt), asset: bor.symbol, valueUSD: debtUSD, apr: Number.isFinite(p.apy) ? p.apy * 100 : null },
     yield: { accrued: null, asset: bor.symbol, apy: null },
     valueUSD: (pc == null ? 0 : collateral * pc) - debtUSD,
   };

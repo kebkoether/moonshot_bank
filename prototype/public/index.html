@@ -7256,20 +7256,28 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           const yieldText = pos.yield && pos.yield.accrued != null
             ? `${escapeHtml(String(pos.yield.accrued))} ${escapeHtml(String(pos.yield.asset))}`
             : "—";
+          // A loan earns nothing: it shows what it costs, the market's
+          // current borrow APR (Templar's figure; the interest is in the debt).
+          const rateCells = pos.borrow
+            ? `<div class="defi-detail-item" title="The market's current borrow rate, a yearly rate before compounding. It moves with how much of the market is lent out; interest is added to the debt as it accrues.">
+                 <div class="defi-detail-label">Borrow APR</div>
+                 <div class="defi-detail-value" style="color:var(--red)">${Number.isFinite(pos.borrow.apr) ? fmt(pos.borrow.apr, 2) + "%" : "—"}</div>
+               </div>`
+            : `<div class="defi-detail-item">
+                 <div class="defi-detail-label">Yield Earned</div>
+                 <div class="defi-detail-value" style="color:var(--green)">${yieldText}</div>
+               </div>
+               <div class="defi-detail-item">
+                 <div class="defi-detail-label">APY</div>
+                 <div class="defi-detail-value">${pos.yield.apy ? fmt(pos.yield.apy) + "%" : "—"}</div>
+               </div>`;
           html += `
             <div class="defi-detail-item">
               <div class="defi-detail-label">${collateralLabel}</div>
               <div class="defi-detail-value">${depositedText}</div>
             </div>
             ${borrowRow}
-            <div class="defi-detail-item">
-              <div class="defi-detail-label">Yield Earned</div>
-              <div class="defi-detail-value" style="color:var(--green)">${yieldText}</div>
-            </div>
-            <div class="defi-detail-item">
-              <div class="defi-detail-label">APY</div>
-              <div class="defi-detail-value">${pos.yield.apy ? fmt(pos.yield.apy) + "%" : "—"}</div>
-            </div>
+            ${rateCells}
           `;
         } else if (pos.type === "locked") {
           // AQUA locked for ICE: claimable balances only this wallet can
