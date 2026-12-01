@@ -29,14 +29,12 @@ const addr = () => Keypair.random().publicKey();
 const labelOf = (a) =>
   historyDb.db.prepare("SELECT label FROM tracked_wallets WHERE address = ?").get(a)?.label;
 
-test("VECTOR 1 (write): PATCH /wallets cannot store a payload label", async () => {
+test("VECTOR 1 (write): PATCH /wallets no longer exists, so it can't store a label at all", async () => {
   const a = addr();
   historyDb.trackWallet(a);
   const res = await request(app, "PATCH", `/api/v1/wallets/${a}`, { body: { label: PAYLOAD } });
-  assert.equal(res.status, 200, res.raw);
-  const stored = labelOf(a);
-  assert.ok(!stored.includes("<"), `stored: ${JSON.stringify(stored)}`);
-  assert.ok(!stored.includes(">"), `stored: ${JSON.stringify(stored)}`);
+  assert.equal(res.status, 404);
+  assert.equal(labelOf(a), null);
 });
 
 test("VECTOR 1 (write): POST /wallets cannot store a payload label", async () => {

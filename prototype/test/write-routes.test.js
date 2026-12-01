@@ -233,9 +233,14 @@ test("GET /api/v1/account/:address rejects malformed addresses", async () => {
   assert.equal(res.status, 400);
 });
 
-test("PATCH /api/v1/wallets/:address validates the address", async () => {
-  const res = await request(app, "PATCH", "/api/v1/wallets/not-an-address", { body: { label: "x" } });
-  assert.equal(res.status, 400);
+test("PATCH /api/v1/wallets/:address is gone: nothing called it and nothing reads the label", async () => {
+  const bad = await request(app, "PATCH", "/api/v1/wallets/not-an-address", { body: { label: "x" } });
+  assert.equal(bad.status, 404);
+  const a = addr();
+  historyDb.trackWallet(a, "mainnet", "theirs");
+  const res = await request(app, "PATCH", `/api/v1/wallets/${a}`, { body: { label: "mine" } });
+  assert.equal(res.status, 404);
+  assert.equal(walletRow(a).label, "theirs");
 });
 
 test("sameOriginOnly accepts Sec-Fetch-Site and rejects a foreign origin", async () => {

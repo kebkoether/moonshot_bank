@@ -98,6 +98,16 @@ function runMigrations(database = db) {
   CREATE INDEX IF NOT EXISTS idx_snapshots_address_time
     ON portfolio_snapshots(address, snapshot_at);
 
+  -- Which browsers saved which wallet. A browser keeps a random "saver" id
+  -- (128 bits, in localStorage); removing a wallet drops only its own row,
+  -- and the wallet stops being tracked once no browser has it saved.
+  CREATE TABLE IF NOT EXISTS wallet_savers (
+    address TEXT NOT NULL,
+    saver TEXT NOT NULL,
+    saved_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (address, saver)
+  );
+
   CREATE TABLE IF NOT EXISTS token_snapshots (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     snapshot_id INTEGER NOT NULL,
@@ -497,6 +507,38 @@ function untrackWallet(address) {
   stmts.disableTracking.run(address);
 }
 
+// A browser's saver id: 32 lowercase hex characters (128 random bits).
+const SAVER_RE = /^[0-9a-f]{32}$/;
+
+/**
+ * A browser saved a wallet: track it, and remember that this saver has it.
+ * Without a saver (an older client) it's tracked with no owner, as before.
+ */
+function saveWallet(address, saver = null, label = null, network = "mainnet") {
+  if (saver != null && !SAVER_RE.test(String(saver))) throw new Error("Invalid saver id");
+  trackWallet(address, network, label);
+  if (saver != null) {
+    db.prepare("INSERT OR IGNORE INTO wallet_savers (address, saver) VALUES (?, ?)").run(address, saver);
+  }
+}
+
+/**
+ * A browser removed a wallet: forget that this saver has it, and stop
+ * tracking it once no saver does. A saver that never saved it changes
+ * nothing, so nobody can stop the snapshots another browser asked for.
+ * Returns { removed, tracked }.
+ */
+function unsaveWallet(address, saver) {
+  if (!ADDRESS_RE.test(String(address || ""))) throw new Error("Invalid Stellar address");
+  if (!SAVER_RE.test(String(saver || ""))) throw new Error("Invalid saver id");
+  const removed = db.prepare("DELETE FROM wallet_savers WHERE address = ? AND saver = ?").run(address, saver).changes > 0;
+  if (removed) {
+    const left = db.prepare("SELECT COUNT(*) AS n FROM wallet_savers WHERE address = ?").get(address).n;
+    if (left === 0) untrackWallet(address);
+  }
+  return { removed, tracked: isTracked(address) };
+}
+
 /**
  * Check if a wallet is being tracked.
  */
@@ -865,6 +907,9 @@ module.exports = {
   _markBackfillRun,
   trackWallet,
   untrackWallet,
+  saveWallet,
+  unsaveWallet,
+  SAVER_RE,
   setTier,
   isTracked,
   getTrackedWallets,
