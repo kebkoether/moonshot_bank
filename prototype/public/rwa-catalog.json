@@ -23,6 +23,7 @@
         {
           "code": "BENJI",
           "issuer": "GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5",
+          "peg": "USD",
           "issuerName": "Franklin Templeton",
           "issuerUrl": "https://www.franklintempleton.com/articles/strategist-views/putting-our-money-market-fund-on-the-blockchain",
           "description": "The Franklin OnChain U.S. Government Money Fund (FOBXX) is the first U.S.-registered mutual fund to use a public blockchain for transactions and shareholder ownership. Each BENJI token represents one share of the fund, which invests in U.S. government securities, cash, and repurchase agreements.",
@@ -319,6 +320,7 @@
         {
           "code": "WTGX",
           "issuer": "GDMBNMFJ3TRFLASJ6UGETFME3PJPNKPU24C7KFDBEBPQFG2CI6UC3JG6",
+          "peg": "USD",
           "issuerName": "WisdomTree",
           "issuerUrl": "https://www.wisdomtree.com/investments/digital-funds/money-market/wtgxx",
           "description": "Tokenized shares of the WisdomTree Treasury Money Market Digital Fund (WTGXX; called the WisdomTree Government Money Market Digital Fund until November 2025), an SEC-registered money market fund that aims to keep a stable $1.00 NAV. The fund's transfer agent keeps the official share register; the Stellar token is its on-chain record, and WisdomTree issues the same fund on Ethereum, Base, Arbitrum, Avalanche, Optimism, Plume and Solana.",
@@ -902,6 +904,7 @@
           "code": "PYUSD",
           "contractId": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
           "classicIssuer": "GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+          "peg": "USD",
           "issuerName": "PayPal / Paxos",
           "issuerUrl": "https://www.paypal.com/digital-wallet/digital-currencies/pyusd",
           "description": "PayPal USD, a regulated USD stablecoin issued by Paxos Trust. Fully backed by USD deposits, U.S. Treasuries, and similar cash equivalents.",
@@ -932,6 +935,7 @@
         {
           "code": "USDT0",
           "issuer": "GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q",
+          "peg": "USD",
           "issuerName": "Tether / Everdawn Labs (USDT0)",
           "issuerUrl": "https://usdt0.to",
           "description": "USDT0 is the omnichain deployment of Tether's USDT, operated by Everdawn Labs and backed 1:1 by USDT locked on Ethereum. The Stellar deployment is a classic Stellar asset bridged through the USDT0 mesh; a Soroban SAC wrapper (CBSJZEIO…R26YF) is also live for smart-contract use.",
@@ -1065,6 +1069,7 @@
         {
           "code": "EURC",
           "issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+          "peg": "EUR",
           "issuerName": "Circle",
           "issuerUrl": "https://www.circle.com/en/eurc",
           "description": "Circle's EUR-backed stablecoin, fully reserved with cash and short-dated euro-area government debt held with regulated financial institutions.",
@@ -1130,6 +1135,7 @@
           "code": "EURCV",
           "contractId": "CANKBYNNAYKEZXLB655F2UPNTAZFK5HILZUXL7ZTFR3NF6LKDSVY7KFH",
           "classicIssuer": "GCEYGIVOLAVBF2TG2RUSGTUJCIN75KEX3NGLMY4VPL4GFE5L355AXW3G",
+          "peg": "EUR",
           "issuerName": "SG Forge",
           "issuerUrl": "https://www.sgforge.com/product/eur-coinvertible",
           "description": "Societe Generale-Forge's EUR Coin Vertible, a MiCAR-compliant EUR stablecoin issued by a regulated French electronic money institution.",
