@@ -1648,6 +1648,7 @@
     .tx-type.default { background: var(--bg-hover); color: var(--text-secondary); }
 
     .tx-details { color: var(--text-secondary); font-size: 13px; }
+    .lookalike-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(239,68,68,0.15); color: var(--red); cursor: help; white-space: nowrap; }
     .tx-details strong { color: var(--text-primary); }
     .tx-amount { font-weight: 600; text-align: right; }
     .tx-time { color: var(--text-muted); font-size: 12px; text-align: right; white-space: nowrap; }
@@ -7784,10 +7785,10 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         if (tx.type === "payment") {
           const dir = tx.to === currentData.address ? "from" : "to";
           const other = dir === "from" ? tx.from : tx.to;
-          details = `<strong>${dir}</strong> ${shortenAddr(other)}`;
+          details = `<strong>${dir}</strong> ${shortenAddr(other)}${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.amount)} ${escapeHtml(tx.assetCode)}`;
         } else if (tx.type === "create_account") {
-          details = `Funded <strong>${shortenAddr(tx.account)}</strong>`;
+          details = `Funded <strong>${shortenAddr(tx.account)}</strong>${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.startingBalance)} XLM`;
         } else if (tx.type === "change_trust") {
           details = `${parseFloat(tx.limit) > 0 ? "Added" : "Removed"} trustline for <strong>${escapeHtml(tx.assetCode)}</strong>`;
@@ -7795,7 +7796,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           details = `${escapeHtml(tx.sellingAsset)} → ${escapeHtml(tx.buyingAsset)}`;
           amount = `${escapeHtml(tx.amount)} @ ${escapeHtml(tx.price)}`;
         } else if (tx.type.startsWith("path_payment")) {
-          details = `Swap ${escapeHtml(tx.sourceAssetCode || "XLM")} → <strong>${escapeHtml(tx.assetCode || "XLM")}</strong>`;
+          details = `Swap ${escapeHtml(tx.sourceAssetCode || "XLM")} → <strong>${escapeHtml(tx.assetCode || "XLM")}</strong>${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.amount)} ${escapeHtml(tx.assetCode || "XLM")}`;
         } else {
           details = tx.type.replace(/_/g, " ");
@@ -7820,6 +7821,21 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
     // one wallet per request; public/history-csv.js builds the file. The tab
     // itself shows only the latest 30.
     const HISTORY_EXPORT_HINT = "One row per balance change (payments, swaps, trades, pool and DeFi transfers, network fees), as far back as Horizon keeps history.";
+
+    // A history row whose other account looks like an address this wallet
+    // paid: the server sends lookalikeOf (lib/lookalike.js: the same last 4
+    // or first 5 characters). The tag's tooltip spells out both addresses,
+    // since the short form can be exactly what the look-alike copied.
+    function lookalikeBadge(tx, me) {
+      if (!tx.lookalikeOf) return "";
+      const funded = tx.type === "create_account";
+      const outgoing = funded ? tx.account !== me : tx.from === me;
+      const other = funded ? (outgoing ? tx.account : tx.funder) : (outgoing ? tx.to : tx.from);
+      const title = outgoing
+        ? `This wallet also paid ${tx.lookalikeOf}, which looks like this address, ${other}: the same first or last characters. One of them may be a look-alike, made to be copied from the history by mistake (address poisoning). Check every character.`
+        : `This address, ${other}, looks like ${tx.lookalikeOf}, which this wallet paid: the same first or last characters. Look-alike addresses send small amounts hoping to be copied from the history by mistake (address poisoning). Check every character.`;
+      return ` <span class="lookalike-badge" title="${escapeHtml(title)}">look-alike</span>`;
+    }
 
     /** The line above the Transactions list about what was left out. */
     function historyHiddenNote(data) {

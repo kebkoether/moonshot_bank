@@ -35,6 +35,7 @@ const { cleanLabel } = require("./lib/sanitize");
 const { classicSupply } = require("./lib/horizon-supply");
 const historyExport = require("./lib/history-export");
 const { xlmAvailable } = require("./lib/xlm-available");
+const { lookalikes } = require("./lib/lookalike");
 
 const app = express();
 // Railway/Cloudflare terminate TLS one hop in front of us. Without this,
@@ -556,6 +557,11 @@ function unsolicitedKind(op, address) {
   return null;
 }
 
+/** The record, with lookalikeOf when its counterparty looks like an address the wallet paid (lib/lookalike.js). */
+function withLookalike(record, marks) {
+  const of = marks.get(record.id);
+  return of ? { ...record, lookalikeOf: of } : record;
+}
 function historyRecord(op) {
   return {
     id: op.id,
@@ -569,7 +575,9 @@ function historyRecord(op) {
       assetCode: op.asset_code || "XLM",
       assetIssuer: op.asset_issuer || null,
     }),
-    ...(op.type === "path_payment_strict_receive" && {
+    // Both kinds of path payment: strict send had none of these, so its row
+    // read "Swap XLM → XLM" with no amount.
+    ...((op.type === "path_payment_strict_receive" || op.type === "path_payment_strict_send") && {
       from: op.from,
       to: op.to,
       amount: op.amount,
@@ -605,16 +613,18 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
     const cursor = req.query.cursor || undefined;
 
     if (req.query.all === "1") {
-      let query = h.operations().forAccount(address).order("desc").limit(limit);
+      // A page of 200 is read so look-alikes can be told from the addresses
+      // paid around them; the first `limit` are shown.
+      let query = h.operations().forAccount(address).order("desc").limit(Math.max(limit, 200));
       if (cursor) query = query.cursor(cursor);
       const operations = await query.call();
-      const history = operations.records.map(historyRecord);
+      const shown = operations.records.slice(0, limit);
+      const marks = lookalikes(operations.records, address);
+      const history = shown.map((op) => withLookalike(historyRecord(op), marks));
       return res.json({
         address,
         count: history.length,
-        cursor: operations.records.length > 0
-          ? operations.records[operations.records.length - 1].paging_token
-          : null,
+        cursor: shown.length > 0 ? shown[shown.length - 1].paging_token : null,
         history,
         hidden: { dust: 0, claimable: 0 },
       });
@@ -624,6 +634,7 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
     // to fill the page. The cursor is the last operation looked at, so the
     // next page picks up right after it.
     const kept = [];
+    const read = []; // every operation on the pages read, for look-alikes
     const hidden = { dust: 0, claimable: 0 };
     let last = null;
     let next = cursor;
@@ -632,6 +643,7 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
       let query = h.operations().forAccount(address).order("desc").limit(200);
       if (next) query = query.cursor(next);
       const page = await query.call();
+      read.push(...page.records);
       for (const op of page.records) {
         last = op;
         const kind = unsolicitedKind(op, address);
@@ -642,7 +654,8 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
       if (page.records.length < 200 || !last) break; // the start of the history
       next = last.paging_token;
     }
-    const history = kept.map(historyRecord);
+    const marks = lookalikes(read, address);
+    const history = kept.map((op) => withLookalike(historyRecord(op), marks));
     res.json({
       address,
       count: history.length,
