@@ -377,6 +377,17 @@ async function dedupSACsAgainstClassicBalances(discoveredTokens, classicBalances
 
 // ── API Routes ────────────────────────────────────────────────────────────────
 
+// A promise started before it's needed, with its outcome caught at once:
+// settled(p) resolves to { value } or { error }; unsettled(r) gives the value
+// back or throws the error, where the code would have awaited p.
+function settled(promise) {
+  return promise.then((value) => ({ value }), (error) => ({ error }));
+}
+function unsettled(r) {
+  if (r.error) throw r.error;
+  return r.value;
+}
+
 // Full portfolio summary
 app.get("/api/v1/account/:address", async (req, res) => {
   try {
@@ -394,6 +405,15 @@ app.get("/api/v1/account/:address", async (req, res) => {
     // meant a burst of single-id calls that rate-limited into fallback
     // prices (the "wrong total on first load" bug).
     await pricingEngine.primeKnownPrices();
+
+    // The Soroban token reads and the DeFi adapters don't need the classic
+    // balances, so they start now and run while the trustlines are priced
+    // (11 s for a wallet with 800 spam trustlines) instead of one after
+    // another after it. Each is settled at once: a read that fails before
+    // it's awaited would otherwise be an unhandled rejection.
+    const sorobanRead = settled(resolveSorobanTokens(address));
+    const discoveryRead = settled(discoverSorobanTokens(address));
+    const defiRead = settled(collectDefiPositions(address, xlmPrice));
 
     // Process balances
     const balances = [];
@@ -465,7 +485,7 @@ app.get("/api/v1/account/:address", async (req, res) => {
     // ── Soroban token balances (SolvBTC, etc.) ──────────────────────────────
     let sorobanTokens = [];
     try {
-      sorobanTokens = await resolveSorobanTokens(address);
+      sorobanTokens = unsettled(await sorobanRead);
       for (const st of sorobanTokens) {
         totalValueUSD += st.valueUSD || 0;
         balances.push(st);
@@ -479,7 +499,7 @@ app.get("/api/v1/account/:address", async (req, res) => {
     // contracts and queries balances. Cached per address (5 min default).
     let discoveredTokens = [];
     try {
-      const rawDiscovered = await discoverSorobanTokens(address);
+      const rawDiscovered = unsettled(await discoveryRead);
       // Deduplicate well-known SAC contracts (XLM SAC, USDC SAC) against the
       // classic balances already in `balances` to avoid showing the same
       // economic asset twice.
@@ -493,9 +513,10 @@ app.get("/api/v1/account/:address", async (req, res) => {
     }
 
     // ── DeFi positions (SushiSwap V3, Solv vaults, etc.) ─────────────────
-    // All protocol adapters queried in parallel with a per-adapter timeout.
+    // All protocol adapters queried in parallel with a per-adapter timeout
+    // (started above).
     const { defiPositions, defiByPool, totalUSD: defiTotalUSD, degraded: defiDegraded } =
-      await collectDefiPositions(address, xlmPrice);
+      unsettled(await defiRead);
     totalValueUSD += defiTotalUSD;
 
     // Sort by value descending
