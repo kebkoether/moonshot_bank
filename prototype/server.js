@@ -28,6 +28,7 @@ const defiExplorer = require("./lib/defi-explorer");
 const { dropFallbackLpDuplicates } = require("./lib/lp-duplicates");
 const fxEfficiency = require("./lib/fx-efficiency");
 const createPublicApiRoutes = require("./lib/public-api-routes");
+const { contractCall } = require("./lib/contract-call");
 const { resolveNfts } = require("./lib/nft-resolver");
 const { resolveSorobanCollectibles } = require("./lib/collectibles-resolver");
 const { getTickerPrices } = require("./lib/price-ticker");
@@ -594,6 +595,8 @@ function historyRecord(op) {
       assetIssuer: op.asset_issuer,
       limit: op.limit,
     }),
+    // A contract call: its row used to read just "invoke host function".
+    ...(op.type === "invoke_host_function" && contractCall(op)),
   };
 }
 
