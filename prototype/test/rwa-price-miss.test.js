@@ -125,7 +125,9 @@ test("CoinGecko refusing after a restart: pegged assets at their peg, the answer
   assert.equal(eurcv.supplyTokens, 15030600);
   assert.equal(eurcv.marketCap, "$15.8M"); // 15,030,600 × 1.05
   assert.equal(eurcv.tvlSource, "Horizon (supply × EUR/USD: no market price just now)");
-  assert.equal(eurcv.marketCapAsOf, "2026-12-01");
+  // The server dates a market cap by the real clock (new Date()), not the
+  // Date.now() this test sets: today's date, whatever day it runs.
+  assert.equal(eurcv.marketCapAsOf, new Date().toISOString().slice(0, 10));
   const benji = r.stats["benji-gbhngl"];
   assert.equal(benji.marketCap, "$1.30B"); // not June's curated $822M
   assert.equal(benji.tvlSource, "Horizon (supply × $1: no market price just now)");
