@@ -72,6 +72,12 @@ app.use(express.static(path.join(__dirname, "public"), {
 const { rateLimitMiddleware } = require("./lib/api-keys");
 app.use("/api/v1", rateLimitMiddleware);
 
+// Every /api/v1/account/:address/... route takes a Stellar account (G…),
+// checked here, checksum included, before any of them runs. A mistyped
+// address gets "Invalid Stellar address" (400) instead of a 500.
+const { requireAccountAddress } = require("./lib/account-address");
+app.use("/api/v1/account/:address", requireAccountAddress);
+
 // Same-origin gate for endpoints we don't want casually integrated by external
 // callers (leaderboards + wallet-tracking POST). The SPA hits these from the
 // same origin so it works transparently; external scrapers/apps get 403.
