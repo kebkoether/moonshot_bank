@@ -7753,15 +7753,29 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (container) await renderPortfolioChart(container);
     }
 
+    /** An API route's JSON. A failed answer throws, with the server's reason when it gave one (the rate limit, Horizon down). */
+    async function loadJson(url) {
+      const res = await fetch(url);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) throw new Error((data && data.error) || "HTTP " + res.status);
+      return data;
+    }
+
+    /** A tab's part that couldn't load, and why. Not cached: showing the tab again retries. */
+    function loadFailedHtml(what, why) {
+      return '<div class="error-banner">Couldn\'t load ' + escapeHtml(what) + (why ? ": " + escapeHtml(why) : ".") + "</div>";
+    }
+
     // ── Render History ────────────────────────────────────────
     async function renderHistory(container) {
       if (!historyData) {
         container.innerHTML = '<div class="loading"><div class="spinner"></div><div style="color:var(--text-secondary)">Loading history...</div></div>';
         try {
-          const res = await fetch(`${API_BASE}/api/v1/account/${currentData.address}/history?limit=30${historyShowAll ? "&all=1" : ""}`);
-          historyData = await res.json();
+          const data = await loadJson(`${API_BASE}/api/v1/account/${currentData.address}/history?limit=30${historyShowAll ? "&all=1" : ""}`);
+          if (!Array.isArray(data.history)) throw new Error("");
+          historyData = data;
         } catch (e) {
-          container.innerHTML = '<div class="error-banner">Failed to load history</div>';
+          container.innerHTML = loadFailedHtml("the history", e.message);
           return;
         }
       }
@@ -7976,39 +7990,46 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
 
     // ── Render NFTs ───────────────────────────────────────────
     async function renderNfts(container) {
-      if (!nftsData) {
+      // A check that failed is retried the next time the tab is shown.
+      if (!nftsData || nftsData.failed.length) {
         container.innerHTML = '<div class="loading"><div class="spinner"></div><div style="color:var(--text-secondary)">Scanning balances and resolving issuer metadata… <br/><span style="font-size:11px">(checking classic assets + Soroban contracts)</span></div></div>';
-        try {
-          // Fire both requests in parallel: SEP-39 classic-asset NFTs and
-          // SEP-50 Soroban-contract NFTs (incl. Meridian Pay).
-          const [classicRes, sorobanRes] = await Promise.all([
-            fetch(`${API_BASE}/api/v1/account/${currentData.address}/nfts`).then((r) => r.json()).catch(() => ({ nfts: [] })),
-            fetch(`${API_BASE}/api/v1/account/${currentData.address}/collectibles`).then((r) => r.json()).catch(() => ({ collections: [] })),
-          ]);
-          nftsData = { classic: classicRes, soroban: sorobanRes };
-        } catch (e) {
-          container.innerHTML = '<div class="error-banner">Failed to load NFTs</div>';
-          return;
-        }
+        // Both checks in parallel: SEP-39 classic-asset NFTs and SEP-50
+        // Soroban-contract NFTs (incl. Meridian Pay). A failed one used to
+        // count as "none": the tab read "No NFTs detected".
+        const [classic, soroban] = await Promise.allSettled([
+          loadJson(`${API_BASE}/api/v1/account/${currentData.address}/nfts`),
+          loadJson(`${API_BASE}/api/v1/account/${currentData.address}/collectibles`),
+        ]);
+        nftsData = {
+          classic: classic.status === "fulfilled" ? classic.value : { nfts: [] },
+          soroban: soroban.status === "fulfilled" ? soroban.value : { collections: [] },
+          failed: [
+            [classic, "classic Stellar assets (SEP-39)"],
+            [soroban, "Soroban smart-contract collections (SEP-50)"],
+          ].filter(([r]) => r.status === "rejected").map(([r, what]) => ({ what, why: r.reason && r.reason.message })),
+        };
       }
 
       const classicNfts = (nftsData.classic && nftsData.classic.nfts) || [];
       const sorobanCollections = (nftsData.soroban && nftsData.soroban.collections) || [];
       const sorobanItemCount = sorobanCollections.reduce((sum, c) => sum + c.count, 0);
       const totalCount = classicNfts.length + sorobanItemCount;
+      const failedNotes = nftsData.failed.map((f) => loadFailedHtml(f.what, f.why)).join("");
 
       if (totalCount === 0) {
-        container.innerHTML = `
+        const checked = ["classic Stellar assets (SEP-39)", "Soroban smart-contract collections (SEP-50)"]
+          .filter((what) => !nftsData.failed.some((f) => f.what === what));
+        container.innerHTML = failedNotes + (checked.length ? `
           <div class="empty-state">
             No NFTs detected.
             <div style="font-size: 12px; margin-top: 6px;">
-              Checked classic Stellar assets (SEP-39) and Soroban smart-contract collections (SEP-50).
+              Checked ${checked.join(" and ")}.
             </div>
-          </div>`;
+          </div>` : "");
         return;
       }
 
-      let html = "";
+      let html = failedNotes;
 
       // ── Soroban (SEP-50) collections — group by collection ──
       for (const col of sorobanCollections) {
