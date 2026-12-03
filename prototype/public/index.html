@@ -2157,6 +2157,12 @@
 
       /* Home: the whale tables fit with less padding. */
       .whale-table th, .whale-table td { padding: 10px 8px; }
+
+      /* No star background: its 42 stars and two M25 star-cluster images
+         are drawn above the content (a fixed layer at z-index 0 over a page
+         that isn't positioned), so on a phone they sit on the text and the
+         tabs and make them harder to read. */
+      .space-bg { display: none; }
     }
 
     /* ───────────────── Easter egg: Cramer soundboard ─────────────────
