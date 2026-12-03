@@ -40,6 +40,8 @@ test("on a phone (600 px and narrower) the star background isn't shown", () => {
 test("wider screens keep it: the rule is only inside the phone block, and the layer is still on the page", () => {
   let outside = css;
   for (const b of phoneBlocks()) outside = outside.replace(b, "");
+  // A rule for the light theme alone is about the theme, not screen width.
+  outside = outside.replace(/:root\[data-theme="light"\][^{]*\{[^}]*\}/g, "");
   assert.doesNotMatch(outside, HIDE);
   assert.doesNotMatch(outside, /\.space-bg[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/);
   const layer = html.slice(html.indexOf('<div class="space-bg"'), html.indexOf("</div>", html.indexOf('<div class="space-bg"')));
