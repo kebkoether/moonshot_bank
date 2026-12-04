@@ -5498,6 +5498,23 @@
     // list back to the browser.
 
     const WALLETLIST_KEY = "stellarscope.walletList";
+    const SAVER_KEY = "stellarscope.saverId";
+
+    // This browser's saver id: 128 random bits, made once and kept. The
+    // server records which savers saved a wallet, so removing it here drops
+    // only this browser's entry: nobody else can stop the snapshots this
+    // browser asked for, and this browser can't stop theirs.
+    let saverIdCache = null;
+    function saverId() {
+      if (saverIdCache) return saverIdCache;
+      try { saverIdCache = localStorage.getItem(SAVER_KEY); } catch (e) { /* storage blocked */ }
+      if (!/^[0-9a-f]{32}$/.test(saverIdCache || "")) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        saverIdCache = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        try { localStorage.setItem(SAVER_KEY, saverIdCache); } catch (e) { /* this page only */ }
+      }
+      return saverIdCache;
+    }
 
     function loadWalletListLocal() {
       try {
@@ -5548,7 +5565,7 @@
       fetch(`${API_BASE}/api/v1/wallets`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address, network: currentNetwork, label: label || null }),
+        body: JSON.stringify({ address, network: currentNetwork, label: label || null, saver: saverId() }),
       }).catch((e) => console.warn("Server snapshot registration failed (non-fatal):", e));
       return true;
     }
@@ -5559,7 +5576,11 @@
       walletList = walletList.filter(w => w.address !== address);
       saveWalletListLocal(walletList);
       // Fire-and-forget: tell the server too so the DB stays clean.
-      fetch(`${API_BASE}/api/v1/wallets/${address}`, { method: "DELETE" })
+      fetch(`${API_BASE}/api/v1/wallets/${address}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ saver: saverId() }),
+      })
         .catch((e) => console.warn("Server wallet-remove failed (non-fatal):", e));
       await loadMultiWalletPortfolio();
     }

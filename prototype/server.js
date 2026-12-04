@@ -1385,11 +1385,17 @@ app.post("/api/v1/wallets", sameOriginOnly, (req, res) => {
     // `tier` is deliberately NOT read from the body. No client ever sent one,
     // and trackWallet did not validate it — so this route was a way to write an
     // arbitrary tier string, or "premium", onto any address.
-    const { address, label } = req.body || {};
+    const { address, label, saver } = req.body || {};
     if (!validAddress(address)) {
       return res.status(400).json({ error: "Invalid Stellar address" });
     }
-    historyDb.trackWallet(address, "mainnet", label ?? null, "free");
+    // saver: the browser's random id, so that only it can remove what it
+    // saved (DELETE below). Optional: without one the wallet is tracked
+    // with no owner, as before.
+    if (saver != null && !historyDb.SAVER_RE.test(String(saver))) {
+      return res.status(400).json({ error: "Invalid saver id" });
+    }
+    historyDb.saveWallet(address, saver ?? null, label ?? null);
     res.json({ success: true, address });
   } catch (e) {
     console.error("Add wallet error:", e.message);
@@ -1397,36 +1403,28 @@ app.post("/api/v1/wallets", sameOriginOnly, (req, res) => {
   }
 });
 
-// Update a wallet label
-app.patch("/api/v1/wallets/:address", sameOriginOnly, (req, res) => {
-  try {
-    const { address } = req.params;
-    const { label } = req.body || {};
-    // This route wrote any string as the label of any address, with no
-    // validation of either — the stored-XSS write path. Both are checked now,
-    // and the label is filtered before it is stored.
-    if (!validAddress(address)) {
-      return res.status(400).json({ error: "Invalid Stellar address" });
-    }
-    const cleaned = cleanLabel(label);
-    historyDb.db.prepare("UPDATE tracked_wallets SET label = ? WHERE address = ?").run(cleaned, address);
-    res.json({ success: true, address, label: cleaned });
-  } catch (e) {
-    console.error("Update wallet error:", e.message);
-    res.status(500).json({ error: "Failed to update wallet" });
-  }
-});
+// There's no route to change a saved wallet's label. PATCH
+// /api/v1/wallets/:address wrote any label onto any address, unauthenticated;
+// nothing reads the column back (see POST /api/v1/portfolio) and the page
+// never called it.
 
-// Remove a wallet from the portfolio. Same as POST — response echoes only
-// what was removed, never the full list.
+// Remove a wallet from a browser's portfolio. Only the saver that saved it
+// can, and the wallet stays tracked while another browser has it saved. It
+// used to untrack the address for everyone, for any caller: one visitor's
+// "remove" (or a script) stopped the snapshots every other visitor of that
+// wallet had asked for. Same as POST: the response echoes only this wallet.
 app.delete("/api/v1/wallets/:address", sameOriginOnly, (req, res) => {
   try {
     const { address } = req.params;
     if (!validAddress(address)) {
       return res.status(400).json({ error: "Invalid Stellar address" });
     }
-    historyDb.untrackWallet(address);
-    res.json({ success: true, address });
+    const saver = (req.body || {}).saver;
+    if (!historyDb.SAVER_RE.test(String(saver || ""))) {
+      return res.status(400).json({ error: "A saver id is required" });
+    }
+    const { removed } = historyDb.unsaveWallet(address, saver);
+    res.json({ success: true, address, removed });
   } catch (e) {
     console.error("Remove wallet error:", e.message);
     res.status(500).json({ error: "Failed to remove wallet" });
