@@ -3184,6 +3184,12 @@
       letter-spacing: 1px;
       text-align: center;
     }
+
+    /* No star background in the light theme. Its stars are white, so they
+       don't show on a light page, and its two M25 images (blended with
+       "screen", over the content) come out as grey fog on the buttons and
+       cards. */
+    :root[data-theme="light"] .space-bg { display: none; }
   </style>
 </head>
 <body>
