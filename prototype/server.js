@@ -1059,7 +1059,22 @@ const fs = require("fs");
 const RWA_CATALOG_PATH = path.join(__dirname, "public", "rwa-catalog.json");
 const RWA_YIELDS_PATH = path.join(__dirname, "lib", "rwa-yields.json");
 const RWA_STATS_TTL = 5 * 60_000; // 5 min; Horizon supply moves slowly
-let rwaStatsCache = { ts: 0, payload: null };
+// An answer in which a classic asset's supply or price couldn't be read is
+// kept for 30 s, not 5 min, so the next visit asks again. CoinGecko's free
+// tier rate-limits the server's shared IP, often for minutes after a
+// restart: on 2026-12-01 EURCV had no market cap on the tab for over 10
+// minutes after a deploy (and BENJI fell back to June's curated $822M on
+// 2026-11-05), each miss then held for the full 5 minutes.
+const RWA_STATS_MISS_TTL = 30_000;
+let rwaStatsCache = { ts: 0, payload: null, ttl: RWA_STATS_TTL };
+
+// The USD value of one unit of an asset's peg (catalog "peg"), or null.
+// Used only when the asset's market price can't be had (see the route).
+function rwaPegUsd(peg) {
+  if (peg === "USD") return 1;
+  if (peg === "EUR") return rwaYieldFetcher.getStatus().prices.eurUsd || null;
+  return null;
+}
 
 // SOFR is published by the NY Fed once per business day, so caching for
 // 1 hour is plenty. Used to compute YLDS yield (SOFR - 35 bps per Figure).
@@ -1186,8 +1201,8 @@ app.get("/api/v1/defi-explorer/:id", (req, res) => {
 
 app.get("/api/v1/rwa-stats", async (req, res) => {
   // Match the server-side TTL so downstream callers can cache too.
-  res.set("Cache-Control", `public, max-age=${RWA_STATS_TTL / 1000}`);
-  if (rwaStatsCache.payload && Date.now() - rwaStatsCache.ts < RWA_STATS_TTL) {
+  if (rwaStatsCache.payload && Date.now() - rwaStatsCache.ts < rwaStatsCache.ttl) {
+    res.set("Cache-Control", `public, max-age=${rwaStatsCache.ttl / 1000}`);
     return res.json(rwaStatsCache.payload);
   }
   try {
@@ -1202,6 +1217,7 @@ app.get("/api/v1/rwa-stats", async (req, res) => {
     await pricingEngine.primeKnownPrices();
 
     const stats = {};
+    let missed = false; // a classic asset's supply or market price couldn't be read
     for (const cat of (catalog.categories || [])) {
       for (const a of (cat.assets || [])) {
         const slug = rwaSlugServer(a);
@@ -1257,12 +1273,20 @@ app.get("/api/v1/rwa-stats", async (req, res) => {
         const classicIssuer = a.issuer || a.classicIssuer;
         if (classicIssuer && a.code) {
           const live = await fetchClassicMarketCap(a.code, classicIssuer, xlmPrice);
+          if (!live || !live.marketCapUSD) missed = true;
+          // No market price just now (CoinGecko rate-limited, say): an asset
+          // whose value is its peg by design (a stablecoin, a $1-a-share
+          // money fund) is valued at its peg, and says so, as EURAU always
+          // is. Any other keeps whatever the layers above gave it.
+          const pegUsd = live && !live.marketCapUSD ? rwaPegUsd(a.peg) : null;
           if (live) {
             entry.supplyTokens = live.supply;
-            if (live.marketCapUSD) {
-              entry.marketCap = formatBigUSD(live.marketCapUSD);
+            if (live.marketCapUSD || pegUsd) {
+              entry.marketCap = formatBigUSD(live.marketCapUSD || live.supply * pegUsd);
               entry.source = entry.source ? `${entry.source} + Horizon` : "Horizon";
-              entry.tvlSource = "Horizon (supply × price)";
+              entry.tvlSource = live.marketCapUSD
+                ? "Horizon (supply × price)"
+                : `Horizon (supply × ${a.peg === "USD" ? "$1" : `${a.peg}/USD`}: no market price just now)`;
               entry.marketCapAsOf = new Date().toISOString().slice(0, 10);
             }
           }
@@ -1290,7 +1314,9 @@ app.get("/api/v1/rwa-stats", async (req, res) => {
     }
 
     const payload = { stats, asOf: new Date().toISOString() };
-    rwaStatsCache = { ts: Date.now(), payload };
+    const ttl = missed ? RWA_STATS_MISS_TTL : RWA_STATS_TTL;
+    rwaStatsCache = { ts: Date.now(), payload, ttl };
+    res.set("Cache-Control", `public, max-age=${ttl / 1000}`);
     res.json(payload);
   } catch (e) {
     console.error("RWA stats error:", e);
