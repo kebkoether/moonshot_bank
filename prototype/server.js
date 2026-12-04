@@ -2045,6 +2045,15 @@ app.get("/api/v1/portfolio-whales", sameOriginOnly, async (req, res) => {
   });
 });
 
+// security.txt (RFC 9116): where to report a security issue. Served by hand:
+// express.static skips dot-folders like .well-known. /security.txt is the
+// older location some scanners still try. (sendFile serves a .txt as
+// text/plain; charset=utf-8, as the RFC asks.)
+const SECURITY_TXT_PATH = path.join(__dirname, "security.txt");
+app.get(["/.well-known/security.txt", "/security.txt"], (req, res) => {
+  res.sendFile(SECURITY_TXT_PATH);
+});
+
 // Health check
 app.get("/api/health", (req, res) => {
   res.json({
