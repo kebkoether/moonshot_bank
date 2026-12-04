@@ -8044,29 +8044,33 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         container.innerHTML = '<div class="loading"><div class="spinner"></div><div style="color:var(--text-secondary)">Loading claimable balances...</div></div>';
         try {
           const res = await fetch(`${API_BASE}/api/v1/account/${currentData.address}/claimable`);
-          claimableData = await res.json();
+          const data = await res.json();
+          // An error used to be kept as the data, and read "No claimable balances".
+          if (!res.ok || !Array.isArray(data.claimableBalances)) throw new Error(data.error);
+          claimableData = data;
         } catch (e) {
           container.innerHTML = '<div class="error-banner">Failed to load claimable balances</div>';
           return;
         }
       }
 
-      if (!claimableData.claimableBalances || claimableData.claimableBalances.length === 0) {
+      if (claimableData.claimableBalances.length === 0) {
         container.innerHTML = '<div class="empty-state">No claimable balances</div>';
         return;
       }
 
-      let html = '<div class="tx-list">';
+      let html = '<div class="tx-list">' + claimableSummary(claimableData);
       claimableData.claimableBalances.forEach((cb) => {
         const code = escapeHtml(cb.asset.code);
+        const others = cb.claimants.length > 1 ? ` · ${cb.claimants.length} claimants` : "";
         html += `
           <div class="claim-row">
             <div>
               <div class="claim-asset">${code}</div>
               <div class="claim-sponsor">from ${shortenAddr(cb.sponsor)}</div>
             </div>
-            <div style="color: var(--text-muted); font-size: 13px;">
-              ${cb.claimants.length} claimant${cb.claimants.length > 1 ? "s" : ""}
+            <div style="color: ${cb.claim && cb.claim.status === "now" ? "var(--green)" : "var(--text-muted)"}; font-size: 13px;">
+              ${claimText(cb.claim)}${others}
             </div>
             <div class="claim-amount">${fmt(parseFloat(cb.amount))} ${code}</div>
           </div>
@@ -8074,6 +8078,28 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       });
       html += "</div>";
       container.innerHTML = html;
+    }
+
+    // When this wallet can claim a balance. The server reads it from the
+    // wallet's claimant condition (lib/claim-window.js): AQUA locked for ICE,
+    // for one, is claimable only years from now. Dates are UTC days.
+    function claimText(claim) {
+      const day = (iso) => escapeHtml(String(iso || "").slice(0, 10));
+      switch (claim && claim.status) {
+        case "now": return claim.until ? `Claimable until ${day(claim.until)}` : "Claimable now";
+        case "later": return claim.until ? `Claimable ${day(claim.from)} to ${day(claim.until)}` : `Locked until ${day(claim.from)}`;
+        case "expired": return `Expired ${day(claim.until)}`;
+        case "never": return "Not claimable by this wallet";
+        default: return "Conditions apply";
+      }
+    }
+
+    /** The line above the list: how many can be claimed now, and if the list stops short. */
+    function claimableSummary(data) {
+      const list = data.claimableBalances;
+      const now = list.filter((cb) => cb.claim && cb.claim.status === "now").length;
+      const more = data.more ? ` Showing the first ${list.length}; this wallet has more.` : "";
+      return `<div class="history-dust">${now} of ${list.length} claimable now.${more}</div>`;
     }
 
     // ── Render NFTs ───────────────────────────────────────────

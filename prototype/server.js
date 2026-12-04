@@ -756,13 +756,32 @@ app.get("/api/v1/account/:address/history/export", sameOriginOnly, async (req, r
 });
 
 // Claimable balances
+//
+// Up to 1,000 (Horizon's pages of 200); `more` says there are others. Each
+// says when this wallet can claim it (`claim`, lib/claim-window.js): AQUA
+// locked for ICE is listed here too, claimable only years from now.
+const { claimWindow } = require("./lib/claim-window");
+const CLAIMABLE_PAGE = 200;
+const CLAIMABLE_MAX_PAGES = 5;
 app.get("/api/v1/account/:address/claimable", async (req, res) => {
   try {
     const { address } = req.params;
-    const h = getHorizon();
-    const claimable = await h.claimableBalances().claimant(address).limit(50).call();
+    const h = _deps.getHorizon();
+    const records = [];
+    let more = false;
+    let cursor;
+    for (let page = 0; page < CLAIMABLE_MAX_PAGES; page++) {
+      let q = h.claimableBalances().claimant(address).limit(CLAIMABLE_PAGE);
+      if (cursor) q = q.cursor(cursor);
+      const r = await q.call();
+      records.push(...r.records);
+      more = r.records.length === CLAIMABLE_PAGE;
+      if (!more) break;
+      cursor = r.records[r.records.length - 1].paging_token;
+    }
+    const now = Date.now() / 1000;
 
-    const balances = claimable.records.map((cb) => ({
+    const balances = records.map((cb) => ({
       id: cb.id,
       amount: cb.amount,
       asset: cb.asset === "native"
@@ -776,10 +795,11 @@ app.get("/api/v1/account/:address/claimable", async (req, res) => {
         destination: c.destination,
         predicate: c.predicate,
       })),
+      claim: claimWindow(cb.claimants.find((c) => c.destination === address)?.predicate, now),
       lastModifiedLedger: cb.last_modified_ledger,
     }));
 
-    res.json({ address, count: balances.length, claimableBalances: balances });
+    res.json({ address, count: balances.length, more, claimableBalances: balances });
   } catch (e) {
     console.error("Claimable balance error:", e.message);
     res.status(500).json({ error: "Failed to fetch claimable balances" });
