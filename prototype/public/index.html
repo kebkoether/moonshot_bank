@@ -1643,7 +1643,7 @@
     .tx-type.payment { background: rgba(59,130,246,0.15); color: var(--blue); }
     .tx-type.create_account { background: rgba(34,197,94,0.15); color: var(--green); }
     .tx-type.change_trust { background: rgba(168,85,247,0.15); color: var(--purple); }
-    .tx-type.manage_sell_offer, .tx-type.manage_buy_offer { background: rgba(234,179,8,0.15); color: var(--yellow); }
+    .tx-type.manage_sell_offer, .tx-type.manage_buy_offer, .tx-type.create_passive_sell_offer { background: rgba(234,179,8,0.15); color: var(--yellow); }
     .tx-type.path_payment_strict_receive, .tx-type.path_payment_strict_send { background: rgba(99,102,241,0.15); color: var(--accent-light); }
     .tx-type.default { background: var(--bg-hover); color: var(--text-secondary); }
 
@@ -7812,7 +7812,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       let html = historyExportBar(currentData.address) + '<div class="tx-list">';
       html += historyHiddenNote(historyData);
       historyData.history.forEach((tx) => {
-        const typeClass = ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(tx.type) ? tx.type : "default";
+        const typeClass = ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "create_passive_sell_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(tx.type) ? tx.type : "default";
         const typeLabel = tx.type.replace(/_/g, " ");
 
         let details = "";
@@ -7828,9 +7828,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           amount = `${escapeHtml(tx.startingBalance)} XLM`;
         } else if (tx.type === "change_trust") {
           details = `${parseFloat(tx.limit) > 0 ? "Added" : "Removed"} trustline for <strong>${escapeHtml(tx.assetCode)}</strong>`;
-        } else if (tx.type === "manage_sell_offer" || tx.type === "manage_buy_offer") {
-          details = `${escapeHtml(tx.sellingAsset)} → ${escapeHtml(tx.buyingAsset)}`;
-          amount = `${escapeHtml(tx.amount)} @ ${escapeHtml(tx.price)}`;
+        } else if (tx.type === "manage_sell_offer" || tx.type === "manage_buy_offer" || tx.type === "create_passive_sell_offer") {
+          ({ details, amount } = offerText(tx));
         } else if (tx.type.startsWith("path_payment")) {
           details = `Swap ${escapeHtml(tx.sourceAssetCode || "XLM")} → <strong>${escapeHtml(tx.assetCode || "XLM")}</strong>${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.amount)} ${escapeHtml(tx.assetCode || "XLM")}`;
@@ -7890,6 +7889,23 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       return `<div class="history-dust" title="Wallets get sent tiny amounts from look-alike addresses, hoping one is copied from the history by mistake (address poisoning). Always check the whole address.">
           Hiding ${parts.join(" and ")}: usually spam, often from look-alike addresses.${none}
           <button class="btn btn-secondary" data-action="toggle-history-dust">Show them</button></div>`;
+    }
+
+    // An offer's row: what it gives → what it wants, and its amount at its
+    // price, each with its asset. A sell offer's amount is of what it sells,
+    // priced in what it buys; a buy offer's is of what it buys, priced in
+    // what it sells (Horizon's fields). An amount of 0 cancels the offer.
+    function offerText(tx) {
+      const sell = escapeHtml(tx.sellingAsset || "XLM");
+      const buy = escapeHtml(tx.buyingAsset || "XLM");
+      const details = `${sell} → ${buy}`;
+      if (!(parseFloat(tx.amount) > 0)) {
+        return { details, amount: tx.offerId && tx.offerId !== "0" ? "Cancelled" : "" };
+      }
+      const amount = tx.type === "manage_buy_offer"
+        ? `${escapeHtml(tx.amount)} ${buy} @ ${escapeHtml(tx.price)} ${sell}`
+        : `${escapeHtml(tx.amount)} ${sell} @ ${escapeHtml(tx.price)} ${buy}`;
+      return { details, amount };
     }
 
     /** key: a wallet's address, or "all" for All Wallets. */

@@ -606,8 +606,11 @@ function historyRecord(op) {
       assetCode: op.asset_code || "XLM",
       sourceAssetCode: op.source_asset_code || "XLM",
     }),
-    ...(op.type === "manage_sell_offer" && {
-      offerId: op.offer_id,
+    // All three kinds of offer. A buy offer's amount is of the asset it buys,
+    // priced in the one it sells (Horizon's fields); a sell offer's and a
+    // passive one's the other way round. A passive offer has no offer id.
+    ...((op.type === "manage_sell_offer" || op.type === "manage_buy_offer" || op.type === "create_passive_sell_offer") && {
+      offerId: op.offer_id ?? null,
       amount: op.amount,
       price: op.price,
       buyingAsset: op.buying_asset_code || "XLM",
