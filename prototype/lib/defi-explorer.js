@@ -33,7 +33,7 @@
  *     threshold) → card only, no pool rows.
  */
 
-const { simulateContractCall, getTokenBalance, getTokenMetadata } = require("./soroban-rpc");
+const { simulateContractCall, getTokenBalanceStrict, getTokenMetadata } = require("./soroban-rpc");
 const pricingEngine = require("./pricing-engine");
 const BlendAdapter = require("./adapters/blend");
 const UpshiftAdapter = require("./adapters/upshift");
@@ -176,6 +176,19 @@ async function _priceToken(contractId) {
     const p = await pricingEngine.priceSorobanToken(contractId);
     return p && Number.isFinite(p.usd) ? p.usd : null;
   } catch { return null; }
+}
+
+// A token's decimals, read once (they never change). A read that fails
+// throws: getTokenMetadata answers 7 when it can't ask, which put an
+// 8-decimal SolvBTC side of a SushiSwap pool at ten times its size.
+const _decimalsCache = new Map();
+async function _decimals(contractId) {
+  if (_decimalsCache.has(contractId)) return _decimalsCache.get(contractId);
+  const raw = await simulateContractCall(contractId, "decimals");
+  const d = raw == null ? NaN : Number(scValToNative(raw));
+  if (!Number.isInteger(d) || d < 0 || d > 38) throw new Error(`no decimals for ${contractId.slice(0, 8)}`);
+  _decimalsCache.set(contractId, d);
+  return d;
 }
 
 async function _tokenSymbol(contractId) {
@@ -357,18 +370,19 @@ async function _sushiPoolUniverse() {
   }
   const found = [];
   // Sequential with a small delay — 144 read-only simulations; keep RPC happy.
+  // The factory answers None for a combo with no pool. A read that fails
+  // throws: treating it as "no pool" left that pool out of the TVL for the
+  // hour the pool list is kept.
   for (const c of combos) {
-    try {
-      const raw = await simulateContractCall(SUSHI_FACTORY, "get_pool", [
-        new Address(SUSHI_TOKENS[c.a]).toScVal(),
-        new Address(SUSHI_TOKENS[c.b]).toScVal(),
-        nativeToScVal(c.fee, { type: "u32" }),
-      ]);
-      const addr = scValToNative(raw);
-      if (addr && String(addr).startsWith("C")) {
-        found.push({ pair: [c.a, c.b], fee: c.fee, address: addr });
-      }
-    } catch { /* no pool at this combo */ }
+    const raw = await simulateContractCall(SUSHI_FACTORY, "get_pool", [
+      new Address(SUSHI_TOKENS[c.a]).toScVal(),
+      new Address(SUSHI_TOKENS[c.b]).toScVal(),
+      nativeToScVal(c.fee, { type: "u32" }),
+    ]);
+    const addr = raw == null ? null : scValToNative(raw);
+    if (addr && String(addr).startsWith("C")) {
+      found.push({ pair: [c.a, c.b], fee: c.fee, address: addr });
+    }
     await _sleep(50);
   }
   if (found.length > 0) _sushiUniverse = { pools: found, ts: now };
@@ -380,32 +394,35 @@ async function fetchSushi() {
   const pools = [];
   let totalTvl = 0;
 
+  // Every read is strict: a balance or decimals read that fails throws
+  // (getTokenBalance answered "0" when it couldn't ask), and a pool that
+  // couldn't be read fails the whole refresh below. The last good TVL is
+  // then served, marked stale, rather than a total with a side or a pool
+  // missing.
   const rows = await _parallelMap(universe, async (u) => {
     const [symA, symB] = u.pair;
     const [balARaw, balBRaw] = await Promise.all([
-      getTokenBalance(SUSHI_TOKENS[symA], u.address),
-      getTokenBalance(SUSHI_TOKENS[symB], u.address),
+      getTokenBalanceStrict(SUSHI_TOKENS[symA], u.address),
+      getTokenBalanceStrict(SUSHI_TOKENS[symB], u.address),
     ]);
     const [priceA, priceB] = await Promise.all([
       _priceToken(SUSHI_TOKENS[symA]),
       _priceToken(SUSHI_TOKENS[symB]),
     ]);
-    // All Sushi-bundled tokens are 7-dec SACs except Solv (8) — read decimals
-    // properly via metadata to stay correct.
-    const [metaA, metaB] = await Promise.all([
-      getTokenMetadata(SUSHI_TOKENS[symA]).catch(() => null),
-      getTokenMetadata(SUSHI_TOKENS[symB]).catch(() => null),
+    // All Sushi-bundled tokens are 7-dec SACs except Solv (8).
+    const [decA, decB] = await Promise.all([
+      _decimals(SUSHI_TOKENS[symA]),
+      _decimals(SUSHI_TOKENS[symB]),
     ]);
-    const decA = metaA?.decimals ?? 7;
-    const decB = metaB?.decimals ?? 7;
-    const amtA = Number(balARaw || 0n) / 10 ** decA;
-    const amtB = Number(balBRaw || 0n) / 10 ** decB;
+    const amtA = Number(balARaw) / 10 ** decA;
+    const amtB = Number(balBRaw) / 10 ** decB;
     const tvl = (priceA ? amtA * priceA : 0) + (priceB ? amtB * priceB : 0);
     return { ...u, symA, symB, tvl };
   });
+  const unread = rows.filter((r) => !r).length;
+  if (unread > 0) throw new Error(`${unread} of ${rows.length} SushiSwap pools couldn't be read`);
 
   for (const r of rows) {
-    if (!r) continue;
     totalTvl += r.tvl;
     const feePct = r.fee / 10000;
     pools.push({
@@ -620,17 +637,14 @@ async function fetchSentora() {
   const pools = [];
   let totalTvl = 0;
   for (const v of SENTORA_VAULTS) {
-    let tvl = 0;
-    try {
-      const balRaw = await getTokenBalance(v.token, v.vault);
-      const meta = await getTokenMetadata(v.token).catch(() => null);
-      const dec = meta?.decimals ?? 7;
-      const amt = Number(balRaw || 0n) / 10 ** dec;
-      const price = (await _priceToken(v.token)) || 0;
-      tvl = amt * price;
-    } catch (e) {
-      continue; // a vault we cannot read is omitted rather than shown as zero
-    }
+    // A read that fails throws, and fails the refresh: the last good TVL is
+    // served, marked stale. (getTokenBalance answered "0" when it couldn't
+    // ask, so a vault showed $0 and the total dropped.)
+    const balRaw = await getTokenBalanceStrict(v.token, v.vault);
+    const dec = await _decimals(v.token);
+    const amt = Number(balRaw) / 10 ** dec;
+    const price = (await _priceToken(v.token)) || 0;
+    const tvl = amt * price;
     totalTvl += tvl;
     pools.push({
       assets: [v.asset],
@@ -1209,6 +1223,8 @@ function getProtocolDetail(id) {
 function _resetForTests() {
   cache.clear();
   _refreshing = false;
+  _decimalsCache.clear();
+  _sushiUniverse = { pools: [], ts: 0 };
 }
 
 module.exports = { start, getSnapshot, getProtocolDetail, refreshOnce, _resetForTests, _setDeadlineForTests, MIN_POOL_TVL_USD };
