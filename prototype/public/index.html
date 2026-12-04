@@ -2116,6 +2116,18 @@
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
+    /* Tablets and narrow windows. The header's one row (logo, search box,
+       buttons, network badge) needs about 1,040 px, so from 769 px up to
+       that its right end stuck out of the window by up to 259 px: the page
+       could be dragged sideways, and an iPad in portrait (810 or 834 px)
+       zoomed the whole page out. Up to 1,100 px (system fonts differ in
+       width) the header wraps, with the search box on a row of its own, as
+       at 768 px. */
+    @media (max-width: 1100px) {
+      .header { flex-wrap: wrap; gap: 12px; }
+      .search-container { margin: 0; order: 3; max-width: 100%; width: 100%; }
+    }
+
     /* A table wider than its card scrolls sideways inside the card. */
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
