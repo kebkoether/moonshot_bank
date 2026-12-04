@@ -6561,6 +6561,38 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       return addr.slice(0, 6) + "..." + addr.slice(-4);
     }
 
+    // A contract call's row in the Transactions tab: the function and the
+    // contract it was called on, and what this wallet sent (−) or received (+),
+    // netted per asset. The server sends the call's XLM and classic-asset
+    // transfers (Horizon's asset_balance_changes); Soroban-only tokens aren't
+    // among them.
+    function contractCallText(tx, me) {
+      if (tx.hostFunction === "create") return { details: "Deployed a contract", amount: "" };
+      if (tx.hostFunction === "upload") return { details: "Uploaded contract code", amount: "" };
+      const details = tx.contractId && tx.contractFunction
+        ? `Called <strong>${escapeHtml(tx.contractFunction)}</strong> on <span title="${escapeHtml(tx.contractId)}">${escapeHtml(shortenAddr(tx.contractId))}</span>`
+        : "Contract call";
+      // Amounts in stroops (Horizon's have 7 decimals), so netting is exact.
+      const stroops = (s) => {
+        const [whole, frac = ""] = String(s).split(".");
+        return BigInt(whole) * 10_000_000n + BigInt((frac + "0000000").slice(0, 7));
+      };
+      const net = new Map();
+      for (const t of tx.transfers || []) {
+        const sign = t.to === me && t.from !== me ? 1n : t.from === me && t.to !== me ? -1n : 0n;
+        if (!sign || !/^\d+(\.\d+)?$/.test(String(t.amount))) continue;
+        const key = [t.assetCode, t.assetIssuer || ""].join(":");
+        const prev = net.get(key) || { code: t.assetCode, stroops: 0n };
+        net.set(key, { code: prev.code, stroops: prev.stroops + sign * stroops(t.amount) });
+      }
+      const moved = [...net.values()].filter((v) => v.stroops !== 0n).map((v) => {
+        const abs = v.stroops < 0n ? -v.stroops : v.stroops;
+        const text = `${abs / 10_000_000n}.${String(abs % 10_000_000n).padStart(7, "0")}`;
+        return `${v.stroops < 0n ? "−" : "+"}${text} ${escapeHtml(v.code || "?")}`;
+      });
+      return { details, amount: moved.join(" · ") };
+    }
+
     function timeAgo(dateStr) {
       const diff = Date.now() - new Date(dateStr).getTime();
       const mins = Math.floor(diff / 60000);
@@ -7833,6 +7865,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         } else if (tx.type.startsWith("path_payment")) {
           details = `Swap ${escapeHtml(tx.sourceAssetCode || "XLM")} → <strong>${escapeHtml(tx.assetCode || "XLM")}</strong>${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.amount)} ${escapeHtml(tx.assetCode || "XLM")}`;
+        } else if (tx.type === "invoke_host_function") {
+          ({ details, amount } = contractCallText(tx, currentData.address));
         } else {
           details = tx.type.replace(/_/g, " ");
         }
