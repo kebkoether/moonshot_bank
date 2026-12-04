@@ -11,6 +11,7 @@ const profiles = require("./public-profiles");
 const historyDb = require("./history-db");
 const profileAuth = require("./profile-auth");
 const { cleanLabel, cleanDisplayName, cleanBio, cleanEmoji } = require("./sanitize");
+const { requireAccountAddress } = require("./account-address");
 
 // NOTE: this module used to define an htmlEscape() that nothing called. It was
 // left behind when GET /p/:slug stopped rendering HTML server-side and became
@@ -26,6 +27,10 @@ function createRouter(fetchPortfolioFn) {
   // PUBLIC API — open, rate-limited by IP
   // ══════════════════════════════════════════════════════════════════════════
 
+  // Each of these takes a Stellar account (G…), checksum included: anything
+  // else is a 400, as on /api/v1/account/:address (server.js).
+  router.use("/api/v1/public/account/:address", requireAccountAddress);
+
   router.get("/api/v1/public/account/:address", async (req, res) => {
     try {
       const data = await fetchPortfolioFn(req.params.address);
@@ -39,7 +44,13 @@ function createRouter(fetchPortfolioFn) {
         lastUpdated: data.lastUpdated,
       });
     } catch (e) {
-      res.status(500).json({ error: e.message });
+      // As the wallet page's route: an account Horizon doesn't have is a 404,
+      // and other failures don't hand the caller the error's own text.
+      if (e.response && e.response.status === 404) {
+        return res.status(404).json({ error: "Account not found on Stellar network" });
+      }
+      console.error("Public account fetch error:", e.message);
+      res.status(500).json({ error: "Failed to fetch account data" });
     }
   });
 
@@ -418,6 +429,7 @@ a{color:var(--accent)}
   <span class="method get">GET</span><span class="path">/api/v1/public/account/:address/snapshot?date=2026-05-10T14:00:00</span>
   <div class="desc">Get the closest snapshot to a specific date/time.</div>
 </div>
+<p>Each takes a Stellar account address (G…). Anything else, a mistyped one included, gets <code>400</code>. An account that doesn't exist on the network gets <code>404</code> from the first.</p>
 
 <h2>Public profiles</h2>
 <div class="endpoint">
