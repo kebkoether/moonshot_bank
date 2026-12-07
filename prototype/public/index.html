@@ -2165,6 +2165,30 @@
       .tx-details { grid-row: 2; grid-column: 1; overflow-wrap: anywhere; }
       .tx-time { grid-row: 2; grid-column: 2; }
 
+      /* Token rows (the Tokens tabs; time travel's rows keep their layout):
+         a long balance or value can't push the row past the screen (on
+         main, 13 px at 320 px wide with real wallets). The asset column
+         gives way when the numbers need the room, so the numbers stay whole
+         ("473.66 avail" on one line); it has the larger share, so names and
+         issuers fit as before from 375 px up. A word too long for it ends
+         in "…". */
+      .token-list .token-row { grid-template-columns: minmax(0, 3fr) 1fr 1fr; gap: 6px; padding: 12px 10px; }
+      .token-list .token-info { gap: 10px; }
+      .token-list .token-info > div { min-width: 0; }
+      .token-list .token-icon { width: 32px; height: 32px; font-size: 12px; }
+      .token-list .token-name, .token-list .token-issuer { overflow: hidden; text-overflow: ellipsis; }
+      .token-list .token-balance, .token-list .token-value { overflow-wrap: break-word; }
+      .token-list .token-balance-sub { white-space: nowrap; }
+
+      /* Claimable rows: asset and amount on the first line, when it can be
+         claimed below (on main, the amount pushed rows 32 px past a 320 px
+         screen). The amount takes up to half the row and wraps before its
+         asset code. */
+      .claim-row { grid-template-columns: minmax(0, 1fr) fit-content(50%); gap: 4px 12px; padding: 12px; }
+      .claim-row > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+      .claim-amount { grid-row: 1; grid-column: 2; overflow-wrap: anywhere; }
+      .claim-sponsor { overflow: hidden; text-overflow: ellipsis; }
+
       /* Portfolio chart: the range buttons go under the title if need be. */
       .chart-header { flex-wrap: wrap; gap: 8px; }
       .chart-range-btns { max-width: 100%; overflow-x: auto; }
