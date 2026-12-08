@@ -134,7 +134,7 @@
   "address": "GB3JCHJUP6HHZJLN5LKQDRFP2HWSLNXYE2TGWDGBTNXIW6MLVRQXNDBC",
   "lookalikeOf": null,
   "expected": {
-   "text": "Swapped 56.43 XLM for 0.0001482 BTC on Aquarius",
+   "text": "Swapped 56.43 XLM for 0.000148 BTC on Aquarius",
    "protocol": "Aquarius"
   },
   "op": {
@@ -217,7 +217,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Repaid 5,225.19 XLM and withdrew 150.54 EURC of collateral on Blend (Fixed Pool V2)",
+   "text": "Repaid 5,225.19 XLM and withdrew 150.54 EURC of collateral on Blend's Fixed pool",
    "protocol": "Blend"
   },
   "op": {
@@ -280,7 +280,7 @@
   "address": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
   "lookalikeOf": null,
   "expected": {
-   "text": "Borrowed 44.85 USDC on Blend (Fixed Pool V2)",
+   "text": "Borrowed 44.85 USDC on Blend's Fixed pool",
    "protocol": "Blend"
   },
   "op": {
@@ -336,7 +336,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Repaid 1.83 USDC and withdrew 1.83 USDC of collateral on Blend (YieldBlox Pool V2)",
+   "text": "Repaid 1.83 USDC and withdrew 1.83 USDC of collateral on Blend's YieldBlox pool",
    "protocol": "Blend"
   },
   "op": {
@@ -392,7 +392,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Supplied 6.99 USDC as collateral on lending pool CBAKAZ...QWAO",
+   "text": "Added 6.99 USDC as collateral on a lending pool",
    "protocol": null
   },
   "op": {
@@ -448,7 +448,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "Claimed a balance set aside for this account",
+   "text": "Claimed a pending payment",
    "protocol": null
   },
   "op": {
@@ -466,7 +466,7 @@
   "address": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
   "lookalikeOf": null,
   "expected": {
-   "text": "Claimed 0.0002533 XLM from contract CDL5H2...GA2C",
+   "text": "Claimed 0.000253 XLM from a smart contract",
    "protocol": null
   },
   "op": {
@@ -508,7 +508,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "The issuer of ICE took back 0.0986301 ICE from this account",
+   "text": "The ICE issuer took back 0.0986 ICE from this wallet",
    "protocol": null
   },
   "op": {
@@ -529,7 +529,7 @@
   "address": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
   "lookalikeOf": null,
   "expected": {
-   "text": "Received 0.0446076 KALE from contract CBGSBK...KKY3 (called by GB3QSC...IF2K)",
+   "text": "Received 0.0446 KALE from a smart contract",
    "protocol": null
   },
   "op": {
@@ -576,7 +576,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Uploaded contract code",
+   "text": "Uploaded smart contract code",
    "protocol": null
   },
   "op": {
@@ -597,7 +597,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Deposited 9.99 USDC into contract CBIU5Y...X7PY",
+   "text": "Deposited 9.99 USDC into a smart contract",
    "protocol": null
   },
   "op": {
@@ -650,7 +650,7 @@
   "address": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
   "lookalikeOf": null,
   "expected": {
-   "text": "Called \"u\" on contract CDYDS6...NIFV",
+   "text": "Used a smart contract",
    "protocol": null
   },
   "op": {
@@ -684,7 +684,7 @@
   "address": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
   "lookalikeOf": null,
   "expected": {
-   "text": "GDVZIM...FY4D called \"plant\" on contract CDL74R...IGWA and this account sent 0.65 KALE",
+   "text": "In another wallet's smart contract call, this wallet sent 0.65 KALE",
    "protocol": null
   },
   "op": {
@@ -731,7 +731,7 @@
   "address": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
   "lookalikeOf": null,
   "expected": {
-   "text": "Funded a new account GDWRHV...CCFK with 8 XLM",
+   "text": "Created a new wallet GDWRHV...CCFK with 8 XLM",
    "protocol": null
   },
   "op": {
@@ -830,7 +830,7 @@
   "address": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
   "lookalikeOf": null,
   "expected": {
-   "text": "Locked 0.5934355 AQUA until 2031-11-30",
+   "text": "Locked 0.593 AQUA until Nov 30, 2031",
    "protocol": null
   },
   "op": {
@@ -860,7 +860,7 @@
   "address": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
   "lookalikeOf": "GAL2IMMFZQD2MDT4GOMTPFIB6HQSVNY7PZRWELUMJYJTH7JLLZWG2QBH",
   "expected": {
-   "text": "Possible spam: 0.01 XLM from GAL2JC...2QBH, an address that looks like GAL2IM...2QBH, which you paid",
+   "text": "Possible scam: 0.01 XLM from GAL2JC...2QBH, a look-alike of GAL2IM...2QBH, an address you've paid",
    "protocol": null
   },
   "op": {
@@ -880,7 +880,7 @@
   "address": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
   "lookalikeOf": null,
   "expected": {
-   "text": "GCSXBY...LR2X closed its account and moved its XLM here",
+   "text": "GCSXBY...LR2X closed its wallet and moved its XLM here",
    "protocol": null
   },
   "op": {
@@ -898,7 +898,7 @@
   "address": "GAGWF3VFKPC7EUNYHE6UX5OZODILTCDLK4J24BBY7KT5B25QRXRUZUPL",
   "lookalikeOf": null,
   "expected": {
-   "text": "Cancelled an offer to sell XLM for FAKE",
+   "text": "Cancelled an order to sell XLM for FAKE",
    "protocol": null
   },
   "op": {
@@ -925,7 +925,7 @@
   "address": "GAZHTYVGCFXSSPHPHS4UNESGMKVPPUB6G2RI6J4Z5PV5B5AQBBA5STCE",
   "lookalikeOf": null,
   "expected": {
-   "text": "Changed an offer: now offering to sell 3,880 XLM for USDC at 0.1915 USDC each",
+   "text": "Updated an order to sell 3,880 XLM for USDC at 0.1915 USDC each",
    "protocol": null
   },
   "op": {
@@ -952,7 +952,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "Offered to sell 0.01 XLM for USDC at 0.15 USDC each",
+   "text": "Placed an order to sell 0.01 XLM for USDC at 0.15 USDC each",
    "protocol": null
   },
   "op": {
@@ -979,7 +979,7 @@
   "address": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
   "lookalikeOf": null,
   "expected": {
-   "text": "Opened this account with 7 XLM from GBZTIS...2AE6",
+   "text": "This wallet was created by GBZTIS...2AE6 with 7 XLM",
    "protocol": null
   },
   "op": {
@@ -998,7 +998,7 @@
   "address": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
   "lookalikeOf": null,
   "expected": {
-   "text": "GA67ZC...PKEP called \"r\" on contract CASIF6...FVJS; nothing moved in or out of this account",
+   "text": "Included in another wallet's smart contract call, with nothing moving in or out",
    "protocol": null
   },
   "op": {
@@ -1052,7 +1052,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "The issuer of ICE changed this account's permission to hold it",
+   "text": "The ICE issuer changed this wallet's access to ICE",
    "protocol": null
   },
   "op": {
@@ -1078,7 +1078,7 @@
   "address": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
   "lookalikeOf": null,
   "expected": {
-   "text": "Added 0.9999995 XLM and 0.1904493 USDC to the XLM/USDC pool on the Stellar AMM",
+   "text": "Added 1 XLM and 0.19 USDC to the XLM/USDC pool",
    "protocol": "Stellar AMM"
   },
   "op": {
@@ -1126,7 +1126,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "Took 2.59 XLM and 0.2876734 USDC out of the XLM/USDC pool on the Stellar AMM",
+   "text": "Withdrew 2.59 XLM and 0.288 USDC from the XLM/USDC pool",
    "protocol": "Stellar AMM"
   },
   "op": {
@@ -1204,7 +1204,7 @@
   "address": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
   "lookalikeOf": null,
   "expected": {
-   "text": "Sent 0.0000186 USDC to GDBH4I...ILMZ, paying 0.0001 XLM",
+   "text": "Sent 0.0000186 USDC to GDBH4I...ILMZ, paying with 0.0001 XLM",
    "protocol": null
   },
   "op": {
@@ -1230,7 +1230,7 @@
   "address": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
   "lookalikeOf": null,
   "expected": {
-   "text": "Set aside 293.28 upvoteICE for GCCQOT...O5XF to claim",
+   "text": "Sent 293.28 upvoteICE for GCCQOT...O5XF to claim",
    "protocol": null
   },
   "op": {
@@ -1268,7 +1268,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "GDO46C...LDOM set aside 10 XLM for this account to claim",
+   "text": "GDO46C...LDOM sent 10 XLM for this wallet to claim",
    "protocol": null
   },
   "op": {
@@ -1310,7 +1310,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Paid to keep contract data stored longer",
+   "text": "Paid to keep smart contract data stored longer",
    "protocol": null
   },
   "op": {
@@ -1327,7 +1327,7 @@
   "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
   "lookalikeOf": null,
   "expected": {
-   "text": "Possible spam: 0.0000001 XLM from GBXYJ5...5QJC",
+   "text": "Possible spam: a tiny payment of 0.0000001 XLM from GBXYJ5...5QJC",
    "protocol": null
   },
   "op": {
@@ -1347,7 +1347,7 @@
   "address": "GCRPH2WTFPHKC6N26SEWNLCHBQ7EIPN2CBGQO6XR5XPFNXPBGJZWXFNV",
   "lookalikeOf": null,
   "expected": {
-   "text": "Ended an agreement to pay another account's reserves",
+   "text": "Stopped covering a minimum balance",
    "protocol": null
   },
   "op": {
@@ -1364,7 +1364,7 @@
   "address": "GDDQHHSJLW7I5CYUHNUZ5VRYWU3SAOCF66JN3JVIXCWOR2UK5S7REVGV",
   "lookalikeOf": null,
   "expected": {
-   "text": "Swapped 8.82 USDC for 72.37 XLM using contract CBBMQB...BUCV",
+   "text": "Swapped 8.82 USDC for 72.37 XLM",
    "protocol": null
   },
   "op": {
@@ -1431,7 +1431,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "Swapped 0.0908589 XLM for 0.01 USDC",
+   "text": "Swapped 0.0909 XLM for 0.01 USDC",
    "protocol": null
   },
   "op": {
@@ -1507,7 +1507,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "Allowed this account to hold shares of a pool",
+   "text": "Added a pool's shares to this wallet's assets",
    "protocol": null
   },
   "op": {
@@ -1527,7 +1527,7 @@
   "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
   "lookalikeOf": null,
   "expected": {
-   "text": "Stopped allowing this account to hold shares of a pool",
+   "text": "Removed a pool's shares from this wallet's assets",
    "protocol": null
   },
   "op": {
@@ -1601,7 +1601,7 @@
   "address": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
   "lookalikeOf": null,
   "expected": {
-   "text": "Withdrew 0.1400838 USDC from the Sentora USDC vault on Upshift",
+   "text": "Withdrew 0.14 USDC from the Sentora USDC vault on Upshift",
    "protocol": "Upshift"
   },
   "op": {
@@ -1657,7 +1657,7 @@
   "address": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
   "lookalikeOf": null,
   "expected": {
-   "text": "Withdrew 71.99 XLM from contract CA4HTZ...ID2S",
+   "text": "Withdrew 71.99 XLM from a smart contract",
    "protocol": null
   },
   "op": {

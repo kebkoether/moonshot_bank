@@ -1,4 +1,4 @@
-// The Transactions tab's records carry their plain sentence: description,
+// The Transactions tab's records carry their friendly sentence: description,
 // protocol and descriptionRule (lib/describe.js), in both views.
 
 const { request } = require("./helpers");
@@ -59,7 +59,7 @@ test("each record has its sentence, protocol and rule", async () => {
   const { history: rows, hidden } = await history();
   assert.equal(hidden.dust, 1);
   assert.deepEqual(rows.map((r) => r.description), [
-    "Possible spam: 0.01 XLM from GAL2JC...2QBH, an address that looks like GAL2IM...2QBH, which you paid",
+    "Possible scam: 0.01 XLM from GAL2JC...2QBH, a look-alike of GAL2IM...2QBH, an address you've paid",
     "Swapped 200 XLM for 215.48 USDC",
     "Sent 2,000 XLM to GAL2IM...2QBH",
   ]);
@@ -73,7 +73,7 @@ test("each record has its sentence, protocol and rule", async () => {
 test("with hidden rows shown, dust reads as possible spam", async () => {
   const { history: rows } = await history("&all=1");
   assert.equal(rows.length, 4);
-  assert.match(rows[1].description, /^Possible spam: 0\.0000001 XLM from /);
+  assert.match(rows[1].description, /^Possible spam: a tiny payment of 0\.0000001 XLM from /);
   assert.equal(rows[1].descriptionRule, "spam-dust");
   assert.equal(rows[2].description, "Swapped 200 XLM for 215.48 USDC");
 });

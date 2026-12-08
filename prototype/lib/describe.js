@@ -1,14 +1,19 @@
 /**
- * One plain sentence for each operation in a wallet's history, the way a
+ * One friendly sentence for each operation in a wallet's history, the way a
  * person would say it: "Swapped 200 EURC for 215.48 USDC on Aquarius",
- * "Lent 1,000 USDC on Blend (Fixed Pool V2)", "Possible spam: 0.0000001 XLM
- * from GAL2JC...2QBH", for the Transactions tab (GET
+ * "Lent 1,000 USDC on Blend's Fixed pool", "Possible spam: a tiny payment of
+ * 0.0000001 XLM from GBXYJ5...5QJC", for the Transactions tab (GET
  * /api/v1/account/:address/history sends it with each record).
+ *
+ * The words are everyday ones: "wallet", "smart contract", "order",
+ * "pending payment"; never Stellar's own (host function, trustline,
+ * claimable balance). Contract ids stay out of the sentence: the record has
+ * them.
  *
  * describe(op, context) takes a Horizon operation record and returns
  * { text, protocol, rule }:
- * - text: the sentence. Amounts are rounded the way the page rounds them
- *   (2 decimals from 1 up, up to 7 below 1); the exact amounts stay in the
+ * - text: the sentence. Amounts are rounded to read easily (2 decimals from
+ *   1 up, 3 significant digits below 1); the exact amounts stay in the
  *   record's other fields.
  * - protocol: "Blend", "Aquarius", … when the contract is one Stellar Scope
  *   knows (lib/known-contracts.js), else null.
@@ -43,8 +48,18 @@ function toStroops(amount) {
 
 const commas = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-/** The page's rounding: 2 decimals from 1 up (trailing zeros dropped), up to 7 below 1. */
+/** n stroops rounded (half up) to `digits` significant digits, within 7 decimals. */
+function roundSignificant(n, digits) {
+  const len = String(n).length; // digits of the stroop count
+  const drop = len - digits;
+  if (drop <= 0) return n;
+  const unit = 10n ** BigInt(drop);
+  return ((n + unit / 2n) / unit) * unit;
+}
+
+/** For reading: 2 decimals from 1 up (trailing zeros dropped), 3 significant digits below 1. */
 function fmtStroops(n) {
+  if (n < STROOPS) n = roundSignificant(n, 3);
   if (n >= STROOPS) {
     const cents = (n + 50_000n) / 100_000n;
     const frac = String(cents % 100n).padStart(2, "0").replace(/0+$/, "");
@@ -59,15 +74,18 @@ const fmtAmount = (amount) => {
   return n == null ? String(amount) : fmtStroops(n);
 };
 
-/** A price: up to 4 decimals from 1 up, up to 7 below 1. */
+/** A price: 4 significant digits (every whole digit from 1,000 up). */
 function fmtPrice(price) {
   const n = toStroops(price);
   if (n == null) return String(price);
-  if (n < STROOPS) return fmtStroops(n);
-  const t = (n + 500n) / 1000n; // 4 decimals
-  const frac = String(t % 10_000n).padStart(4, "0").replace(/0+$/, "");
-  return commas(t / 10_000n) + (frac ? `.${frac}` : "");
+  const r = n >= 1000n * STROOPS ? ((n + STROOPS / 2n) / STROOPS) * STROOPS : roundSignificant(n, 4);
+  const whole = r / STROOPS;
+  const frac = String(r % STROOPS).padStart(7, "0").replace(/0+$/, "");
+  return commas(whole) + (frac ? `.${frac}` : "");
 }
+
+/** "2031-11-30T00:00:00Z" → "Nov 30, 2031" */
+const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /** The page's short form of an address: GABCDE...WXYZ. */
 const short = (a) => (a && a.length > 12 ? `${a.slice(0, 6)}...${a.slice(-4)}` : String(a || ""));
@@ -138,13 +156,18 @@ function netsOf(transfers, address) {
   return { outs: words(outs), ins: words(ins), outEntries: outs, inEntries: ins, legs };
 }
 
-/** " and sent 100 USDC and received 98 XLM" (or ""). */
-function movedClause({ outs, ins }) {
-  return (outs.length ? ` and sent ${list(outs)}` : "") + (ins.length ? ` and received ${list(ins)}` : "");
-}
+/** ["sent 100 USDC", "received 98 XLM"] */
+const movedWords = ({ outs, ins }) => [outs.length ? `sent ${list(outs)}` : "", ins.length ? `received ${list(ins)}` : ""].filter(Boolean);
 
-/** "Blend (Fixed Pool V2)", "Aquarius". */
-const named = (k) => (k.name ? `${k.protocol} (${k.name})` : k.protocol);
+/** " and sent 100 USDC and received 98 XLM" (or ""). */
+const movedClause = (nets) => movedWords(nets).map((w) => ` and ${w}`).join("");
+
+/** "Blend's Fixed pool" (from "Fixed Pool V2"), "Aquarius". */
+function named(k) {
+  if (!k.name) return k.protocol;
+  const m = /^(.+?) Pool V\d+$/.exec(k.name);
+  return m ? `${k.protocol}'s ${m[1]} pool` : `${k.protocol} (${k.name})`;
+}
 
 /** "the Sentora USDC vault on Upshift", "the Sentora XLM Vault". */
 function vaultPhrase(k) {
@@ -159,7 +182,7 @@ function vaultPhrase(k) {
 const BLEND_REQUESTS = {
   0: { verb: "lent", dir: "out" },
   1: { verb: "withdrew", dir: "in" },
-  2: { verb: "supplied", dir: "out", tail: " as collateral" },
+  2: { verb: "added", dir: "out", tail: " as collateral" },
   3: { verb: "withdrew", dir: "in", tail: " of collateral" },
   4: { verb: "borrowed", dir: "in" },
   5: { verb: "repaid", dir: "out" },
@@ -238,7 +261,7 @@ function blendSentence(op, call, nets, requests, where, passphrase) {
     const n = uses.get(r.address) === 1 && moved.has(`${r.address}:${t.dir}`)
       ? moved.get(`${r.address}:${t.dir}`)
       : info ? requestStroops(r.amount, info.decimals) : null;
-    const what = info ? `${n != null ? `${fmtStroops(n)} ` : ""}${info.label}` : `a token (${short(r.address)})`;
+    const what = info ? `${n != null ? `${fmtStroops(n)} ` : ""}${info.label}` : "a token";
     return `${t.verb} ${what}${t.tail || ""}`;
   });
   // An auction's own sentence says nothing of what moved: add it, unless
@@ -255,13 +278,13 @@ function blendSentence(op, call, nets, requests, where, passphrase) {
 function describeCall(op, ctx) {
   const { address } = ctx;
   const call = contractCall(op);
-  if (call.hostFunction === "create") return result("Created a new contract", "deploy");
-  if (call.hostFunction === "upload") return result("Uploaded contract code", "deploy");
+  if (call.hostFunction === "create") return result("Created a new smart contract", "deploy");
+  if (call.hostFunction === "upload") return result("Uploaded smart contract code", "deploy");
   const fn = call.contractFunction || "";
   const nets = netsOf(call.transfers, address);
   const k = knownContract(call.contractId);
   const byOther = op.source_account && op.source_account !== address;
-  const contract = `contract ${short(call.contractId)}`;
+  const contract = "a smart contract";
 
   if (k && !byOther) {
     const where = named(k);
@@ -282,7 +305,7 @@ function describeCall(op, ctx) {
         return result(`Added ${nets.outs.length ? list(nets.outs) : "tokens"} to a pool on ${where}`, "amm-deposit", k.protocol);
       }
       if (/^(withdraw|remove_liquidity)/.test(fn)) {
-        return result(`Took ${nets.ins.length ? list(nets.ins) : "tokens"} out of a pool on ${where}`, "amm-withdraw", k.protocol);
+        return result(`Withdrew ${nets.ins.length ? list(nets.ins) : "tokens"} from a pool on ${where}`, "amm-withdraw", k.protocol);
       }
       if (/^claim/.test(fn)) {
         return result(nets.ins.length ? `Claimed ${list(nets.ins)} in rewards on ${where}` : `Claimed rewards on ${where}`, "amm-claim", k.protocol);
@@ -297,7 +320,7 @@ function describeCall(op, ctx) {
       if (fn === "work") return result("Worked on the KALE farm", "kale-work", k.protocol);
       if (fn === "harvest") return result(nets.ins.length ? `Harvested ${list(nets.ins)} on the KALE farm` : "Harvested on the KALE farm", "kale-harvest", k.protocol);
     }
-    return result(`Called "${fn || "a function"}" on ${k.kind === "vault" ? vaultPhrase(k) : where}${movedClause(nets)}`, "fallback-known", k.protocol);
+    return result(`Used ${k.kind === "vault" ? vaultPhrase(k) : where}${movedClause(nets)}`, "fallback-known", k.protocol);
   }
 
   // A token's own transfer: the wallet sent or received it.
@@ -311,24 +334,25 @@ function describeCall(op, ctx) {
 
   if (byOther) {
     if (nets.ins.length && !nets.outs.length) {
-      return result(`Received ${list(nets.ins)} from ${contract} (called by ${short(op.source_account)})`, "contract-received");
+      return result(`Received ${list(nets.ins)} from ${contract}`, "contract-received");
     }
     // Another account's call that names this one but moves none of its money.
     if (!nets.legs.length) {
-      return result(`${short(op.source_account)} called "${fn || "a function"}" on ${contract}; nothing moved in or out of this account`, "other-call");
+      return result("Included in another wallet's smart contract call, with nothing moving in or out", "other-call");
     }
-    return result(`${short(op.source_account)} called "${fn || "a function"}" on ${contract}${movedClause(nets).replace(/^ and sent/, " and this account sent").replace(/ and received/, " and this account received")}`, "fallback-other");
+    const moved = movedWords(nets);
+    return result(`In another wallet's smart contract call, this wallet ${moved.length ? list(moved) : "sent tokens and got the same back"}`, "fallback-other");
   }
 
   // Blend's request shape on a pool Stellar Scope doesn't list.
   if (/^submit/.test(fn)) {
     const requests = blendRequests(op);
-    if (requests) return result(blendSentence(op, call, nets, requests, `lending pool ${short(call.contractId)}`, ctx.networkPassphrase), "blend-shape");
+    if (requests) return result(blendSentence(op, call, nets, requests, "a lending pool", ctx.networkPassphrase), "blend-shape");
   }
   // A contract Stellar Scope doesn't know: the function's name and the
   // direction of what moved, when both say the same thing.
   if (/swap|^strict_(send|receive)$/i.test(fn) && nets.outs.length && nets.ins.length) {
-    return result(`Swapped ${list(nets.outs)} for ${list(nets.ins)} using ${contract}`, "swap-by-name");
+    return result(`Swapped ${list(nets.outs)} for ${list(nets.ins)}`, "swap-by-name");
   }
   if (/^(claim|harvest)/i.test(fn) && nets.ins.length && !nets.outs.length) {
     const verb = /^harvest/i.test(fn) ? "Harvested" : "Claimed";
@@ -340,7 +364,7 @@ function describeCall(op, ctx) {
   if (/^(withdraw|redeem)/i.test(fn) && nets.ins.length && !nets.outs.length) {
     return result(`Withdrew ${list(nets.ins)} from ${contract}`, "withdraw-by-name");
   }
-  return result(`Called "${fn || "a function"}" on ${contract}${movedClause(nets)}`, "fallback-contract");
+  return result(`Used ${contract}${movedClause(nets)}`, "fallback-contract");
 }
 
 // ── Offers ──────────────────────────────────────────────────────────────────
@@ -352,7 +376,7 @@ function describeOffer(op) {
   const zero = toStroops(op.amount) === 0n;
   const buy = op.type === "manage_buy_offer";
   if (zero) {
-    return result(buy ? `Cancelled an offer to buy ${buying} with ${selling}` : `Cancelled an offer to sell ${selling} for ${buying}`, "offer-cancel");
+    return result(buy ? `Cancelled an order to buy ${buying} with ${selling}` : `Cancelled an order to sell ${selling} for ${buying}`, "offer-cancel");
   }
   // A sell offer's price is in what it buys per unit sold; a buy offer's in
   // what it sells per unit bought (Horizon's fields).
@@ -360,8 +384,8 @@ function describeOffer(op) {
     ? `buy ${fmtAmount(op.amount)} ${buying} with ${selling} at ${fmtPrice(op.price)} ${selling} each`
     : `sell ${fmtAmount(op.amount)} ${selling} for ${buying} at ${fmtPrice(op.price)} ${buying} each`;
   return isNew
-    ? result(`Offered to ${terms}`, "offer-new")
-    : result(`Changed an offer: now offering to ${terms}`, "offer-change");
+    ? result(`Placed an order to ${terms}`, "offer-new")
+    : result(`Updated an order to ${terms}`, "offer-change");
 }
 
 // ── Claimable balances ──────────────────────────────────────────────────────
@@ -371,7 +395,7 @@ function describeCreateClaimable(op, address) {
   const amount = `${fmtAmount(op.amount)} ${assetLabel(code, issuer)}`;
   const claimants = Array.isArray(op.claimants) ? op.claimants : [];
   if (op.source_account !== address) {
-    return result(`${short(op.source_account)} set aside ${amount} for this account to claim`, "set-aside-for-you");
+    return result(`${short(op.source_account)} sent ${amount} for this wallet to claim`, "set-aside-for-you");
   }
   const others = claimants.filter((c) => c.destination !== address);
   if (!others.length) {
@@ -379,11 +403,11 @@ function describeCreateClaimable(op, address) {
     const self = claimants.find((c) => c.destination === address);
     const at = Date.parse(op.created_at) / 1000;
     const w = self && Number.isFinite(at) ? claimWindow(self.predicate, at) : null;
-    if (w && w.status === "later" && w.from) return result(`Locked ${amount} until ${w.from.slice(0, 10)}`, "lock");
-    return result(`Set aside ${amount} for this account to claim`, "set-aside");
+    if (w && w.status === "later" && w.from) return result(`Locked ${amount} until ${fmtDate(w.from)}`, "lock");
+    return result(`Set aside ${amount} for this wallet to claim later`, "set-aside");
   }
-  const who = others.length === 1 ? short(others[0].destination) : `${others.length} accounts`;
-  return result(`Set aside ${amount} for ${who} to claim`, "set-aside");
+  const who = others.length === 1 ? short(others[0].destination) : `${others.length} wallets`;
+  return result(`Sent ${amount} for ${who} to claim`, "set-aside");
 }
 
 // ── Everything else ─────────────────────────────────────────────────────────
@@ -397,23 +421,25 @@ function describe(op, ctx) {
   const { address } = ctx;
   const dust = ctx.dustBelowXLM ?? 0.01;
   const context = { networkPassphrase: Networks.PUBLIC, ...ctx };
-  const looks = ctx.lookalikeOf ? `, an address that looks like ${short(ctx.lookalikeOf)}` : "";
+  // A look-alike of an address the wallet paid (address poisoning).
+  const lookIn = ctx.lookalikeOf ? `, a look-alike of ${short(ctx.lookalikeOf)}, an address you've paid` : "";
+  const lookOut = ctx.lookalikeOf ? `. Check this address: it looks like ${short(ctx.lookalikeOf)}, which you've also paid` : "";
 
   switch (op.type) {
     case "payment": {
       const amount = `${fmtAmount(op.amount)} ${op.asset_type === "native" ? "XLM" : assetLabel(op.asset_code, op.asset_issuer)}`;
       if (op.to === address && op.from !== address) {
         if (op.asset_type === "native" && parseFloat(op.amount) < dust) {
-          return result(`Possible spam: ${amount} from ${short(op.from)}${looks}${looks ? ", which you paid" : ""}`, "spam-dust");
+          return result(`Possible spam: a tiny payment of ${amount} from ${short(op.from)}${lookIn}`, "spam-dust");
         }
-        if (looks) return result(`Possible spam: ${amount} from ${short(op.from)}${looks}, which you paid`, "lookalike-in");
+        if (lookIn) return result(`Possible scam: ${amount} from ${short(op.from)}${lookIn}`, "lookalike-in");
         return result(`Received ${amount} from ${short(op.from)}`, "receive");
       }
       if (op.from === address && op.to !== address) {
-        if (looks) return result(`Sent ${amount} to ${short(op.to)}${looks}, which you also paid`, "lookalike-out");
+        if (lookOut) return result(`Sent ${amount} to ${short(op.to)}${lookOut}`, "lookalike-out");
         return result(`Sent ${amount} to ${short(op.to)}`, "send");
       }
-      if (op.from === address && op.to === address) return result(`Sent ${amount} to this same account`, "send-self");
+      if (op.from === address && op.to === address) return result(`Sent ${amount} to itself`, "send-self");
       break;
     }
     case "path_payment_strict_send":
@@ -423,11 +449,11 @@ function describe(op, ctx) {
       const sameAsset = pathAmount(op, "") === pathAmount(op, "source_");
       if (op.from === address && op.to === address) return result(`Swapped ${paid} for ${got}`, "swap-path");
       if (op.from === address) {
-        if (looks) return result(`Sent ${got} to ${short(op.to)}${looks}, which you also paid`, "lookalike-out");
-        return result(`Sent ${got} to ${short(op.to)}${sameAsset ? "" : `, paying ${paid}`}`, "send-path");
+        if (lookOut) return result(`Sent ${got} to ${short(op.to)}${lookOut}`, "lookalike-out");
+        return result(`Sent ${got} to ${short(op.to)}${sameAsset ? "" : `, paying with ${paid}`}`, "send-path");
       }
       if (op.to === address) {
-        if (looks) return result(`Possible spam: ${got} from ${short(op.from)}${looks}, which you paid`, "lookalike-in");
+        if (lookIn) return result(`Possible scam: ${got} from ${short(op.from)}${lookIn}`, "lookalike-in");
         return result(`Received ${got} from ${short(op.from)}`, "receive-path");
       }
       break;
@@ -442,92 +468,92 @@ function describe(op, ctx) {
       const reserves = op.reserves_deposited || [];
       const pool = (reserves.length ? reserves : op.reserves_max || []).map((r) => canonicalLabel(r.asset)).join("/");
       const what = reserves.map((r) => `${fmtAmount(r.amount)} ${canonicalLabel(r.asset)}`);
-      return result(`Added ${what.length ? list(what) : "tokens"} to the ${pool} pool on the Stellar AMM`, "pool-deposit", "Stellar AMM");
+      return result(`Added ${what.length ? list(what) : "tokens"} to the ${pool} pool`, "pool-deposit", "Stellar AMM");
     }
     case "liquidity_pool_withdraw": {
       if (op.source_account !== address) break;
       const reserves = op.reserves_received || [];
       const pool = (reserves.length ? reserves : op.reserves_min || []).map((r) => canonicalLabel(r.asset)).join("/");
       const what = reserves.map((r) => `${fmtAmount(r.amount)} ${canonicalLabel(r.asset)}`);
-      return result(`Took ${what.length ? list(what) : "tokens"} out of the ${pool} pool on the Stellar AMM`, "pool-withdraw", "Stellar AMM");
+      return result(`Withdrew ${what.length ? list(what) : "tokens"} from the ${pool} pool`, "pool-withdraw", "Stellar AMM");
     }
     case "create_claimable_balance":
       return describeCreateClaimable(op, address);
     case "claim_claimable_balance":
-      if (op.claimant === address || op.source_account === address) return result("Claimed a balance set aside for this account", "claim");
+      if (op.claimant === address || op.source_account === address) return result("Claimed a pending payment", "claim");
       break;
     case "invoke_host_function":
       return describeCall(op, context);
     case "create_account": {
       const amount = `${fmtAmount(op.starting_balance)} XLM`;
       if (op.account === address) {
-        if (looks) return result(`Possible spam: this account was opened with ${amount} from ${short(op.funder)}${looks}, which you paid`, "lookalike-in");
-        return result(`Opened this account with ${amount} from ${short(op.funder)}`, "opened");
+        if (lookIn) return result(`Possible scam: this wallet was created with ${amount} by ${short(op.funder)}${lookIn}`, "lookalike-in");
+        return result(`This wallet was created by ${short(op.funder)} with ${amount}`, "opened");
       }
       if (op.funder === address) {
-        if (looks) return result(`Funded a new account ${short(op.account)} with ${amount}${looks}, which you also paid`, "lookalike-out");
-        return result(`Funded a new account ${short(op.account)} with ${amount}`, "fund");
+        if (lookOut) return result(`Created a new wallet ${short(op.account)} with ${amount}${lookOut}`, "lookalike-out");
+        return result(`Created a new wallet ${short(op.account)} with ${amount}`, "fund");
       }
       break;
     }
     case "account_merge":
-      if (op.account === address) return result(`Closed this account and moved its XLM to ${short(op.into)}`, "merge-out");
-      if (op.into === address) return result(`${short(op.account)} closed its account and moved its XLM here`, "merge-in");
+      if (op.account === address) return result(`Closed this wallet and moved its XLM to ${short(op.into)}`, "merge-out");
+      if (op.into === address) return result(`${short(op.account)} closed its wallet and moved its XLM here`, "merge-in");
       break;
     case "change_trust": {
       if (op.source_account !== address) break;
-      const what = op.asset_type === "liquidity_pool_shares" ? "shares of a pool" : assetLabel(op.asset_code, op.asset_issuer);
+      const what = op.asset_type === "liquidity_pool_shares" ? "a pool's shares" : assetLabel(op.asset_code, op.asset_issuer);
       return toStroops(op.limit) === 0n
-        ? result(`Stopped allowing this account to hold ${what}`, "trust-remove")
-        : result(`Allowed this account to hold ${what}`, "trust-add");
+        ? result(`Removed ${what} from this wallet's assets`, "trust-remove")
+        : result(`Added ${what} to this wallet's assets`, "trust-add");
     }
     case "allow_trust":
     case "set_trust_line_flags": {
       const code = op.asset_code;
-      if (op.trustor === address) return result(`The issuer of ${code} changed this account's permission to hold it`, "permission");
-      if (op.source_account === address) return result(`Changed ${short(op.trustor)}'s permission to hold ${code}`, "permission");
+      if (op.trustor === address) return result(`The ${code} issuer changed this wallet's access to ${code}`, "permission");
+      if (op.source_account === address) return result(`Changed ${short(op.trustor)}'s access to ${code}`, "permission");
       break;
     }
     case "clawback": {
       const amount = `${fmtAmount(op.amount)} ${op.asset_code}`;
-      if (op.from === address) return result(`The issuer of ${op.asset_code} took back ${amount} from this account`, "clawback");
+      if (op.from === address) return result(`The ${op.asset_code} issuer took back ${amount} from this wallet`, "clawback");
       if (op.source_account === address) return result(`Took back ${amount} from ${short(op.from)}`, "clawback");
       break;
     }
     case "clawback_claimable_balance":
-      if (op.source_account === address) return result("Took back a balance set aside for another account", "clawback");
+      if (op.source_account === address) return result("Took back a pending payment it had issued", "clawback");
       break;
     case "set_options":
-      if (op.source_account === address) return result("Changed this account's settings", "settings");
+      if (op.source_account === address) return result("Changed this wallet's settings", "settings");
       break;
     case "manage_data":
       if (op.source_account === address) {
         return op.value == null || op.value === ""
-          ? result(`Removed the data entry "${op.name}" from this account`, "data")
-          : result(`Saved the data entry "${op.name}" on this account`, "data");
+          ? result(`Removed "${op.name}" from this wallet's data`, "data")
+          : result(`Saved "${op.name}" in this wallet's data`, "data");
       }
       break;
     case "bump_sequence":
-      if (op.source_account === address) return result("Moved this account's sequence number forward", "settings");
+      if (op.source_account === address) return result("Updated this wallet's sequence number", "settings");
       break;
     case "begin_sponsoring_future_reserves":
-      if (op.source_account === address) return result(`Agreed to pay the reserves for ${short(op.sponsored_id)}`, "sponsor");
-      if (op.sponsored_id === address) return result(`${short(op.source_account)} agreed to pay this account's reserves`, "sponsor");
+      if (op.source_account === address) return result(`Started covering the minimum balance of ${short(op.sponsored_id)}`, "sponsor");
+      if (op.sponsored_id === address) return result(`${short(op.source_account)} started covering this wallet's minimum balance`, "sponsor");
       break;
     case "end_sponsoring_future_reserves":
     case "revoke_sponsorship":
-      return result("Ended an agreement to pay another account's reserves", "sponsor");
+      return result("Stopped covering a minimum balance", "sponsor");
     case "inflation":
       return result("Ran the network's inflation payout", "settings");
     case "extend_footprint_ttl":
-      return result("Paid to keep contract data stored longer", "settings");
+      return result("Paid to keep smart contract data stored longer", "settings");
     case "restore_footprint":
-      return result("Restored contract data that had expired", "settings");
+      return result("Restored expired smart contract data", "settings");
     default:
       break;
   }
   const by = op.source_account && op.source_account !== address ? ` by ${short(op.source_account)}` : "";
-  return result(`Took part in a Stellar operation${by}`, "fallback-op");
+  return result(`Took part in a transaction${by}`, "fallback-op");
 }
 
-module.exports = { describe, fmtAmount, fmtPrice, assetLabel, _blendRequests: blendRequests };
+module.exports = { describe, fmtAmount, fmtPrice, fmtDate, assetLabel, _blendRequests: blendRequests };
