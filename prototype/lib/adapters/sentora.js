@@ -144,3 +144,5 @@ const SentoraAdapter = {
 };
 
 module.exports = SentoraAdapter;
+// The vaults, for lib/known-contracts.js (naming them in the history).
+module.exports.VAULTS = VAULTS;

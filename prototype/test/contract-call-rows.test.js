@@ -101,7 +101,10 @@ test("the history route sends a contract call's fields, and only for contract ca
   const res = await request(app, "GET", `/api/v1/account/${me}/history?limit=30`);
   assert.equal(res.status, 200, res.raw);
   const [call, trust] = res.body.history;
-  assert.deepEqual({ ...call, lookalikeOf: undefined }, {
+  // Each record also has its sentence (lib/describe.js, test/describe.test.js).
+  const { description, protocol, descriptionRule, ...fields } = call;
+  assert.equal(typeof description, "string");
+  assert.deepEqual({ ...fields, lookalikeOf: undefined }, {
     id: MAINNET_OP.id, type: "invoke_host_function", createdAt: MAINNET_OP.created_at, transactionHash: MAINNET_OP.transaction_hash,
     ...contractCall(MAINNET_OP), lookalikeOf: undefined,
   });

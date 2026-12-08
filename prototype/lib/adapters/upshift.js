@@ -265,3 +265,5 @@ const UpshiftAdapter = {
 };
 
 module.exports = UpshiftAdapter;
+// The built-in vaults, for lib/known-contracts.js (naming them in the history).
+module.exports.KNOWN_VAULTS = KNOWN_VAULTS;

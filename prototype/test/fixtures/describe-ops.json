@@ -1,0 +1,1713 @@
+[
+ {
+  "rule": "amm-claim",
+  "address": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Claimed 11.45 AQUA in rewards on Aquarius",
+   "protocol": "Aquarius"
+  },
+  "op": {
+   "id": "282605291844673537",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-03T07:12:59Z",
+   "source_account": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+   "transaction_hash": "b4af98cbe5b16a31446ee1dbcf9830c5324985ea71a04e37dbd2985fdace52d5",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFgM7QlDnBOMU+wZJc9GF25IsrgvScrpb/xmqxXDxKsLw==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAVjbGFpbQAAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAlMY+YSBqRduGWFDt9ARW+a/EZ+KqoCGnZI4B3TRmh/Q=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAACAAAAEgAAAAEltPzYWa7C+mNIQ4xImzw8EMmLbSG+T9PLMMtolT75dwAAABIAAAABKIUvaMGYSI40b7EhLtUCkFN2HMJPRTOS41OYIBsIJec=",
+     "type": "Vec"
+    },
+    {
+     "value": "AAAADQAAACDtRUKRVfh2R108esGNNCc9Y41qWy/Mc22zbXGleIhSxQ==",
+     "type": "Bytes"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "AQUA",
+     "asset_issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+     "type": "transfer",
+     "from": "CBV4PB4G4VH7FJIBZU7FQHVYAA3P5IYTOLPUAZMO6T6JDOPSQMM4V324",
+     "to": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+     "amount": "11.4488130"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "amm-deposit",
+  "address": "GCLI6RCUYSJZGBORTDVMG4OFA7EWXTQGZOQDAM4QV3VKNHIMUTDBRLNU",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Added 1,354,648.63 AQUA and 235.03 USDC to a pool on Aquarius",
+   "protocol": "Aquarius"
+  },
+  "op": {
+   "id": "282733024173322241",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-05T00:31:37Z",
+   "source_account": "GCLI6RCUYSJZGBORTDVMG4OFA7EWXTQGZOQDAM4QV3VKNHIMUTDBRLNU",
+   "transaction_hash": "daff6e4ab359b2a35045e124ce459c3a79818642fea59c2161a45b59abbe493a",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFgM7QlDnBOMU+wZJc9GF25IsrgvScrpb/xmqxXDxKsLw==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAdkZXBvc2l0AA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAlo9EVMSTkwXRmOrDccUHyWvOBsugMDOQruqmnQykxhg=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAACAAAAEgAAAAEohS9owZhIjjRvsSEu1QKQU3Ycwk9FM5LjU5ggGwgl5wAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JY=",
+     "type": "Vec"
+    },
+    {
+     "value": "AAAADQAAACCax6nN4jrCraERBe6qQuQ8LqgzLKCqj0H1jXFgJ01xjg==",
+     "type": "Bytes"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAACAAAACQAAAAAAAAAAAAAMUgmA4mkAAAAJAAAAAAAAAAAAAAAAjBZnNA==",
+     "type": "Vec"
+    },
+    {
+     "value": "AAAACQAAAAAAAAAAAAAAJe1FtmY=",
+     "type": "U128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "AQUA",
+     "asset_issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+     "type": "transfer",
+     "from": "GCLI6RCUYSJZGBORTDVMG4OFA7EWXTQGZOQDAM4QV3VKNHIMUTDBRLNU",
+     "to": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+     "amount": "1354648.6293097"
+    },
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "GCLI6RCUYSJZGBORTDVMG4OFA7EWXTQGZOQDAM4QV3VKNHIMUTDBRLNU",
+     "to": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+     "amount": "235.0278452"
+    },
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+     "to": "GCLI6RCUYSJZGBORTDVMG4OFA7EWXTQGZOQDAM4QV3VKNHIMUTDBRLNU",
+     "amount": "0.0000001"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "amm-swap",
+  "address": "GB3JCHJUP6HHZJLN5LKQDRFP2HWSLNXYE2TGWDGBTNXIW6MLVRQXNDBC",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Swapped 56.43 XLM for 0.0001482 BTC on Aquarius",
+   "protocol": "Aquarius"
+  },
+  "op": {
+   "id": "282949533473443841",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-07T23:32:58Z",
+   "source_account": "GB3JCHJUP6HHZJLN5LKQDRFP2HWSLNXYE2TGWDGBTNXIW6MLVRQXNDBC",
+   "transaction_hash": "bdc0fe8cc26233df43d9532545ca04150ffb897f5f8981628686869e6a6b9880",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFgM7QlDnBOMU+wZJc9GF25IsrgvScrpb/xmqxXDxKsLw==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAxzd2FwX2NoYWluZWQ=",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAdpEdNH+OfKVt6tUBxK/R7SW2+CamawzBm26LeYusYXY=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAABAAAAEAAAAAEAAAADAAAAEAAAAAEAAAACAAAAEgAAAAEd8Y0tMx2IPjgeOprnuCK5SAZMMsBLRFR04sHILDWkAAAAABIAAAABJbT82FmuwvpjSEOMSJs8PBDJi20hvk/TyzDLaJU++XcAAAANAAAAINz1pjaS37YgdZd4NZ+RYZrydBw+tCessXVPujCVUJesAAAAEgAAAAEd8Y0tMx2IPjgeOprnuCK5SAZMMsBLRFR04sHILDWkAA==",
+     "type": "Vec"
+    },
+    {
+     "value": "AAAAEgAAAAEltPzYWa7C+mNIQ4xImzw8EMmLbSG+T9PLMMtolT75dw==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAACQAAAAAAAAAAAAAAACGi8Hg=",
+     "type": "U128"
+    },
+    {
+     "value": "AAAACQAAAAAAAAAAAAAAAAAABcU=",
+     "type": "U128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "GB3JCHJUP6HHZJLN5LKQDRFP2HWSLNXYE2TGWDGBTNXIW6MLVRQXNDBC",
+     "to": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+     "amount": "56.4326520"
+    },
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+     "to": "CD2ZV2IM4AF25ZJJYLPSFVKMBXGTJF5ZEH7KV3Y5SI5SVTLYLS7G24GK",
+     "amount": "56.4326520"
+    },
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "BTC",
+     "asset_issuer": "GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM",
+     "type": "transfer",
+     "from": "CD2ZV2IM4AF25ZJJYLPSFVKMBXGTJF5ZEH7KV3Y5SI5SVTLYLS7G24GK",
+     "to": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+     "amount": "0.0001482"
+    },
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "BTC",
+     "asset_issuer": "GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM",
+     "type": "transfer",
+     "from": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+     "to": "GB3JCHJUP6HHZJLN5LKQDRFP2HWSLNXYE2TGWDGBTNXIW6MLVRQXNDBC",
+     "amount": "0.0001482"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "blend",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Repaid 5,225.19 XLM and withdrew 150.54 EURC of collateral on Blend (Fixed Pool V2)",
+   "protocol": "Blend"
+  },
+  "op": {
+   "id": "275015530583015425",
+   "type": "invoke_host_function",
+   "created_at": "2026-08-19T21:45:11Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "def5237174ecf22f9a34c2e9c3ad587cad4dd866afcd0369bf630f564b9f1e6d",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAZzdWJtaXQAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAACAAAAEQAAAAEAAAADAAAADwAAAAdhZGRyZXNzAAAAABIAAAABJbT82FmuwvpjSEOMSJs8PBDJi20hvk/TyzDLaJU++XcAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAAADCp0UQcAAAAPAAAADHJlcXVlc3RfdHlwZQAAAAMAAAAFAAAAEQAAAAEAAAADAAAADwAAAAdhZGRyZXNzAAAAABIAAAAB5qfZ63UjAGpGmqdIOtEQckdEPA2C5idj3mcISMTpfJAAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAf/////////8AAAAPAAAADHJlcXVlc3RfdHlwZQAAAAMAAAAD",
+     "type": "Vec"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "to": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+     "amount": "5225.1873543"
+    },
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "EURC",
+     "asset_issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+     "type": "transfer",
+     "from": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+     "to": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "amount": "150.5416808"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "blend",
+  "address": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Borrowed 44.85 USDC on Blend (Fixed Pool V2)",
+   "protocol": "Blend"
+  },
+  "op": {
+   "id": "276058584864751617",
+   "type": "invoke_host_function",
+   "created_at": "2026-09-04T20:38:16Z",
+   "source_account": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+   "transaction_hash": "c6fbc83391bb8a077b13c0e8d48a62eaee7ea10494aae9888e2f4fad182753ec",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAZzdWJtaXQAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAE8y1g2Fl78eu08nQy2BbsJ0aurjkmJiAXk3ZT9IZVJk=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAE8y1g2Fl78eu08nQy2BbsJ0aurjkmJiAXk3ZT9IZVJk=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAE8y1g2Fl78eu08nQy2BbsJ0aurjkmJiAXk3ZT9IZVJk=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAABAAAAEQAAAAEAAAADAAAADwAAAAdhZGRyZXNzAAAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JYAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAAAABq71nwAAAAPAAAADHJlcXVlc3RfdHlwZQAAAAMAAAAE",
+     "type": "Vec"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+     "to": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+     "amount": "44.8517756"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "blend",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Repaid 1.83 USDC and withdrew 1.83 USDC of collateral on Blend (YieldBlox Pool V2)",
+   "protocol": "Blend"
+  },
+  "op": {
+   "id": "282729639740403713",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-04T23:25:56Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "6c43b9a82c92ea3c2c526b6c9e3408709a2d374b01391e8ea3ab8d71a28d3cd4",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAGEJEJDQtEzsZ94ZLqOfWIlLH468xubivw/09TDpXow4w==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAABVzdWJtaXRfd2l0aF9hbGxvd2FuY2UAAAA=",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAACAAAAEQAAAAEAAAADAAAADwAAAAdhZGRyZXNzAAAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JYAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAAAAAEXiP4AAAAPAAAADHJlcXVlc3RfdHlwZQAAAAMAAAAFAAAAEQAAAAEAAAADAAAADwAAAAdhZGRyZXNzAAAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JYAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAAAAAEXiP4AAAAPAAAADHJlcXVlc3RfdHlwZQAAAAMAAAAD",
+     "type": "Vec"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+     "to": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "amount": "0.0018301"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "blend-shape",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Supplied 6.99 USDC as collateral on lending pool CBAKAZ...QWAO",
+   "protocol": null
+  },
+  "op": {
+   "id": "280780725312593921",
+   "type": "invoke_host_function",
+   "created_at": "2026-11-08T17:10:27Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "225755a214f7d2c204dff89ba3d594814978b07db6b704b2c4faa34890330c0d",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFAoGaESEBQaGIwYy1ZSZ7K1DEhPMq/+Bj92AqRDYNaiA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAZzdWJtaXQAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAABAAAAEQAAAAEAAAADAAAADwAAAAdhZGRyZXNzAAAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JYAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAAAAAQqHRoAAAAPAAAADHJlcXVlc3RfdHlwZQAAAAMAAAAC",
+     "type": "Vec"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "to": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+     "amount": "6.9868826"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "claim",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Claimed a balance set aside for this account",
+   "protocol": null
+  },
+  "op": {
+   "id": "282637615767810049",
+   "type": "claim_claimable_balance",
+   "created_at": "2026-12-03T17:40:14Z",
+   "source_account": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "transaction_hash": "99651af058194ffe542c4ae1bfd1ba3c975e449b6e2d7d0ec9f39c78d1bb0f33",
+   "balance_id": "00000000d94c00c4b48e059f50ab32fc2c6d214760413fdf13631d59e21691e9b43d11d9",
+   "claimant": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA"
+  }
+ },
+ {
+  "rule": "claim-by-name",
+  "address": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Claimed 0.0002533 XLM from contract CDL5H2...GA2C",
+   "protocol": null
+  },
+  "op": {
+   "id": "282926052887228417",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-07T15:24:14Z",
+   "source_account": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+   "transaction_hash": "30878922794d59c8b2595f8ef93e33492e30c4ab53a223e2855259bafb33252d",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAHX0+g5mh4XoUnTXIXmGMxyTvdn3LN+fGMOCBvK10Hysw==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAABdjbGFpbV9hbGxfcG9zaXRpb25fZmVlcwA=",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAlMY+YSBqRduGWFDt9ARW+a/EZ+KqoCGnZI4B3TRmh/Q=",
+     "type": "Address"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "CDL5H2BZTIPBPIKJ2NOILZQYZRZE553H3SZX47DDBYEBXSWXIHZLGA2C",
+     "to": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+     "amount": "0.0002533"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "clawback",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "The issuer of ICE took back 0.0986301 ICE from this account",
+   "protocol": null
+  },
+  "op": {
+   "id": "282955890024325134",
+   "type": "clawback",
+   "created_at": "2026-12-08T01:50:37Z",
+   "source_account": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+   "transaction_hash": "7a049c231ffca4fd38daf7aa8243df109ff2045878f3884e895ba153bc416716",
+   "asset_type": "credit_alphanum4",
+   "asset_code": "ICE",
+   "asset_issuer": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+   "from": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "amount": "0.0986301"
+  }
+ },
+ {
+  "rule": "contract-received",
+  "address": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Received 0.0446076 KALE from contract CBGSBK...KKY3 (called by GB3QSC...IF2K)",
+   "protocol": null
+  },
+  "op": {
+   "id": "282005134589489153",
+   "type": "invoke_host_function",
+   "created_at": "2026-11-25T05:07:22Z",
+   "source_account": "GB3QSCZISODPNPK7L7QHQTXUU3VU7VDC7FOOUSR2WOYZGANZ56YEIF2K",
+   "transaction_hash": "a5ee20600521442f70dd4c329d5b132d67d2f41ef84c98b88e558fef3c03e269",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFNIKsMw7zmGPC92uDE1aDLQdRausW5Xc3sdSbdC4/uJQ==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAdoYXJ2ZXN0AA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAik81gyOsYCwbmYoXj+eP95IGyy7/Fs50lWIevYHxx4o=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAAHAAAAAwADGZ0AAAADAAMZngAAAAMAAxmfAAAAAwADGaAAAAADAAMZoQAAAAMAAxmiAAAAAwADGpA=",
+     "type": "Vec"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "KALE",
+     "asset_issuer": "GBDVX4VELCDSQ54KQJYTNHXAHFLBCA77ZY2USQBM4CSHTTV7DME7KALE",
+     "type": "mint",
+     "to": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+     "amount": "0.0446076"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "deploy",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Uploaded contract code",
+   "protocol": null
+  },
+  "op": {
+   "id": "282650659584684033",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-03T21:53:20Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "1e6df6a4552ccbb1e9a8154777afdbf208a845d642be00a4bcc68648f3a063bd",
+   "function": "HostFunctionTypeHostFunctionTypeUploadContractWasm",
+   "parameters": null,
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": null
+  }
+ },
+ {
+  "rule": "deposit-by-name",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Deposited 9.99 USDC into contract CBIU5Y...X7PY",
+   "protocol": null
+  },
+  "op": {
+   "id": "272433396243570689",
+   "type": "invoke_host_function",
+   "created_at": "2026-07-11T16:09:09Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "7359c75d3223a41c74e230edde4b6a0d3322155a2de956c51774d13c54b2195b",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFRTuKBAgaFf7Vnufe16eGuTW6UeqvdurNzfd9hX5Lc+w==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAdkZXBvc2l0AA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAAAAX0tKg=",
+     "type": "I128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "to": "CBIU5YUBAIDIK75VM647PNPJ4GXE23UUPKV53OVTON656YK7SLOPX7PY",
+     "amount": "9.9923112"
+    },
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "CBIU5YUBAIDIK75VM647PNPJ4GXE23UUPKV53OVTON656YK7SLOPX7PY",
+     "to": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+     "amount": "9.9923112"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "fallback-contract",
+  "address": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Called \"u\" on contract CDYDS6...NIFV",
+   "protocol": null
+  },
+  "op": {
+   "id": "282843692594380801",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-06T12:19:10Z",
+   "source_account": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
+   "transaction_hash": "744ea562d6dafcbffdec0169560ef3edeb65d030c5fc559d083e2cf9f8a5cc70",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAHwOXv1YedsdLrr07txwfYaFj7c2XPzaKrV6odOt2b0Vg==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAF1AAAA",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAADQAAACB+Vcy4h3U5ZaKrstIJmMGAHHAvKtOnZ+jJSC0eUQDENA==",
+     "type": "Bytes"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": null
+  }
+ },
+ {
+  "rule": "fallback-other",
+  "address": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "GDVZIM...FY4D called \"plant\" on contract CDL74R...IGWA and this account sent 0.65 KALE",
+   "protocol": null
+  },
+  "op": {
+   "id": "281907754796449793",
+   "type": "invoke_host_function",
+   "created_at": "2026-11-23T21:37:48Z",
+   "source_account": "GDVZIMQFN2AZ4YZH3KKFOFQTTNOGLLS4ZYV4VLX4P6LYZW47XKOKFY4D",
+   "transaction_hash": "a1ff0ddca926a6239a352eb85e8c97a18de556521b82735367c95652bf6f9113",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAHX/kS9CvEdYCsQkfL0ofTfIS1ETQMh6jKts8wcu6sKBA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAVwbGFudAAAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAik81gyOsYCwbmYoXj+eP95IGyy7/Fs50lWIevYHxx4o=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAAAABjLqA=",
+     "type": "I128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "KALE",
+     "asset_issuer": "GBDVX4VELCDSQ54KQJYTNHXAHFLBCA77ZY2USQBM4CSHTTV7DME7KALE",
+     "type": "burn",
+     "from": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+     "amount": "0.6500000"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "fund",
+  "address": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Funded a new account GDWRHV...CCFK with 8 XLM",
+   "protocol": null
+  },
+  "op": {
+   "id": "277918090954838017",
+   "type": "create_account",
+   "created_at": "2026-10-01T03:23:42Z",
+   "source_account": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+   "transaction_hash": "3ee9da3029d1d04299a735b8094de093c9080a9208d71b700378bdc3e30aa7a4",
+   "starting_balance": "8.0000000",
+   "funder": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+   "account": "GDWRHVCIYUZITP3H4R7CUEGPYDM35OYWSQGICVCUOZEIVOMWASPECCFK"
+  }
+ },
+ {
+  "rule": "kale-plant",
+  "address": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Planted on the KALE farm",
+   "protocol": "KALE"
+  },
+  "op": {
+   "id": "281977779943550977",
+   "type": "invoke_host_function",
+   "created_at": "2026-11-24T20:16:34Z",
+   "source_account": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+   "transaction_hash": "af4db1fd508f10c3bb335190fb5c017ca45fe1aa0c96fdc75f99291a1cb9d523",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAHX/kS9CvEdYCsQkfL0ofTfIS1ETQMh6jKts8wcu6sKBA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAVwbGFudAAAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAik81gyOsYCwbmYoXj+eP95IGyy7/Fs50lWIevYHxx4o=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAAAAAAAAA=",
+     "type": "I128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": null
+  }
+ },
+ {
+  "rule": "kale-work",
+  "address": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Worked on the KALE farm",
+   "protocol": "KALE"
+  },
+  "op": {
+   "id": "281977041208582145",
+   "type": "invoke_host_function",
+   "created_at": "2026-11-24T20:02:13Z",
+   "source_account": "GCFE6NMDEOWGALA3TGFBPD7HR73ZEBWLF37RNTTUSVRB5PMB6HDYUN6S",
+   "transaction_hash": "1ece5a472b26e0624d64f18fa7ae1719f1c87a45ad0f8a1c596e2726ef2ba364",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAHX/kS9CvEdYCsQkfL0ofTfIS1ETQMh6jKts8wcu6sKBA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAR3b3Jr",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAik81gyOsYCwbmYoXj+eP95IGyy7/Fs50lWIevYHxx4o=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADQAAACAAAACVfEobdFcypognF6MY2sMhP9IWHkyPomNJ5X4Wbg==",
+     "type": "Bytes"
+    },
+    {
+     "value": "AAAABQAAAAAAJIW4",
+     "type": "U64"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": null
+  }
+ },
+ {
+  "rule": "lock",
+  "address": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Locked 0.5934355 AQUA until 2031-11-30",
+   "protocol": null
+  },
+  "op": {
+   "id": "282452339468595201",
+   "type": "create_claimable_balance",
+   "created_at": "2026-12-01T05:45:07Z",
+   "source_account": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+   "transaction_hash": "7dd50d874e0e6d774cc561a07ba313153c56c962d759cefd26762e00fd03b78b",
+   "sponsor": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+   "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+   "amount": "0.5934355",
+   "claimants": [
+    {
+     "destination": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+     "predicate": {
+      "not": {
+       "abs_before": "2031-11-30T05:44:36Z",
+       "abs_before_epoch": "1953783876"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "rule": "lookalike-in",
+  "address": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+  "lookalikeOf": "GAL2IMMFZQD2MDT4GOMTPFIB6HQSVNY7PZRWELUMJYJTH7JLLZWG2QBH",
+  "expected": {
+   "text": "Possible spam: 0.01 XLM from GAL2JC...2QBH, an address that looks like GAL2IM...2QBH, which you paid",
+   "protocol": null
+  },
+  "op": {
+   "id": "269402094224551937",
+   "type": "payment",
+   "created_at": "2026-05-25T05:48:24Z",
+   "source_account": "GAL2JCCCQSZ42UHATMK5YNDXEUU7D32SJO3EWOLZVARHUZVF6LUJ2QBH",
+   "transaction_hash": "3573f99f54c27a924bad9bd81533a9cc29ad77adf0f2fa6d47ca5f2620aa1b55",
+   "asset_type": "native",
+   "from": "GAL2JCCCQSZ42UHATMK5YNDXEUU7D32SJO3EWOLZVARHUZVF6LUJ2QBH",
+   "to": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+   "amount": "0.0100000"
+  }
+ },
+ {
+  "rule": "merge-in",
+  "address": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "GCSXBY...LR2X closed its account and moved its XLM here",
+   "protocol": null
+  },
+  "op": {
+   "id": "278465059335294979",
+   "type": "account_merge",
+   "created_at": "2026-10-08T12:16:17Z",
+   "source_account": "GCSXBYML3467YQFSWHGPCLWWIYDSSR7XBMYH2MKXJWGSVJV2EP4ILR2X",
+   "transaction_hash": "57afe33fa949f82e8a5d77021ec64e75a96b13252dcf84ab8dfd91d10db23319",
+   "account": "GCSXBYML3467YQFSWHGPCLWWIYDSSR7XBMYH2MKXJWGSVJV2EP4ILR2X",
+   "into": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF"
+  }
+ },
+ {
+  "rule": "offer-cancel",
+  "address": "GAGWF3VFKPC7EUNYHE6UX5OZODILTCDLK4J24BBY7KT5B25QRXRUZUPL",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Cancelled an offer to sell XLM for FAKE",
+   "protocol": null
+  },
+  "op": {
+   "id": "282965158564077569",
+   "type": "manage_sell_offer",
+   "created_at": "2026-12-08T05:00:43Z",
+   "source_account": "GAGWF3VFKPC7EUNYHE6UX5OZODILTCDLK4J24BBY7KT5B25QRXRUZUPL",
+   "transaction_hash": "e171bc7e8fdbfb6972a3e0f00b0ab297d9e04d39f6847274e82733bc3bc9f23b",
+   "amount": "0.0000000",
+   "price": "1.0000000",
+   "price_r": {
+    "n": 1,
+    "d": 1
+   },
+   "buying_asset_type": "credit_alphanum4",
+   "buying_asset_code": "FAKE",
+   "buying_asset_issuer": "GBAQPADEYSKYMYXTMASBUIS5JI3LMOAWSTM2CHGDBJ3QDDPNCSO3DVAA",
+   "selling_asset_type": "native",
+   "offer_id": "1869340322"
+  }
+ },
+ {
+  "rule": "offer-change",
+  "address": "GAZHTYVGCFXSSPHPHS4UNESGMKVPPUB6G2RI6J4Z5PV5B5AQBBA5STCE",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Changed an offer: now offering to sell 3,880 XLM for USDC at 0.1915 USDC each",
+   "protocol": null
+  },
+  "op": {
+   "id": "276994462532927489",
+   "type": "manage_sell_offer",
+   "created_at": "2026-09-18T16:42:53Z",
+   "source_account": "GAZHTYVGCFXSSPHPHS4UNESGMKVPPUB6G2RI6J4Z5PV5B5AQBBA5STCE",
+   "transaction_hash": "1af978bb5c8126c033a93ef09217b16fe89525927296f8c8f6d5d94544e605fd",
+   "amount": "3880.0000000",
+   "price": "0.1915000",
+   "price_r": {
+    "n": 383,
+    "d": 2000
+   },
+   "buying_asset_type": "credit_alphanum4",
+   "buying_asset_code": "USDC",
+   "buying_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+   "selling_asset_type": "native",
+   "offer_id": "1858020758"
+  }
+ },
+ {
+  "rule": "offer-new",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Offered to sell 0.01 XLM for USDC at 0.15 USDC each",
+   "protocol": null
+  },
+  "op": {
+   "id": "280949311369089025",
+   "type": "manage_sell_offer",
+   "created_at": "2026-11-10T23:41:27Z",
+   "source_account": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "transaction_hash": "5e00b6fc648cdaaa132055c2305381a8d232e54b8aceebe3497c99888dc7da29",
+   "amount": "0.0100000",
+   "price": "0.1500000",
+   "price_r": {
+    "n": 3,
+    "d": 20
+   },
+   "buying_asset_type": "credit_alphanum4",
+   "buying_asset_code": "USDC",
+   "buying_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+   "selling_asset_type": "native",
+   "offer_id": "0"
+  }
+ },
+ {
+  "rule": "opened",
+  "address": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Opened this account with 7 XLM from GBZTIS...2AE6",
+   "protocol": null
+  },
+  "op": {
+   "id": "275792249646796801",
+   "type": "create_account",
+   "created_at": "2026-08-31T18:46:51Z",
+   "source_account": "GBZTISGTBKRPNCU2HBIXGGXKJJVKSL2UXRZY2KMMKA4YGFRDBID52AE6",
+   "transaction_hash": "2e9a716daf5b67cb81ec22b2cc9631cae25c5e462b94a2cc6d861af34f6db0a9",
+   "starting_balance": "7.0000000",
+   "funder": "GBZTISGTBKRPNCU2HBIXGGXKJJVKSL2UXRZY2KMMKA4YGFRDBID52AE6",
+   "account": "GAJ4ZNMDMFS67R5O2PE5BS3ALOYJ2GV2XDSJRGEALZG5ST6SDFKJT3NH"
+  }
+ },
+ {
+  "rule": "other-call",
+  "address": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "GA67ZC...PKEP called \"r\" on contract CASIF6...FVJS; nothing moved in or out of this account",
+   "protocol": null
+  },
+  "op": {
+   "id": "282542851610238977",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-02T11:01:24Z",
+   "source_account": "GA67ZCNDGHKON3EZW3ZHCBIDG3CWFWZL5M5VJK2EVDZXVQA3EOUUPKEP",
+   "transaction_hash": "e1a57f5ee8629a05bb748e68842e7c57383493ddec01b6fb9750ee5d28aea9f9",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAEkgvqHzMOz7NGamyQY3bhP/3zzTaUyIGFcvBw0kMGvUg==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAFyAAAA",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAj0pDd8qrjxMBiUBhw44myQgTbcTDxul2wC8yDT8yS/Q=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAEWUWeTxoSzjO1NhZv5KsGo+v37M2G6VAG7SdSKuif/wA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAGt785ZruUpaPdgYdSUwlJbdWWfpClqZfSZ7ynlZHfklg==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAEi9LkOzA=",
+     "type": "I128"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAAAlQL5AA=",
+     "type": "I128"
+    },
+    {
+     "value": "AAAAAAAAAAA=",
+     "type": "B"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": null
+  }
+ },
+ {
+  "rule": "permission",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "The issuer of ICE changed this account's permission to hold it",
+   "protocol": null
+  },
+  "op": {
+   "id": "282955890024325133",
+   "type": "set_trust_line_flags",
+   "created_at": "2026-12-08T01:50:37Z",
+   "source_account": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+   "transaction_hash": "7a049c231ffca4fd38daf7aa8243df109ff2045878f3884e895ba153bc416716",
+   "asset_type": "credit_alphanum4",
+   "asset_code": "ICE",
+   "asset_issuer": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+   "trustor": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "set_flags": [
+    1
+   ],
+   "set_flags_s": [
+    "authorized"
+   ]
+  }
+ },
+ {
+  "rule": "pool-deposit",
+  "address": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Added 0.9999995 XLM and 0.1904493 USDC to the XLM/USDC pool on the Stellar AMM",
+   "protocol": "Stellar AMM"
+  },
+  "op": {
+   "id": "272950609089712130",
+   "type": "liquidity_pool_deposit",
+   "created_at": "2026-07-19T15:52:14Z",
+   "source_account": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+   "transaction_hash": "cbf7e4f24eb5da278c3acc657fce1d283310f6556635df685e006dd58cd3cc30",
+   "liquidity_pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088",
+   "reserves_max": [
+    {
+     "asset": "native",
+     "amount": "1.0000000"
+    },
+    {
+     "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "amount": "0.1904493"
+    }
+   ],
+   "min_price": "5.2244880",
+   "min_price_r": {
+    "n": 5224488,
+    "d": 1000000
+   },
+   "max_price": "5.2769950",
+   "max_price_r": {
+    "n": 5276995,
+    "d": 1000000
+   },
+   "reserves_deposited": [
+    {
+     "asset": "native",
+     "amount": "0.9999995"
+    },
+    {
+     "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "amount": "0.1904493"
+    }
+   ],
+   "shares_received": "0.3275601"
+  }
+ },
+ {
+  "rule": "pool-withdraw",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Took 2.59 XLM and 0.2876734 USDC out of the XLM/USDC pool on the Stellar AMM",
+   "protocol": "Stellar AMM"
+  },
+  "op": {
+   "id": "282717609534218241",
+   "type": "liquidity_pool_withdraw",
+   "created_at": "2026-12-04T19:32:28Z",
+   "source_account": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "transaction_hash": "b9c1691cdb3b0820bd3a80d47824c17defb3d915b71a43bcce4d4f740e792f3c",
+   "liquidity_pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088",
+   "reserves_min": [
+    {
+     "asset": "native",
+     "amount": "2.5818657"
+    },
+    {
+     "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "amount": "0.2862350"
+    }
+   ],
+   "shares": "0.6360806",
+   "reserves_received": [
+    {
+     "asset": "native",
+     "amount": "2.5948399"
+    },
+    {
+     "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "amount": "0.2876734"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "receive",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Received 50 XLM from GCSWEP...5DKE",
+   "protocol": null
+  },
+  "op": {
+   "id": "280804257438158849",
+   "type": "payment",
+   "created_at": "2026-11-09T00:47:02Z",
+   "source_account": "GCSWEP2CJOQFE7TLCAOI35D6BSAOJSH6ZSLP5UWNQHTS2VRVQIDD5DKE",
+   "transaction_hash": "5e17490ec556ba82e6062f731ef3355b140325e819e028dd812e1397bba3d477",
+   "asset_type": "native",
+   "from": "GCSWEP2CJOQFE7TLCAOI35D6BSAOJSH6ZSLP5UWNQHTS2VRVQIDD5DKE",
+   "to": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "amount": "50.0000000"
+  }
+ },
+ {
+  "rule": "send",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Sent 1.2 XLM to GAAKFY...DLWQ",
+   "protocol": null
+  },
+  "op": {
+   "id": "276204021046915084",
+   "type": "payment",
+   "created_at": "2026-09-07T00:58:54Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "3acca2f5e0b5b429784a241e257a09925a9155d57451cbd4fd4ec2616d9993fd",
+   "asset_type": "native",
+   "from": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "to": "GAAKFYX7WW6H533K6KZUNR7YHSEBUDZEYROAVCSK24FPTKH5YE5NDLWQ",
+   "amount": "1.2020133"
+  }
+ },
+ {
+  "rule": "send-path",
+  "address": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Sent 0.0000186 USDC to GDBH4I...ILMZ, paying 0.0001 XLM",
+   "protocol": null
+  },
+  "op": {
+   "id": "272315044123914243",
+   "type": "path_payment_strict_send",
+   "created_at": "2026-07-09T19:36:04Z",
+   "source_account": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+   "transaction_hash": "8a600c87a68cc0904d6ea1636e1c780579492e2df29f798fe46d58c81c13974c",
+   "asset_type": "credit_alphanum4",
+   "asset_code": "USDC",
+   "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+   "from": "GA4EYNFZGTOOVC2QGJ75KMXNQCSUHJPTDYGJX3BLC4PLMBXERU6NDIHC",
+   "to": "GDBH4ISTUROAUHIFU3KYXZFXI6EPCIJCUXJR5C67YHW47DJCUV25ILMZ",
+   "amount": "0.0000186",
+   "path": [],
+   "source_amount": "0.0001000",
+   "destination_min": "0.0000001",
+   "source_asset_type": "native"
+  }
+ },
+ {
+  "rule": "set-aside",
+  "address": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Set aside 293.28 upvoteICE for GCCQOT...O5XF to claim",
+   "protocol": null
+  },
+  "op": {
+   "id": "282772804159295490",
+   "type": "create_claimable_balance",
+   "created_at": "2026-12-05T13:23:32Z",
+   "source_account": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+   "transaction_hash": "3ffd487a087ff6dee985a8cc975174bd50511f837e212f073fd228721c1f8102",
+   "sponsor": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+   "asset": "upvoteICE:GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+   "amount": "293.2796440",
+   "claimants": [
+    {
+     "destination": "GCCQOTZ4O4SJLDP2HNFTTRYM6G2FPFZARYOVXSUEW54NBFKGHMY3O5XF",
+     "predicate": {
+      "not": {
+       "unconditional": true
+      }
+     }
+    },
+    {
+     "destination": "GAPPKZGMX2WKJUILJZBWJF7WJDPUNYL3YUHPDMN6FHXXWR6ZZYFPRJOE",
+     "predicate": {
+      "not": {
+       "abs_before": "2026-12-05T14:35:03Z",
+       "abs_before_epoch": "1796481303"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "rule": "set-aside-for-you",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "GDO46C...LDOM set aside 10 XLM for this account to claim",
+   "protocol": null
+  },
+  "op": {
+   "id": "275086122663600149",
+   "type": "create_claimable_balance",
+   "created_at": "2026-08-20T23:30:56Z",
+   "source_account": "GDO46CZDTXWQVZPREP25HR547K3OSKPAKKMVY2HGNRDK77GYZ4GILDOM",
+   "transaction_hash": "210500d305443d9e3634ab6509085ca60ae94237a9776e558b07da803820d30f",
+   "sponsor": "GDO46CZDTXWQVZPREP25HR547K3OSKPAKKMVY2HGNRDK77GYZ4GILDOM",
+   "asset": "native",
+   "amount": "10.0000000",
+   "claimants": [
+    {
+     "destination": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "predicate": {
+      "and": [
+       {
+        "not": {
+         "rel_before": "259200"
+        }
+       },
+       {
+        "rel_before": "432000"
+       }
+      ]
+     }
+    },
+    {
+     "destination": "GDO46CZDTXWQVZPREP25HR547K3OSKPAKKMVY2HGNRDK77GYZ4GILDOM",
+     "predicate": {
+      "unconditional": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "rule": "settings",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Paid to keep contract data stored longer",
+   "protocol": null
+  },
+  "op": {
+   "id": "282415067742945281",
+   "type": "extend_footprint_ttl",
+   "created_at": "2026-11-30T17:41:54Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "98127d9ca25e83023fc6db24a542537305a5582b7aee59b3ed358064dbd4466b",
+   "extend_to": 1555200
+  }
+ },
+ {
+  "rule": "spam-dust",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Possible spam: 0.0000001 XLM from GBXYJ5...5QJC",
+   "protocol": null
+  },
+  "op": {
+   "id": "282947214190411816",
+   "type": "payment",
+   "created_at": "2026-12-07T22:42:53Z",
+   "source_account": "GBXYJ5NGQOTMZR3V4LDHVLUGBDMII4XJ2XSRUAZSTSTLFQLZBMZG5QJC",
+   "transaction_hash": "48059a84971ca310bbd282a84ee2dd853e609554480f18365eef1e3438eb320b",
+   "asset_type": "native",
+   "from": "GBXYJ5NGQOTMZR3V4LDHVLUGBDMII4XJ2XSRUAZSTSTLFQLZBMZG5QJC",
+   "to": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "amount": "0.0000001"
+  }
+ },
+ {
+  "rule": "sponsor",
+  "address": "GCRPH2WTFPHKC6N26SEWNLCHBQ7EIPN2CBGQO6XR5XPFNXPBGJZWXFNV",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Ended an agreement to pay another account's reserves",
+   "protocol": null
+  },
+  "op": {
+   "id": "262094306154782723",
+   "type": "end_sponsoring_future_reserves",
+   "created_at": "2026-01-31T18:25:44Z",
+   "source_account": "GCRPH2WTFPHKC6N26SEWNLCHBQ7EIPN2CBGQO6XR5XPFNXPBGJZWXFNV",
+   "transaction_hash": "003f6cb9b7cac07a53ebee667162d318d2320dd8d7ec59e240f0cefff36eaa70",
+   "begin_sponsor": "GBKNWDACT3AXEFMN3CHW2IGIJJYVPH6YJ6GCFL2TQLHMUWQUD4QL2N5L"
+  }
+ },
+ {
+  "rule": "swap-by-name",
+  "address": "GDDQHHSJLW7I5CYUHNUZ5VRYWU3SAOCF66JN3JVIXCWOR2UK5S7REVGV",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Swapped 8.82 USDC for 72.37 XLM using contract CBBMQB...BUCV",
+   "protocol": null
+  },
+  "op": {
+   "id": "282965158564225025",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-08T05:00:43Z",
+   "source_account": "GDDQHHSJLW7I5CYUHNUZ5VRYWU3SAOCF66JN3JVIXCWOR2UK5S7REVGV",
+   "transaction_hash": "41269d3afde2c75dcea91a3122989cfe57b11f90be289eef4eba45b75adeeb4c",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAFCyAWnDouK5xX9Wnck9GTKlcePoyNYYbb0ToVl2mwYgA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAARzd2Fw",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAxwOeSV2+josUO2me1ji1NyA4RfeS3aaouKzo6orsvxI=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAAwAAAAE=",
+     "type": "U32"
+    },
+    {
+     "value": "AAAAAwAAAAA=",
+     "type": "U32"
+    },
+    {
+     "value": "AAAACQAAAAAAAAAAAAAAAAVBQdw=",
+     "type": "U128"
+    },
+    {
+     "value": "AAAACQAAAAAAAAAAAAAAACsiQqM=",
+     "type": "U128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "GDDQHHSJLW7I5CYUHNUZ5VRYWU3SAOCF66JN3JVIXCWOR2UK5S7REVGV",
+     "to": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+     "amount": "8.8162780"
+    },
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+     "to": "GDDQHHSJLW7I5CYUHNUZ5VRYWU3SAOCF66JN3JVIXCWOR2UK5S7REVGV",
+     "amount": "72.3742447"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "swap-path",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Swapped 0.0908589 XLM for 0.01 USDC",
+   "protocol": null
+  },
+  "op": {
+   "id": "282721328976392193",
+   "type": "path_payment_strict_receive",
+   "created_at": "2026-12-04T20:44:39Z",
+   "source_account": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "transaction_hash": "43d6debed20c60aa8ca4f19fae7c7e2a766f23953961b0638e5fdf9efc871fc9",
+   "asset_type": "credit_alphanum4",
+   "asset_code": "USDC",
+   "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+   "from": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "to": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "amount": "0.0100000",
+   "path": [],
+   "source_amount": "0.0908589",
+   "source_max": "0.0917684",
+   "source_asset_type": "native"
+  }
+ },
+ {
+  "rule": "token-transfer",
+  "address": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Sent 10 XLM to CDWW2G...OME7",
+   "protocol": null
+  },
+  "op": {
+   "id": "278360021615349761",
+   "type": "invoke_host_function",
+   "created_at": "2026-10-07T02:18:17Z",
+   "source_account": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+   "transaction_hash": "a24a809c540611001558907fdd953408a9c95738258fb2268ea049ec974f984e",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAEltPzYWa7C+mNIQ4xImzw8EMmLbSG+T9PLMMtolT75dw==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAh0cmFuc2Zlcg==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAw1gVBhniED+H7Fn9T4Gl2AEqHFy+3IAvsdG/BXm5wTQ=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAHtbRkSIzU4ZWgOvhWfa+M2YxbMGRsxYqVyfvhizGuX5w==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAAAAX14QA=",
+     "type": "I128"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "GDBVQFIGDHRBAP4H5RM72T4BUXMACKQ4LS7NZABPWHI36BLZXHATJJIR",
+     "to": "CDWW2GISEM2TQZLIB27BLH3L4M3GGFWMDENTCYVFOJ7PQYWMNOL6OME7",
+     "amount": "10.0000000"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "trust-add",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Allowed this account to hold shares of a pool",
+   "protocol": null
+  },
+  "op": {
+   "id": "282813133901328385",
+   "type": "change_trust",
+   "created_at": "2026-12-06T02:26:12Z",
+   "source_account": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "transaction_hash": "2ff8ff4cf9356f45efad366a34665b80be35ea93456f0f376f5ae92eb64dc943",
+   "asset_type": "liquidity_pool_shares",
+   "liquidity_pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088",
+   "limit": "922337203685.4775807",
+   "trustor": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA"
+  }
+ },
+ {
+  "rule": "trust-remove",
+  "address": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Stopped allowing this account to hold shares of a pool",
+   "protocol": null
+  },
+  "op": {
+   "id": "282717609534218242",
+   "type": "change_trust",
+   "created_at": "2026-12-04T19:32:28Z",
+   "source_account": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA",
+   "transaction_hash": "b9c1691cdb3b0820bd3a80d47824c17defb3d915b71a43bcce4d4f740e792f3c",
+   "asset_type": "liquidity_pool_shares",
+   "liquidity_pool_id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088",
+   "limit": "0.0000000",
+   "trustor": "GC5SD2MCVCWPB4AF26ZJIR367XOIVV3JIMY2EZPHKEJGEUEX5XSMXWZA"
+  }
+ },
+ {
+  "rule": "vault-deposit",
+  "address": "GC3PU7PSVZ56V3AORMRT6OWJPLJ5Y6CTFEUKTMURYCJPQNMGC63UVM3W",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Deposited 100,000 XLM into the Sentora XLM vault on Upshift",
+   "protocol": "Upshift"
+  },
+  "op": {
+   "id": "282635674443456513",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-03T17:02:34Z",
+   "source_account": "GC3PU7PSVZ56V3AORMRT6OWJPLJ5Y6CTFEUKTMURYCJPQNMGC63UVM3W",
+   "transaction_hash": "df0f989f90014844099b5eabd1de39d5fec3c421ff3d4ad4ac056c032ded560d",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAEx72BeodNcN1TKZTntviKBcljLoONS1FQaroQX2kclkg==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAdkZXBvc2l0AA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAAA6NSk5Dg=",
+     "type": "I128"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAtvp98q576uwOiyM/Osl609x4UykoqbKRwJL4NYYXt0o=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAtvp98q576uwOiyM/Osl609x4UykoqbKRwJL4NYYXt0o=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAtvp98q576uwOiyM/Osl609x4UykoqbKRwJL4NYYXt0o=",
+     "type": "Address"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "GC3PU7PSVZ56V3AORMRT6OWJPLJ5Y6CTFEUKTMURYCJPQNMGC63UVM3W",
+     "to": "CAY66YC6UHJVYN2UZJSTT3N6EKAXEWGLUDRVFVCUDKXIIF62I4SZFFNJ",
+     "amount": "99999.9988792"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "vault-withdraw",
+  "address": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Withdrew 0.1400838 USDC from the Sentora USDC vault on Upshift",
+   "protocol": "Upshift"
+  },
+  "op": {
+   "id": "282547009138556929",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-02T12:22:04Z",
+   "source_account": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
+   "transaction_hash": "1faa19df4998567bbd7af4747dc5bcacd836bf42ec582a3dec6b5256cca2cfb9",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAEWUWeTxoSzjO1NhZv5KsGo+v37M2G6VAG7SdSKuif/wA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAAAZyZWRlZW0AAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAACgAAAAAAAAAAAAABO43BBms=",
+     "type": "I128"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAj0pDd8qrjxMBiUBhw44myQgTbcTDxul2wC8yDT8yS/Q=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAj0pDd8qrjxMBiUBhw44myQgTbcTDxul2wC8yDT8yS/Q=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAj0pDd8qrjxMBiUBhw44myQgTbcTDxul2wC8yDT8yS/Q=",
+     "type": "Address"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "credit_alphanum4",
+     "asset_code": "USDC",
+     "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+     "type": "transfer",
+     "from": "CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM",
+     "to": "GCHUUQ3XZKVY6EYBRFAGDQ4OE3EQQE3NYTB4N2LWYAXTEDJ7GJF7IEFT",
+     "amount": "0.1400838"
+    }
+   ]
+  }
+ },
+ {
+  "rule": "withdraw-by-name",
+  "address": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+  "lookalikeOf": null,
+  "expected": {
+   "text": "Withdrew 71.99 XLM from contract CA4HTZ...ID2S",
+   "protocol": null
+  },
+  "op": {
+   "id": "282605321909989377",
+   "type": "invoke_host_function",
+   "created_at": "2026-12-03T07:13:34Z",
+   "source_account": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+   "transaction_hash": "d3791d197769bb585052a19bca2416fa4c08c86fb8b50650ec2f29fc6d4d6571",
+   "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+   "parameters": [
+    {
+     "value": "AAAAEgAAAAE4eeW41EObEgTpgsbEmWFi8GZVT5xni/PdWfaeKcFBVA==",
+     "type": "Address"
+    },
+    {
+     "value": "AAAADwAAABF3aXRoZHJhd19wb3NpdGlvbgAAAA==",
+     "type": "Sym"
+    },
+    {
+     "value": "AAAAEgAAAAAAAAAAlMY+YSBqRduGWFDt9ARW+a/EZ+KqoCGnZI4B3TRmh/Q=",
+     "type": "Address"
+    },
+    {
+     "value": "AAAABAAA+dg=",
+     "type": "I32"
+    },
+    {
+     "value": "AAAABAAA+lA=",
+     "type": "I32"
+    },
+    {
+     "value": "AAAACQAAAAAAAAAAAAACrVVtMhk=",
+     "type": "U128"
+    },
+    {
+     "value": "AAAAEAAAAAEAAAACAAAACQAAAAAAAAAAAAAAACp7L6gAAAAJAAAAAAAAAAAAAAAAAAAAAA==",
+     "type": "Vec"
+    }
+   ],
+   "address": "",
+   "salt": "",
+   "asset_balance_changes": [
+    {
+     "asset_type": "native",
+     "type": "transfer",
+     "from": "CA4HTZNY2RBZWEQE5GBMNREZMFRPAZSVJ6OGPC7T3VM7NHRJYFAVID2S",
+     "to": "GCKMMPTBEBVELW4GLBIO35AEK3427RDH4KVKAINHMSHADXJUM2D7IWWJ",
+     "amount": "71.9915354"
+    }
+   ]
+  }
+ }
+]

@@ -37,6 +37,7 @@ const { classicSupply } = require("./lib/horizon-supply");
 const historyExport = require("./lib/history-export");
 const { xlmAvailable } = require("./lib/xlm-available");
 const { lookalikes } = require("./lib/lookalike");
+const { describe } = require("./lib/describe");
 
 const app = express();
 // Railway/Cloudflare terminate TLS one hop in front of us. Without this,
@@ -590,6 +591,15 @@ function withLookalike(record, marks) {
   const of = marks.get(record.id);
   return of ? { ...record, lookalikeOf: of } : record;
 }
+
+/**
+ * The record, with the operation in one plain sentence (lib/describe.js):
+ * description, protocol (null when none) and descriptionRule.
+ */
+function withDescription(record, op, address, marks) {
+  const d = describe(op, { address, lookalikeOf: marks.get(op.id) || null, dustBelowXLM: DUST_XLM });
+  return { ...record, description: d.text, protocol: d.protocol, descriptionRule: d.rule };
+}
 function historyRecord(op) {
   return {
     id: op.id,
@@ -653,7 +663,7 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
       const operations = await query.call();
       const shown = operations.records.slice(0, limit);
       const marks = lookalikes(operations.records, address);
-      const history = shown.map((op) => withLookalike(historyRecord(op), marks));
+      const history = shown.map((op) => withDescription(withLookalike(historyRecord(op), marks), op, address, marks));
       return res.json({
         address,
         count: history.length,
@@ -688,7 +698,7 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
       next = last.paging_token;
     }
     const marks = lookalikes(read, address);
-    const history = kept.map((op) => withLookalike(historyRecord(op), marks));
+    const history = kept.map((op) => withDescription(withLookalike(historyRecord(op), marks), op, address, marks));
     res.json({
       address,
       count: history.length,
