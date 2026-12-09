@@ -499,6 +499,47 @@ async function fetchSorobanSupplies() {
   return out;
 }
 
+// ── Galaxy's tokenized funds (tvl only) ─────────────────────────────────────
+// SWEEP, the State Street Galaxy Onchain Liquidity Sweep Fund, is a Soroban
+// token whose contract holds the fund's NAV, published daily by an oracle:
+// get_nav_data() → { actual_nav, actual_nav_ludt, ... }. actual_nav is in the
+// token's own decimals (8): 101980212 = $1.01980212 on 2026-12-09. (The
+// contract's docs say 18 decimals; its values, and rwa.xyz's $75.3M for its
+// 73.85M tokens, say 8.) actual_nav_ludt is in seconds.
+// A cash fund's NAV is near $1, so one outside $0.50 to $2 means its scale
+// changed: no market cap rather than a wrong one.
+
+const GALAXY_TOKENS = [
+  { slug: "sweep-cb6pia", contractId: "CB6PIAMD6VPZEI7CMS4PMN6RL5LBTRNAO2ICB7SFXATKKIETOWFZILW3", decimals: 8 },
+];
+
+async function fetchGalaxy() {
+  // Looked up when called (not taken at require time), so tests can fake them.
+  const sorobanRpc = require("./soroban-rpc");
+  const { scValToNative } = require("@stellar/stellar-sdk");
+  const out = {};
+  await Promise.all(GALAXY_TOKENS.map(async (t) => {
+    try {
+      const nav = scValToNative(await sorobanRpc.simulateContractCall(t.contractId, "get_nav_data")) || {};
+      const price = Number(nav.actual_nav) / 10 ** t.decimals;
+      if (!Number.isFinite(price) || price < 0.5 || price > 2) return;
+      const supply = await sorobanRpc.getTokenSupply(t.contractId, t.decimals);
+      if (!Number.isFinite(supply)) return;
+      const at = Number(nav.actual_nav_ludt);
+      const navDate = Number.isFinite(at) && at > 0 ? new Date(at * 1000).toISOString().slice(0, 10) : null;
+      out[t.slug] = {
+        tvl: formatBigUSD(supply * price),
+        supplyTokens: supply,
+        tvlSource: `Soroban total_supply × the fund's NAV in its contract ($${price}${navDate ? `, ${navDate}` : ""})`,
+        asOf: todayISO(),
+      };
+    } catch (e) {
+      console.warn(`[rwa-yield-fetcher] Galaxy ${t.slug} failed: ${e.message}`);
+    }
+  }));
+  return out;
+}
+
 // ── USDM1 (Republic of the Marshall Islands sovereign bond) ─────────────────
 // No issuer API. The bond's published terms: interest rate = 1-month U.S.
 // Treasury rate (Fed H.15) minus a 200 bps spread. Yield accrues via NAV
@@ -596,6 +637,7 @@ const REFRESHERS = [
   { name: "babylon",    fn: fetchBabylon },          // xSolvBTC (yield reference only — actual distribution paused)
   { name: "soroban",    fn: fetchSorobanSupplies }, // USST, XAUM, SOLVBTC, XSOLVBTC, EURAU (tvl only)
   { name: "usdm1",      fn: fetchUsdm1 },            // USDM1 (yield only — 1-mo UST minus 200 bps)
+  { name: "galaxy",     fn: fetchGalaxy },           // SWEEP (tvl, at the NAV in its contract)
 ];
 
 async function refreshAll() {

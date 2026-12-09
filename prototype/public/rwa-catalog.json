@@ -343,6 +343,32 @@
               "url": "https://www.wisdomtreeprime.com"
             }
           ]
+        },
+        {
+          "code": "SWEEP",
+          "contractId": "CB6PIAMD6VPZEI7CMS4PMN6RL5LBTRNAO2ICB7SFXATKKIETOWFZILW3",
+          "issuerName": "State Street Investment Management / Galaxy",
+          "issuerUrl": "https://am.galaxy.com/galaxy-state-street-sweep-fund",
+          "description": "State Street Galaxy Onchain Liquidity Sweep Fund: a private fund for Qualified Purchasers, managed by SSGA Funds Management (State Street Investment Management) and tokenized by Galaxy. It holds U.S. Treasury bills, notes and bonds, Treasury-backed repos, TIPS and Treasury FRNs, USD deposits and stablecoins, and seeks current income while preserving principal and liquidity. The token doesn't rebase: its NAV, published on chain daily, rises instead.",
+          "notes": "Treasury liquidity fund · PYUSD or USDC in, PYUSD out 24/7 (Soroban, Qualified Purchasers)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "Private placement for Qualified Purchasers; investment manager SSGA Funds Management, Inc. (State Street Investment Management)",
+            "reserves": "U.S. Treasury bills, notes and bonds; Treasury-backed repos; TIPS and Treasury FRNs; USD deposits and stablecoins (Galaxy's key fund terms)",
+            "attestation": "Daily NAV published on chain by an oracle (Chainlink) and held in the token contract",
+            "custody": "State Street Bank and Trust Company holds the securities; Anchorage the digital assets; NAV Consulting is transfer agent",
+            "redemption": "Daily on business days in USD; PYUSD 24/7, subject to the fund's available stablecoin liquidity",
+            "transfers": "Whitelisted investors only; the issuer can freeze and claw back",
+            "audit": "",
+            "stellarSince": "2026"
+          },
+          "venues": [
+            {
+              "name": "Galaxy tokenization portal",
+              "url": "https://tokenization.galaxy.com"
+            }
+          ]
         }
       ]
     },
