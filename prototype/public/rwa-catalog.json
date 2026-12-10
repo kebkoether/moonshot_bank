@@ -13,6 +13,7 @@
     "yield7d": "Average 7-day yield as a string (e.g., '5.21%'). null hides the value.",
     "marketCap": "Market cap as a string (e.g., '$700M'). null hides the value.",
     "venues": "Array of {name, url} for trading/liquidity venues. Stellar Expert is auto-added.",
+    "faceValue": "Only for a classic asset with no market price that its issuer still partly holds (NYALA's bonds): {amount, currency, distributionAccount}. Its market cap is the face value of the units investors hold: every unit issued minus the distributionAccount's balance, × amount × the currency's USD rate (lib/face-value.js).",
     "trust": "Trust-attribute fact sheet shown on the detail page. Fields split into two groups: (a) core basics — regulator, reserves, attestation, custody, redemption, transfers, audit, stellarSince; (b) extended diligence dimensions — jurisdiction, legalClaim, oracle, contractPermissions, counterpartyRisk, secondaryMarket. Use null when a field truly does not apply; empty string when the fact exists but hasn't been researched yet — the UI distinguishes these. Values are one-line facts from public issuer disclosures, not opinions. Extended dimensions are the schema layer that would feed a paid B2B diligence product (see project memory)."
   },
   "categories": [
@@ -759,7 +760,7 @@
     {
       "id": "corporate-bonds",
       "name": "Corporate Bonds",
-      "description": "Tokenized corporate bond funds.",
+      "description": "Tokenized corporate bonds and bond funds.",
       "assets": [
         {
           "code": "HYB",
@@ -812,6 +813,58 @@
               "url": "https://app.centrifuge.io"
             }
           ]
+        },
+        {
+          "code": "DN",
+          "issuer": "GA2VCYYSSKH2Z7TVUSJVEUHCEKQSRL4OBKWE6GVWEMPNCO3RWCDLRXAF",
+          "faceValue": {
+            "amount": 1000,
+            "currency": "EUR",
+            "distributionAccount": "GBMFVIRDDCNCIBZ24KYXHVKIGYVILVUAY6QGR4R6H2HJ66MHMJPTJJA4"
+          },
+          "issuerName": "DN Group AG",
+          "issuerUrl": "https://de000a46zyn8.register.nyala.de/DN_Group_Anleihebedingungen_Tranche%20B_final%20(1).pdf",
+          "description": "DN Group AG's 10% corporate bond 2026/2033, Tranche B (ISIN DE000A46ZYN8): up to EUR 110M in EUR 1,000 bonds, issued on Stellar as German crypto securities (eWpG) in NYALA's register. Interest of 10% a year is paid quarterly; the bonds are repaid at face value on 15 December 2033 (the issuer can postpone that to 2034). Senior and unsecured. The market cap counts only the bonds investors hold: the rest of the issue still sits in the issuer's distribution account.",
+          "notes": "10% corporate bond 2026/2033 · EUR 1,000 · bonds investors hold only",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "German electronic securities (eWpG) in a crypto securities register kept by Smart Registry GmbH (NYALA)",
+            "reserves": "Senior unsecured debt of DN Group AG, Frankfurt am Main",
+            "attestation": "",
+            "custody": "Investors' bonds sit in wallets from Tangany GmbH, a licensed crypto custodian",
+            "redemption": "Face value plus interest on 15 December 2033 (the issuer can postpone to 2034, and defer the last two years' interest to then)",
+            "transfers": "Only accounts the issuer authorizes; it can freeze and claw back",
+            "audit": "",
+            "stellarSince": "2026"
+          },
+          "venues": []
+        },
+        {
+          "code": "SPX",
+          "issuer": "GCYVGZHMNWII6F3JHBPERKFCRSPS7NOMKOCFXDP2QD62ZE3JKF3465FL",
+          "faceValue": {
+            "amount": 1000,
+            "currency": "EUR",
+            "distributionAccount": "GB3HM57EIHHIDJNNZX3P6GHEXUE7D7RPLR67GJN2SQTGX4RNJSDYQZEO"
+          },
+          "issuerName": "Cometum Direct Invest GmbH & Co. KG",
+          "issuerUrl": "https://de000a4argt1.register.nyala.de/Anleihebedingungen_SpaceX_Token_ISIN_DE000A4ARGT1.pdf",
+          "description": "SpaceX Token (ISIN DE000A4ARGT1): EUR 1,000 bonds from Cometum Direct Invest, up to EUR 20M, whose proceeds buy a stake in SpaceX. No interest: after the term ends on 30 January 2029 (Cometum can extend it to 2031 at the latest), holders get what selling the stake brings in. Subordinated and unsecured. Issued on Stellar as German crypto securities (eWpG) in NYALA's register. The market cap counts only the bonds investors hold, at face value: the rest of the issue still sits in the issuer's distribution account.",
+          "notes": "SpaceX-linked bond, no interest · EUR 1,000 · bonds investors hold only",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "German electronic securities (eWpG) in a crypto securities register (NYALA)",
+            "reserves": "Cometum's stake in SpaceX, bought with the bonds' proceeds",
+            "attestation": "",
+            "custody": "",
+            "redemption": "Within a month after the term ends (30 January 2029, extendable to 2031): the proceeds of selling the SpaceX stake",
+            "transfers": "Only accounts the issuer authorizes; it can freeze and claw back",
+            "audit": "",
+            "stellarSince": "2026"
+          },
+          "venues": []
         }
       ]
     },
