@@ -5,6 +5,7 @@
     "issuer": "G... address for classic Stellar assets. Set this OR contractId, not both.",
     "contractId": "C... address for Soroban tokens. Set this OR issuer, not both.",
     "classicIssuer": "Only with contractId, when the contract is a classic asset's Stellar Asset Contract (SAC): that asset's G... issuer, so the market cap is the asset's whole Stellar supply on Horizon (trustlines, pools, claimable balances and contracts), as for an issuer. The asset is still identified by its contractId (its page, its link).",
+    "addressLabel": "Optional title of the address section on the detail page, for a contractId that isn't the token itself (PCDEALS: Tradable's deal registry).",
     "issuerName": "Display name for the issuing entity.",
     "issuerUrl": "Official issuer website. Opens in a new tab.",
     "description": "1-3 sentence summary shown on the detail page.",
@@ -640,6 +641,33 @@
       "name": "Private Credit",
       "description": "Tokenized private debt and credit instruments.",
       "assets": [
+        {
+          "code": "PCDEALS",
+          "contractId": "CC7CVKHDNLYOFWFKDELW5CURYVM5TB2AF4LUVZHJMOMHEPWKGFGBMWYW",
+          "addressLabel": "Deal Registry Contract",
+          "issuerName": "Tradable",
+          "issuerUrl": "https://tradable.xyz",
+          "description": "Every private credit deal Tradable has put on Stellar, combined. Each deal is its own token (\"Private Credit Direct Deal\", most with the symbol PC000) for one credit position, described in its metadata without naming the borrower: a loan to a consumer lender in Mexico, a litigation finance facility or a small-business term note, for example. Tradable's deal registry contract (below) lists them all, and new deals appear here on their own. The total is each deal's tokens times the NAV Tradable sets in its contract. Tradable said in July 2026 it would bring up to $1 billion of private credit to Stellar.",
+          "notes": "Private credit direct deals, one token per loan, combined (Soroban)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "",
+            "reserves": "One credit position per deal (consumer lending, litigation finance, small-business and infrastructure credit), each described in its metadata without naming the borrower",
+            "attestation": "Tradable sets each deal's NAV per token in its contract",
+            "custody": "",
+            "redemption": "",
+            "transfers": "Only accounts Tradable has made eligible for a deal; investors pass Tradable's KYC, US investors only per the deals' metadata (December 2026: 24 of 26 deals say so, 2 don't say)",
+            "audit": "",
+            "stellarSince": "2026"
+          },
+          "venues": [
+            {
+              "name": "Tradable",
+              "url": "https://tradable.xyz"
+            }
+          ]
+        },
         {
           "code": "JAAA",
           "contractId": "CDV6U7OEVY6KUEJ4WNS63AYB6RFU3BAE7AZJOQ7LPH447C6NWUXEZZSO",

@@ -3164,6 +3164,40 @@
       font-size: 13px;
       font-style: italic;
     }
+
+    /* The deals a combined row sums (Tradable's direct deals). */
+    .rwa-deals {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .rwa-deal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 6.5rem 6rem; /* rem, not em: the header row's text is smaller */
+      gap: 4px 12px;
+      align-items: baseline;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .rwa-deal:first-child { border-top: 0; }
+    .rwa-deal-head {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .rwa-deal-title { overflow-wrap: anywhere; }
+    .rwa-deal-title a { color: var(--text-primary); text-decoration: none; }
+    .rwa-deal-title a:hover { color: var(--stellar-blue); }
+    .rwa-deal-value, .rwa-deal-irr { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rwa-deal-irr { color: var(--text-secondary); }
+    @media (max-width: 600px) {
+      /* Value and target IRR stacked at the right, so titles keep their width. */
+      .rwa-deal { grid-template-columns: minmax(0, 1fr) auto; }
+      .rwa-deal-title { grid-row: span 2; }
+    }
     @keyframes tickerScroll {
       from { transform: translateX(0); }
       to   { transform: translateX(-50%); }
@@ -3610,6 +3644,7 @@
         statsSource: s.source || null,
         statsSourceUrl: s.sourceUrl || null,
         tvlSource: s.tvlSource || null,
+        deals: Array.isArray(s.deals) ? s.deals : null, // what a combined row sums
         trust: a.trust || null,
       };
     }
@@ -3682,6 +3717,30 @@
       const stale = ageDays > 14;
       const title = statsSource ? ` title="${escapeHtml(statsSource)}"` : "";
       return `<div class="rwa-stat-asof${stale ? " stale" : ""}"${title}>as of ${escapeHtml(statsAsOf)}${stale ? " (stale)" : ""}</div>`;
+    }
+
+    // The deals a combined row sums (Tradable's direct deals), biggest first:
+    // each one's title, value and minimum target IRR, linked to its contract.
+    // Titles come from the issuer's metadata, so they're escaped.
+    function renderRwaDeals(deals) {
+      if (!Array.isArray(deals) || deals.length === 0) return "";
+      const rows = deals.map((d) => {
+        const title = d.title || `Deal ${d.deal || "?"} (no title published)`;
+        const id = /^C[A-Z2-7]{55}$/.test(d.contractId || "") ? d.contractId : "";
+        const link = id ? `https://stellar.expert/explorer/public/contract/${id}` : "";
+        const irr = Number.isFinite(d.targetIrr) ? `${Number(d.targetIrr).toFixed(1)}%` : "—";
+        return `<div class="rwa-deal">
+            <div class="rwa-deal-title">${link ? `<a href="${escapeHtml(safeUrl(link))}" target="_blank" rel="noopener">${escapeHtml(title)}</a>` : escapeHtml(title)}</div>
+            <div class="rwa-deal-value">${escapeHtml(d.value || "—")}</div>
+            <div class="rwa-deal-irr">${escapeHtml(irr)}</div>
+          </div>`;
+      }).join("");
+      return `
+          <div class="rwa-section-title">Deals (${deals.length})</div>
+          <div class="rwa-deals">
+            <div class="rwa-deal rwa-deal-head"><div>Deal</div><div class="rwa-deal-value">Value</div><div class="rwa-deal-irr" title="Minimum target IRR in the deal's metadata">Target IRR</div></div>
+            ${rows}
+          </div>`;
     }
 
     // connectWalletFromProfile now lives in the module script (near
@@ -4920,10 +4979,11 @@
         html += `<div style="font-size:12px;color:var(--text-muted);margin-top:-12px;margin-bottom:24px;">${parts.join(" · ")}</div>`;
       }
 
+      html += renderRwaDeals(a.deals);
       html += renderTrustAttrs(a.trust);
 
       html += `
-          <div class="rwa-section-title">${isSoroban ? "Contract Address" : "Issuer Address"}</div>
+          <div class="rwa-section-title">${escapeHtml(a.addressLabel || (isSoroban ? "Contract Address" : "Issuer Address"))}</div>
           <div class="rwa-address-row">
             <div class="rwa-address-text" title="${escapeHtml(address)}">${escapeHtml(address)}</div>
             <div class="rwa-address-actions">
