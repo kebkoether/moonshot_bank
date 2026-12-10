@@ -2163,8 +2163,12 @@
       .stat-card { padding: 14px; }
       .stat-value { font-size: 18px; overflow-wrap: anywhere; }
 
-      /* History rows: type and amount on one line, details and time below. */
-      .tx-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px; }
+      /* History rows: type and amount on one line, details and time below.
+         The amount gets half the row at most, and wraps between words past
+         that: a contract call's amount ("−1464.5537985 AQUA · −0.2244090
+         sUSD") took all the width it wanted, which left the details a few
+         pixels (a letter a line) and ran the type badge into the amount. */
+      .tx-row { grid-template-columns: minmax(0, 1fr) fit-content(50%); gap: 6px 12px; padding: 12px; }
       .tx-type { justify-self: start; }
       .tx-details { grid-row: 2; grid-column: 1; overflow-wrap: anywhere; }
       .tx-time { grid-row: 2; grid-column: 2; }
