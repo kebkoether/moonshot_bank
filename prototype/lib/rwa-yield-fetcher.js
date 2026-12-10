@@ -50,17 +50,17 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
-// ── Price feeds (BTC, gold, EUR, GBP) ───────────────────────────────────────
+// ── Price feeds (BTC, gold, EUR, GBP, CHF) ──────────────────────────────────
 // Cached alongside the hourly refresh so all TVL numbers in a given cycle use
 // the same prices. Fall back to `null` on failure; per-slug pricing then skips
 // that slug rather than emit a wrong number.
 
-const _priceCache = { btcUsd: null, goldUsdPerOz: null, eurUsd: null, gbpUsd: null, ts: 0 };
+const _priceCache = { btcUsd: null, goldUsdPerOz: null, eurUsd: null, gbpUsd: null, chfUsd: null, ts: 0 };
 
 async function refreshPrices() {
   const [cgRes, fxRes] = await Promise.allSettled([
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd"),
-    fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP"),
+    fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,CHF"),
   ]);
   if (cgRes.status === "fulfilled" && cgRes.value.ok) {
     try {
@@ -78,6 +78,7 @@ async function refreshPrices() {
       // Frankfurter returns rates as "1 USD = N X", so USD/X = 1 / (1 X per USD).
       if (Number.isFinite(j?.rates?.EUR) && j.rates.EUR > 0) _priceCache.eurUsd = 1 / j.rates.EUR;
       if (Number.isFinite(j?.rates?.GBP) && j.rates.GBP > 0) _priceCache.gbpUsd = 1 / j.rates.GBP;
+      if (Number.isFinite(j?.rates?.CHF) && j.rates.CHF > 0) _priceCache.chfUsd = 1 / j.rates.CHF;
     } catch (e) {
       console.warn("[rwa-yield-fetcher] Frankfurter parse failed:", e.message);
     }
@@ -238,12 +239,20 @@ const SPIKO_TOKENS = {
   UKTBL:   { slug: "uktbl-cdt3ku",   stellarContractId: "CDT3KU6TQZNOHKNOHNAFFDQZDURVC3MSTL4ML7TUTZGNOPBZCLABP4FR", decimals: 5 },
   SAFO:    { slug: "safo-cdgsc6",    stellarContractId: "CDGSC6BA4TCAOVSFQCUEHDMOIIHYYVNYBT6YEARS4MX3ITAHUINVGQHX", decimals: 5 },
   eurSAFO: { slug: "eursafo-cboocg", stellarContractId: "CBOOCGZSVRSZFRE4U2NWR2B4RXYVJWRCBTGOUD2JPI2TDJPWMTJX7FZP", decimals: 5 },
+  // The same fund's GBP and CHF classes, and Spiko's Cash & Carry fund (USD,
+  // and EUR hedged): the Stellar contracts in Spiko's own list of share
+  // classes (GET /share-classes), with tokens on Stellar.
+  gbpSAFO:  { slug: "gbpsafo-cagyrr",  stellarContractId: "CAGYRRKPFSWKM6SJOE4QAAVYMOSHMDS5WOQ4T5A2E6XNCU7LZZKUNQKP", decimals: 5 },
+  chfSAFO:  { slug: "chfsafo-cajd2i",  stellarContractId: "CAJD2IBSP7VO2VYJQUYJSOGPJINTUYV7MQITINXVPTIH3CCLCUENNMW4", decimals: 5 },
+  SPKCC:    { slug: "spkcc-cds2gc",    stellarContractId: "CDS2GCAQTNQINSCJUJIVBJXILKBWP5PU7LOBGHMP3X47QCQBFKPMTCNT", decimals: 5 },
+  eurSPKCC: { slug: "eurspkcc-cdwob6", stellarContractId: "CDWOB6T7SVSMMQN5V3P2OPTBAXOP7DAZHGVW3PYTZIKHVFKN6TBSXR6A", decimals: 5 },
 };
 
 function _spikoFxToUsd(fx) {
   if (fx === "USD") return 1;
   if (fx === "EUR") return _priceCache.eurUsd;
   if (fx === "GBP") return _priceCache.gbpUsd;
+  if (fx === "CHF") return _priceCache.chfUsd;
   return null;
 }
 
@@ -664,7 +673,7 @@ async function fetchUsdm1() {
 
 const REFRESHERS = [
   { name: "centrifuge", fn: fetchCentrifuge },       // JAAA, deJAAA, JTRSY, deJTRSY, HYB, deHYB (yield + tvl); JQQQ (tvl)
-  { name: "spiko",      fn: fetchSpiko },            // USTBL, EUTBL, UKTBL, SAFO (yield + tvl)
+  { name: "spiko",      fn: fetchSpiko },            // USTBL, EUTBL, UKTBL, SAFO, eurSAFO, gbpSAFO, chfSAFO, SPKCC, eurSPKCC (yield + tvl)
   { name: "etherfuse",  fn: fetchEtherfuse },        // USTRY, CETES, TESOURO (yield + tvl)
   { name: "ondo",       fn: fetchOndo },             // USDY (yield only)
   { name: "babylon",    fn: fetchBabylon },          // xSolvBTC (yield reference only — actual distribution paused)

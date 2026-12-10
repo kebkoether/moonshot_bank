@@ -580,6 +580,58 @@
               "url": "https://www.sushi.com/stellar/swap"
             }
           ]
+        },
+        {
+          "code": "gbpSAFO",
+          "contractId": "CAGYRRKPFSWKM6SJOE4QAAVYMOSHMDS5WOQ4T5A2E6XNCU7LZZKUNQKP",
+          "issuerName": "Spiko",
+          "issuerUrl": "https://www.spiko.io/spiko-pound",
+          "description": "Spiko Pound — the GBP share class of the Spiko Amundi Overnight Swap Fund, the same UCITS fund as SAFO (USD) and eurSAFO (EUR). Earns capitalized SONIA + 0.50% through total return swaps with BNP Paribas; daily NAV, accumulating. Distributed on Stellar Soroban (5-decimal share token).",
+          "notes": "Amundi overnight swap fund — GBP share class (Soroban)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "French UCITS supervised by the AMF; Spiko-tokenized; managed by Amundi Asset Management",
+            "reserves": "GBP overnight rate through total return swaps with BNP Paribas (capitalized SONIA + 0.50%)",
+            "attestation": "Daily NAV in Spiko's public API",
+            "custody": "CACEIS (Crédit Agricole) as depositary",
+            "redemption": "Overnight (T+1) at the daily NAV via the Spiko app; £1 minimum; 0.25% management fee",
+            "transfers": "",
+            "audit": "PwC (four audits a year, per Spiko)",
+            "stellarSince": "2026"
+          },
+          "venues": [
+            {
+              "name": "Spiko App",
+              "url": "https://app.spiko.io"
+            }
+          ]
+        },
+        {
+          "code": "chfSAFO",
+          "contractId": "CAJD2IBSP7VO2VYJQUYJSOGPJINTUYV7MQITINXVPTIH3CCLCUENNMW4",
+          "issuerName": "Spiko",
+          "issuerUrl": "https://www.spiko.io/spiko-swiss-franc",
+          "description": "Spiko Swiss Franc — the CHF share class of the Spiko Amundi Overnight Swap Fund, the same UCITS fund as SAFO (USD) and eurSAFO (EUR). Earns capitalized SARON + 0.50% through total return swaps with BNP Paribas; daily NAV, accumulating. Distributed on Stellar Soroban (5-decimal share token).",
+          "notes": "Amundi overnight swap fund — CHF share class (Soroban)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "French UCITS supervised by the AMF; Spiko-tokenized; managed by Amundi Asset Management",
+            "reserves": "CHF overnight rate through total return swaps with BNP Paribas (capitalized SARON + 0.50%)",
+            "attestation": "Daily NAV in Spiko's public API",
+            "custody": "CACEIS (Crédit Agricole) as depositary",
+            "redemption": "Overnight (T+1) at the daily NAV via the Spiko app; CHF 1 minimum; 0.15% management fee",
+            "transfers": "",
+            "audit": "PwC (four audits a year, per Spiko)",
+            "stellarSince": "2026"
+          },
+          "venues": [
+            {
+              "name": "Spiko App",
+              "url": "https://app.spiko.io"
+            }
+          ]
         }
       ]
     },
@@ -1212,6 +1264,65 @@
             {
               "name": "SushiSwap V3 (Stellar)",
               "url": "https://www.sushi.com/stellar/swap"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cash-and-carry",
+      "name": "Crypto Cash-and-Carry Funds",
+      "description": "Funds that earn the gap between crypto spot and futures prices.",
+      "assets": [
+        {
+          "code": "SPKCC",
+          "contractId": "CDS2GCAQTNQINSCJUJIVBJXILKBWP5PU7LOBGHMP3X47QCQBFKPMTCNT",
+          "issuerName": "Spiko",
+          "issuerUrl": "https://www.spiko.io/spiko-cash-and-carry",
+          "description": "Spiko Digital Assets Cash and Carry Fund, USD share class: a French alternative investment fund that each month earns the gap between the spot and 1-month CME futures prices of BTC, ETH, SOL or XRP (a cash-and-carry trade), and holds Treasury bills when there's none worth taking. Marex runs the trade and is the sole counterparty, through a certificate the fund holds. Accumulating.",
+          "notes": "Crypto cash-and-carry fund — USD share class (Soroban, $120,000 minimum)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "French alternative investment fund (AIF) supervised by the AMF; not marketed outside France",
+            "reserves": "A Marex certificate paying the Spiko Cash & Carry Index's return (CME futures basis on BTC, ETH, SOL, XRP), or Treasury bills",
+            "attestation": "Daily NAV in Spiko's public API",
+            "custody": "CACEIS as depositary bank",
+            "redemption": "No lock-up; T+2 settlement; $120,000 minimum first subscription",
+            "transfers": "",
+            "audit": "PwC, twice a year",
+            "stellarSince": ""
+          },
+          "venues": [
+            {
+              "name": "Spiko App",
+              "url": "https://app.spiko.io"
+            }
+          ]
+        },
+        {
+          "code": "eurSPKCC",
+          "contractId": "CDWOB6T7SVSMMQN5V3P2OPTBAXOP7DAZHGVW3PYTZIKHVFKN6TBSXR6A",
+          "issuerName": "Spiko",
+          "issuerUrl": "https://www.spiko.io/spiko-cash-and-carry",
+          "description": "Spiko Digital Assets Cash and Carry Fund, EUR hedged share class: a French alternative investment fund that each month earns the gap between the spot and 1-month CME futures prices of BTC, ETH, SOL or XRP (a cash-and-carry trade), and holds Treasury bills when there's none worth taking. Marex runs the trade and is the sole counterparty, through a certificate the fund holds. Accumulating.",
+          "notes": "Crypto cash-and-carry fund — EUR hedged share class (Soroban, €100,000 minimum)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "French alternative investment fund (AIF) supervised by the AMF; not marketed outside France",
+            "reserves": "A Marex certificate paying the Spiko Cash & Carry Index's return (CME futures basis on BTC, ETH, SOL, XRP), or Treasury bills",
+            "attestation": "Daily NAV in Spiko's public API",
+            "custody": "CACEIS as depositary bank",
+            "redemption": "No lock-up; T+2 settlement; €100,000 minimum first subscription",
+            "transfers": "",
+            "audit": "PwC, twice a year",
+            "stellarSince": ""
+          },
+          "venues": [
+            {
+              "name": "Spiko App",
+              "url": "https://app.spiko.io"
             }
           ]
         }
