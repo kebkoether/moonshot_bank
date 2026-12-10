@@ -234,6 +234,8 @@ module.exports = {
   priceClassicAssetViaSACInUSD,
   USDC_SAC_CONTRACT,
   XLM_SAC_CONTRACT,
+  AQUARIUS_ROUTER,
+  SOROSWAP_ROUTER,
   MIN_DEPTH_USD,
   _resetForTests,
 };

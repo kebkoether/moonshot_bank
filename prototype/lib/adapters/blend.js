@@ -927,3 +927,5 @@ const BlendAdapter = {
 };
 
 module.exports = BlendAdapter;
+// The built-in pools, for lib/known-contracts.js (naming them in the history).
+module.exports.KNOWN_POOLS = KNOWN_POOLS;
