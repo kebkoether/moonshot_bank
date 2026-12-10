@@ -621,6 +621,32 @@
               "url": "https://www.sushi.com/stellar/swap"
             }
           ]
+        },
+        {
+          "code": "VALTS",
+          "contractId": "CBTSHAETJF2SRWWIT6APRRCO6VTH6MEQLALJYECSYLFFNMNKZAL2LBP5",
+          "issuerName": "Victory Park Capital / Tradable",
+          "issuerUrl": "https://www.victoryparkcapital.com",
+          "description": "AltsABF Tokenized Feeder Fund, L.P. — a private fund investing in the Privacore VPC Asset Backed Credit Fund (AltsABF), an interval fund registered under the Investment Company Act of 1940 that holds private credit backed by physical, financial or intellectual assets. Victory Park Capital (a Janus Henderson affiliate) tokenized it with Tradable. Priced at the NAV of its AltsABF investment, net of VALTS-level fees; income is paid monthly to investors' wallets in a stablecoin.",
+          "notes": "Asset-backed private credit feeder fund (Soroban, KYC'd U.S. qualified purchasers)",
+          "yield7d": null,
+          "marketCap": null,
+          "trust": {
+            "regulator": "Private fund, not registered under the Investment Company Act of 1940; it invests in AltsABF, a 1940 Act–registered interval fund (Privacore Capital adviser, Victory Park Capital sub-adviser)",
+            "reserves": "Its investment in AltsABF: a diversified portfolio of private asset-backed credit",
+            "attestation": "NAV of its AltsABF investment, net of VALTS-level fees; published on chain by the token contract",
+            "custody": "",
+            "redemption": "Quarterly, subject to AltsABF's quarterly repurchase offers (5% to 25% of its shares)",
+            "transfers": "Only to other pre-approved investors (Tradable KYC; U.S. qualified purchasers); the contract allows up to 1,000 holders",
+            "audit": "",
+            "stellarSince": "2026"
+          },
+          "venues": [
+            {
+              "name": "Tradable",
+              "url": "https://www.tradable.xyz"
+            }
+          ]
         }
       ]
     },

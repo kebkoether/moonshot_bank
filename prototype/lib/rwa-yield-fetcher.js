@@ -13,7 +13,8 @@
  *     merged (last-write-wins per field).
  *   - Additional non-issuer pass: `fetchSorobanSupplies` queries each Soroban
  *     token's on-chain total_supply and prices it via a per-token price hint
- *     (USD peg, BTC, gold, EUR, etc.). Covers tokens whose issuer doesn't
+ *     (USD peg, BTC, gold, EUR, etc.), or the NAV the token's own contract
+ *     publishes (Tradable's fund tokens). Covers tokens whose issuer doesn't
  *     surface a public supply API.
  *   - Hourly background refresh. Per-slug 24h grace window keeps stale
  *     fetched values alive across short outages; beyond that, server.js falls
@@ -25,7 +26,8 @@
  *   2. Add it to REFRESHERS.
  */
 
-const { getTokenSupply } = require("./soroban-rpc");
+const { scValToNative } = require("@stellar/stellar-sdk");
+const { getTokenSupply, simulateContractCall } = require("./soroban-rpc");
 
 const REFRESH_INTERVAL = 60 * 60_000; // 1 hour
 const STALE_GRACE = 24 * 60 * 60_000; // serve fetched values up to 24h if refresh fails
@@ -452,7 +454,29 @@ async function fetchBabylon() {
 
 // ── Soroban RPC supply pass (tvl only) ──────────────────────────────────────
 // For Soroban-native tokens whose issuers don't expose a supply API, we query
-// total_supply directly and price the result via a per-token hint.
+// total_supply directly and price the result via a per-token hint, or (navFromContract)
+// by the NAV the token's contract publishes.
+
+/**
+ * The NAV a token's contract publishes: Tradable's fund tokens answer nav()
+ * with { value, decimals, timestamp } (VALTS: value 10051520, decimals 7,
+ * set 2026-11-19, so $1.005152 a token). → { price, asOf: "YYYY-MM-DD" } or
+ * null when it can't be read or isn't a positive number.
+ */
+async function contractNav(contractId) {
+  try {
+    const nav = scValToNative(await simulateContractCall(contractId, "nav")) || {};
+    const decimals = Number(nav.decimals);
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) return null;
+    const price = Number(nav.value) / 10 ** decimals;
+    if (!Number.isFinite(price) || price <= 0) return null;
+    const at = Number(nav.timestamp);
+    return { price, asOf: Number.isFinite(at) && at > 0 ? new Date(at * 1000).toISOString().slice(0, 10) : null };
+  } catch (e) {
+    console.warn(`[rwa-yield-fetcher] nav(${contractId}) failed: ${e.message}`);
+    return null;
+  }
+}
 
 const SOROBAN_TVL_TOKENS = [
   {
@@ -475,6 +499,12 @@ const SOROBAN_TVL_TOKENS = [
     slug: "eurau-cb44w7",    contractId: "CB44W727WSLHPXJ47A6DHF5D34RKWSOZAMEDXO3CF5TEEEQ2ZX4V3VRI",
     decimals: 6,  priceLabel: "EUR/USD",   priceFn: () => _priceCache.eurUsd,
   },
+  {
+    // Victory Park's AltsABF feeder fund, tokenized by Tradable: priced at
+    // the NAV its contract publishes (USD a token).
+    slug: "valts-cbtsha",    contractId: "CBTSHAETJF2SRWWIT6APRRCO6VTH6MEQLALJYECSYLFFNMNKZAL2LBP5",
+    decimals: 7,  navFromContract: true,
+  },
 ];
 
 async function fetchSorobanSupplies() {
@@ -483,13 +513,16 @@ async function fetchSorobanSupplies() {
     try {
       const supply = await getTokenSupply(t.contractId, t.decimals);
       if (!Number.isFinite(supply)) return;
-      const price = t.priceFn();
+      const nav = t.navFromContract ? await contractNav(t.contractId) : null;
+      const price = t.navFromContract ? (nav ? nav.price : NaN) : t.priceFn();
       if (!Number.isFinite(price)) return;
       const usd = supply * price;
       out[t.slug] = {
         tvl: formatBigUSD(usd),
         supplyTokens: supply,
-        tvlSource: `Soroban total_supply × ${t.priceLabel}`,
+        tvlSource: nav
+          ? `Soroban total_supply × the NAV its contract publishes ($${nav.price}${nav.asOf ? `, set ${nav.asOf}` : ""})`
+          : `Soroban total_supply × ${t.priceLabel}`,
         asOf: todayISO(),
       };
     } catch (e) {
@@ -594,7 +627,7 @@ const REFRESHERS = [
   { name: "etherfuse",  fn: fetchEtherfuse },        // USTRY, CETES, TESOURO (yield + tvl)
   { name: "ondo",       fn: fetchOndo },             // USDY (yield only)
   { name: "babylon",    fn: fetchBabylon },          // xSolvBTC (yield reference only — actual distribution paused)
-  { name: "soroban",    fn: fetchSorobanSupplies }, // USST, XAUM, SOLVBTC, XSOLVBTC, EURAU (tvl only)
+  { name: "soroban",    fn: fetchSorobanSupplies }, // USST, XAUM, SOLVBTC, XSOLVBTC, EURAU, VALTS (tvl only)
   { name: "usdm1",      fn: fetchUsdm1 },            // USDM1 (yield only — 1-mo UST minus 200 bps)
 ];
 
