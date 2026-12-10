@@ -1331,6 +1331,8 @@ app.get("/api/v1/rwa-stats", async (req, res) => {
             entry.supplyTokens = fresh.supplyTokens ?? entry.supplyTokens;
             entry.tvlSource = fresh.tvlSource || null;
             entry.marketCapAsOf = fresh.asOf || null;
+            // A combined row (Tradable's direct deals) lists what it sums.
+            if (Array.isArray(fresh.deals)) entry.deals = fresh.deals;
           }
         }
         // Layer 2: live Horizon market cap (classic assets only) — overrides curated

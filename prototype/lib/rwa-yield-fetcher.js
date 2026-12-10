@@ -586,6 +586,28 @@ async function fetchUsdm1() {
   }
 }
 
+// ── Tradable (private credit direct deals, one combined row) ────────────────
+// Every funded deal in Tradable's on-chain registry, summed, with the list
+// for the asset page: lib/tradable-deals.js. Required when it runs, so tests
+// can fake its RPC and fetch helpers first.
+
+const TRADABLE_SLUG = "pcdeals-cc7cvk";
+
+async function fetchTradable() {
+  const { readDirectDeals } = require("./tradable-deals");
+  const { deals, totalUsd } = await readDirectDeals();
+  const tvl = formatBigUSD(totalUsd);
+  if (!tvl) return {};
+  return {
+    [TRADABLE_SLUG]: {
+      tvl,
+      tvlSource: `Tradable's deal registry: ${deals.length} deals, each one's tokens × the NAV in its contract`,
+      asOf: todayISO(),
+      deals: deals.map((d) => ({ ...d, value: formatBigUSD(d.usd) })),
+    },
+  };
+}
+
 // ── Refresh orchestration ───────────────────────────────────────────────────
 
 const REFRESHERS = [
@@ -593,6 +615,7 @@ const REFRESHERS = [
   { name: "spiko",      fn: fetchSpiko },            // USTBL, EUTBL, UKTBL, SAFO (yield + tvl)
   { name: "etherfuse",  fn: fetchEtherfuse },        // USTRY, CETES, TESOURO (yield + tvl)
   { name: "ondo",       fn: fetchOndo },             // USDY (yield only)
+  { name: "tradable",   fn: fetchTradable },         // PCDEALS: Tradable's direct deals, combined (tvl only)
   { name: "babylon",    fn: fetchBabylon },          // xSolvBTC (yield reference only — actual distribution paused)
   { name: "soroban",    fn: fetchSorobanSupplies }, // USST, XAUM, SOLVBTC, XSOLVBTC, EURAU (tvl only)
   { name: "usdm1",      fn: fetchUsdm1 },            // USDM1 (yield only — 1-mo UST minus 200 bps)
