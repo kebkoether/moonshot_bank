@@ -12,6 +12,10 @@
  *   Labels are the browser's own (the saved wallet list).
  * - Labels, memos and token codes come from users and chains, so a text cell
  *   can't start a spreadsheet formula.
+ * - description: what happened, in one plain sentence (lib/describe-row.js).
+ *   Transfers between the user's own saved wallets say so here ("Sent 500
+ *   USDC to your own wallet Savings (GDQCD6...WMOG)"): saved wallets live in
+ *   the browser.
  *
  * Plain script, no dependencies: the page loads it with <script src>, and the
  * tests require() it.
@@ -20,7 +24,7 @@
   // The server's columns, with label after wallet.
   const COLUMNS = [
     "date_utc", "wallet", "label", "type", "direction", "amount", "asset", "asset_id", "balance_after",
-    "counterparty", "operation_type", "memo", "transaction_hash", "operation_id", "notes",
+    "counterparty", "operation_type", "memo", "transaction_hash", "operation_id", "notes", "description",
   ];
   // Numbers: written as they are (a text cell would get a ' before a minus).
   const NUMBERS = new Set(["amount", "balance_after"]);
@@ -52,17 +56,42 @@
       date_utc: wallet.from || "", wallet: wallet.address || "", label: wallet.label || "",
       type: "opening balance", asset: b.asset, asset_id: b.asset_id, balance_after: b.balance,
       notes: b.balance === "" ? "unknown: the balance moved while the file was being made" : "before the first row of this wallet in the file",
+      description: b.balance === "" ? "Opening balance: unknown, it moved while the file was being made" : "Opening balance, before this wallet's first row in the file",
     }));
     return [...opening, ...rows];
+  }
+
+  // Sentences that name the row's counterparty by its short address
+  // (lib/describe.js). A look-alike warning is left as it is: there the
+  // address is the point.
+  const OWN_RULES = new Set([
+    "send", "send-path", "receive", "receive-path", "token-transfer", "opened", "fund", "merge-out", "merge-in", "spam-dust",
+  ]);
+  const short = (a) => (a && a.length > 12 ? `${a.slice(0, 6)}...${a.slice(-4)}` : String(a || ""));
+
+  /** A transfer with another of the user's saved wallets: "… to your own wallet Savings (GDQCD6...WMOG)". */
+  function nameOwnWallet(r, own) {
+    if (!r.description || !OWN_RULES.has(r.description_rule)) return;
+    if (!r.counterparty || r.counterparty === r.wallet || !own.has(r.counterparty)) return;
+    const s = short(r.counterparty);
+    const label = own.get(r.counterparty);
+    const name = `your own wallet ${label ? `${label} ` : ""}(${s})`;
+    // split/join, not replace: a label's "$&" stays as it is.
+    const text = r.description.split(s).join(name);
+    r.description = text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   /**
    * The CSV for one or more wallets' exports: [{ label?, columns, rows }].
    * Oldest first across wallets; each wallet's rows keep their order.
+   * ownWallets: the user's saved wallets ([{ address, label }]), named in
+   * the descriptions of transfers between them.
    */
-  function build(wallets) {
+  function build(wallets, { ownWallets = [] } = {}) {
+    const own = new Map((ownWallets || []).filter((w) => w && w.address).map((w) => [w.address, w.label || ""]));
     const rows = [];
     for (const w of wallets) if (w && w.rows) rows.push(...rowsOf(w));
+    for (const r of rows) nameOwnWallet(r, own);
     // Stable: rows of one wallet at the same second stay in order.
     rows.sort((a, b) => (a.date_utc < b.date_utc ? -1 : a.date_utc > b.date_utc ? 1 : 0));
     const lines = [COLUMNS.join(",")];

@@ -8132,7 +8132,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       try {
         const r = await fetchWalletHistory(address, () => busy("Other history downloads are running; waiting for a turn…"));
         const result = { ...r, label: saved && saved.label ? saved.label : "" };
-        saveCsv(HistoryCsv.build([result]), HistoryCsv.fileName(address, r.from, r.to));
+        // Its saved wallets: transfers between them say so in the description.
+        saveCsv(HistoryCsv.build([result], { ownWallets: loadWalletListLocal() }), HistoryCsv.fileName(address, r.from, r.to));
         showHistoryExport({ key, busy: false, message: HistoryCsv.summary([result]) });
       } catch (e) {
         showHistoryExport({ key, busy: false, error: true, message: `Couldn't export the history: ${e.message}` });
@@ -8163,7 +8164,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (ok.length) {
         const froms = ok.map((r) => r.from).filter(Boolean).sort();
         const tos = ok.map((r) => r.to).filter(Boolean).sort();
-        saveCsv(HistoryCsv.build(ok), HistoryCsv.fileName(null, froms[0], tos[tos.length - 1]));
+        saveCsv(HistoryCsv.build(ok, { ownWallets: loadWalletListLocal() }), HistoryCsv.fileName(null, froms[0], tos[tos.length - 1]));
       }
       showHistoryExport({ key, count, busy: false, error: !ok.length || ok.length < results.length, message: HistoryCsv.summary(results) });
     }

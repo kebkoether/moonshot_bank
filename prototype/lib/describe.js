@@ -231,8 +231,11 @@ function requestStroops(amount, decimals) {
   return decimals >= 7 ? amount / 10n ** BigInt(decimals - 7) : amount * 10n ** BigInt(7 - decimals);
 }
 
-/** "Lent 1,000 USDC and borrowed 500 XLM on Blend (Fixed Pool V2)" */
-function blendSentence(op, call, nets, requests, where, passphrase) {
+/**
+ * Each request's clause ("lent 1,000 USDC"), with its request and how many
+ * requests in the call use its asset: [{ r, text, uses }].
+ */
+function blendClauses(requests, nets, passphrase) {
   // The assets the wallet moved, by contract id: their names, and the amount in each direction.
   const names = new Map();
   const moved = new Map();
@@ -250,10 +253,9 @@ function blendSentence(op, call, nets, requests, where, passphrase) {
   })();
   const uses = new Map(); // asset → how many requests use it
   for (const r of requests) if (BLEND_REQUESTS[r.request_type].dir) uses.set(r.address, (uses.get(r.address) || 0) + 1);
-  let auctions = false;
-  const clauses = requests.map((r) => {
+  return requests.map((r) => {
     const t = BLEND_REQUESTS[r.request_type];
-    if (t.auction) { auctions = true; return t.auction; }
+    if (t.auction) return { r, text: t.auction, uses: 0 };
     const info = nameOf(r.address);
     // What moved, when this is the only request for the asset; otherwise
     // (repay and withdraw in one call, say) the pool nets them, so the
@@ -262,15 +264,45 @@ function blendSentence(op, call, nets, requests, where, passphrase) {
       ? moved.get(`${r.address}:${t.dir}`)
       : info ? requestStroops(r.amount, info.decimals) : null;
     const what = info ? `${n != null ? `${fmtStroops(n)} ` : ""}${info.label}` : "a token";
-    return `${t.verb} ${what}${t.tail || ""}`;
+    return { r, text: `${t.verb} ${what}${t.tail || ""}`, uses: uses.get(r.address) };
   });
+}
+
+/** "Lent 1,000 USDC and borrowed 500 XLM on Blend (Fixed Pool V2)" */
+function blendSentence(op, call, nets, requests, where, passphrase) {
+  const clauses = blendClauses(requests, nets, passphrase);
   // An auction's own sentence says nothing of what moved: add it, unless
   // other requests in the call already say it.
+  const auctions = requests.some((r) => BLEND_REQUESTS[r.request_type].auction);
   const onlyAuctions = requests.every((r) => BLEND_REQUESTS[r.request_type].auction);
   const extra = auctions && onlyAuctions && (nets.outs.length || nets.ins.length)
     ? ` (${[nets.ins.length ? `received ${list(nets.ins)}` : "", nets.outs.length ? `paid ${list(nets.outs)}` : ""].filter(Boolean).join(", ")})`
     : "";
-  return `${cap(list(clauses))} on ${where}${extra}`;
+  return `${cap(list(clauses.map((c) => c.text)))} on ${where}${extra}`;
+}
+
+/**
+ * The wallet's own Blend call, for one asset it moved: the sentence of the
+ * one request that uses that asset ("Repaid 80.72 EURC on Blend's Fixed
+ * pool"), for the history file's row of that asset. null when the call has
+ * a single request (its sentence already is that request's), when no
+ * request or more than one uses the asset (the pool nets them), or when it
+ * isn't a Blend submit.
+ */
+function blendLeg(op, asset, ctx) {
+  if (op.type !== "invoke_host_function") return null;
+  if (op.source_account && op.source_account !== ctx.address) return null;
+  const call = contractCall(op);
+  if (!/^submit/.test(call.contractFunction || "")) return null;
+  const k = knownContract(call.contractId);
+  if (k && k.kind !== "blend-pool") return null;
+  const requests = blendRequests(op);
+  if (!requests || requests.length < 2) return null;
+  const passphrase = ctx.networkPassphrase || Networks.PUBLIC;
+  const id = asset.asset_id === "native" ? sacId("XLM", null, passphrase) : sacId(asset.asset, asset.asset_id, passphrase);
+  const mine = blendClauses(requests, netsOf(call.transfers, ctx.address), passphrase).filter((c) => c.r.address === id && c.uses);
+  if (mine.length !== 1 || mine[0].uses !== 1) return null;
+  return result(`${cap(mine[0].text)} on ${k ? named(k) : "a lending pool"}`, "blend-leg", k ? k.protocol : null);
 }
 
 // ── Contract calls ──────────────────────────────────────────────────────────
@@ -556,4 +588,7 @@ function describe(op, ctx) {
   return result(`Took part in a transaction${by}`, "fallback-op");
 }
 
-module.exports = { describe, fmtAmount, fmtPrice, fmtDate, assetLabel, _blendRequests: blendRequests };
+module.exports = {
+  describe, blendLeg, fmtAmount, fmtPrice, fmtDate, assetLabel, canonicalLabel, short, cap, list,
+  _blendRequests: blendRequests,
+};
