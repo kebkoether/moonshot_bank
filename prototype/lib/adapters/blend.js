@@ -24,9 +24,11 @@
 const {
   simulateContractCall,
   getTokenMetadata,
+  getContractData,
+  contractDataScVal,
 } = require("../soroban-rpc");
 const StellarSdk = require("@stellar/stellar-sdk");
-const { Address, nativeToScVal, scValToNative } = StellarSdk;
+const { Address, nativeToScVal, scValToNative, xdr } = StellarSdk;
 const tokenUniverse = require("../token-universe");
 const { priceSorobanToken } = require("../pricing-engine");
 const { walletBlendPools } = require("./blend-wallet-pools");
@@ -835,8 +837,67 @@ function isConfigured() {
  *
  * Additive export — does not touch the getPositions() user path.
  */
+// Blend's backstops, v2's and v2.1's (docs.blend.capital/mainnet-deployments).
+// Each keeps a reward zone: the pools that get BLND emissions, at most 50.
+// The DeFi tab adds them to the built-in pools, so a pool such as v2.1's
+// "Fixed v2.1" counts in Blend's total.
+const BLEND_BACKSTOPS = [
+  "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7", // v2
+  "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ", // v2.1
+];
+// A reward zone pool checked with its backstop's factory: { contractId, name },
+// or null when the factory says it didn't deploy it. Neither ever changes.
+const _rewardZoneChecked = new Map();
+
+/** A value in a contract's instance storage, by its symbol key, or null. */
+function _instanceValue(entry, key) {
+  for (const e of entry ? contractDataScVal(entry)?.instance?.storage || [] : []) {
+    try { if (scValToNative(e.key) === key) return scValToNative(e.val); } catch (_) { /* other keys */ }
+  }
+  return null;
+}
+
+/**
+ * The pools in Blend's backstops' reward zones, as { contractId, name }: each
+ * one the backstop's own pool factory (its PoolFact) says it deployed, asked
+ * once per pool. Throws if a backstop can't be read: a refresh that can't see
+ * every pool shouldn't report a smaller Blend.
+ */
+async function rewardZonePools() {
+  const out = [];
+  for (const backstop of BLEND_BACKSTOPS) {
+    const [instance, zone] = await Promise.all([
+      getContractData(backstop, xdr.ScVal.scvLedgerKeyContractInstance(), "persistent"),
+      getContractData(backstop, xdr.ScVal.scvSymbol("RZ"), "persistent"),
+    ]);
+    const factory = _instanceValue(instance, "PoolFact");
+    if (!factory) throw new Error(`Blend backstop ${backstop.slice(0, 8)} has no pool factory`);
+    const ids = zone ? scValToNative(contractDataScVal(zone)) : []; // no entry: an empty zone
+    for (const id of Array.isArray(ids) ? ids : []) {
+      if (!_rewardZoneChecked.has(id)) {
+        const deployed = scValToNative(await simulateContractCall(factory, "is_pool", [new Address(id).toScVal()])) === true;
+        const name = deployed
+          ? _instanceValue(await getContractData(id, xdr.ScVal.scvLedgerKeyContractInstance(), "persistent"), "Name")
+          : null;
+        _rewardZoneChecked.set(id, deployed ? { contractId: id, name: name ? String(name) : null } : null);
+      }
+      const pool = _rewardZoneChecked.get(id);
+      if (pool) out.push(pool);
+    }
+  }
+  return out;
+}
+
 async function getPoolsOverview() {
-  const pools = getConfiguredPools();
+  // The built-in pools, then the reward zones' others.
+  const builtIn = getConfiguredPools();
+  const pools = [...builtIn];
+  const known = new Set(builtIn.map((p) => p.contractId));
+  for (const p of await rewardZonePools()) {
+    if (known.has(p.contractId)) continue;
+    known.add(p.contractId);
+    pools.push({ contractId: p.contractId, name: p.name || "Blend pool" });
+  }
   const out = [];
   for (const pool of pools) {
     try {
@@ -924,6 +985,7 @@ const BlendAdapter = {
   currentEmissionIndex,
   _clearEmissionsCache: () => _reserveEmissionsCache.clear(), // tests only
   _attachPendingBlndUSD, // tests only
+  _clearRewardZoneCache: () => _rewardZoneChecked.clear(), // tests only
 };
 
 module.exports = BlendAdapter;
