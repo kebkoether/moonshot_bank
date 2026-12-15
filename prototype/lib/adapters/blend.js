@@ -46,10 +46,14 @@ const BLEND_V2_RATE_SCALAR_DECIMALS = 12;
 const BLEND_IR_MOD_SCALAR = 1e7;
 const SCALAR_7 = 1e7;
 
-// Blend v2's pool factory: asked whether it deployed a pool found in a
-// wallet's history (lib/adapters/blend-wallet-pools.js).
-const BLEND_POOL_FACTORY = process.env.BLEND_POOL_FACTORY ||
-  "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU";
+// Blend's pool factories, v2's and v2.1's (docs.blend.capital/mainnet-deployments):
+// asked whether they deployed a pool found in a wallet's history
+// (lib/adapters/blend-wallet-pools.js). v2.1's deployed "Fixed v2.1", which
+// runs the same pool code as v2's pools.
+const BLEND_POOL_FACTORIES = [
+  process.env.BLEND_POOL_FACTORY || "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU", // v2
+  process.env.BLEND_POOL_FACTORY_V2_1 || "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL", // v2.1
+];
 
 const KNOWN_POOLS = [
   { contractId: "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD", name: "Fixed Pool V2" },
@@ -758,7 +762,7 @@ async function getPositions(userAddress) {
   const run = { cancelled: false }; // stops this call's pending-BLND lookups
   const discovery = walletBlendPools(userAddress, {
     deadline: startedAt + WALLET_POOLS_BUDGET_MS,
-    factoryId: BLEND_POOL_FACTORY,
+    factoryIds: BLEND_POOL_FACTORIES,
   });
 
   let failedPools = 0;
@@ -781,8 +785,8 @@ async function getPositions(userAddress) {
   };
 
   // Pools from the wallet's own history that aren't built in, read as soon as
-  // they're known. A pool Blend's factory didn't deploy is read the same way,
-  // and its name says so.
+  // they're known. A pool neither of Blend's factories deployed is read the
+  // same way, and its name says so.
   const builtIn = getConfiguredPools();
   const known = new Set(builtIn.map((p) => p.contractId));
   let found = [];
@@ -793,7 +797,7 @@ async function getPositions(userAddress) {
         .filter((p) => !known.has(p.contractId))
         .map((p) => ({
           contractId: p.contractId,
-          name: p.factory ? p.name : `${p.name || "Blend pool"} (not deployed by Blend's factory)`,
+          name: p.factory ? p.name : `${p.name || "Blend pool"} (not deployed by Blend's factories)`,
         }));
       return readPools(found);
     }),
