@@ -796,6 +796,13 @@
     .tx-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
     .tx-page-meta .tx-type { padding: 2px 8px; font-size: 12px; }
     .tx-page-wallets { display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .tx-page-caution { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border: 1px solid rgba(234,179,8,0.45); background: rgba(234,179,8,0.08); border-radius: var(--radius); font-size: 14px; overflow-wrap: anywhere; }
+    .tx-page-caution.quiet { border-color: var(--border); background: transparent; }
+    .tx-page-caution-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+    .tx-page-caution-badge { background: var(--yellow); color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
+    .tx-page-caution ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .tx-page-caution code { font-size: 13px; background: var(--bg-hover); padding: 1px 6px; border-radius: 4px; }
+    .tx-page-caution-small { color: var(--text-muted); font-size: 12px; }
     .tx-page a { color: var(--accent-light); text-decoration: none; }
     .tx-page a:hover { text-decoration: underline; }
 
@@ -7095,6 +7102,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             <h2>Transaction <span class="tx-page-status ${t.successful ? "ok" : "failed"}">${t.successful ? "Successful" : "Failed"}</span></h2>
             <div class="tx-page-hash">${escapeHtml(t.hash)}</div>
           </div>
+          ${txWarningsHtml(t)}
           <div class="tx-page-facts">${facts.map(([label, value]) => `<div class="tx-page-fact"><div class="tx-page-label">${label}</div><div>${value}</div></div>`).join("")}</div>
           ${t.successful ? "" : '<div class="tx-page-note">It failed, so none of its operations took effect. Only the fee was paid.</div>'}
           <h3 class="tx-page-h">What it did <span class="tx-page-count">${n} operation${n === 1 ? "" : "s"}</span></h3>
@@ -7122,6 +7130,46 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           ${WalletUrl.hashForTx(t.hash) ? `<div><a href="https://stellar.expert/explorer/public/tx/${escapeHtml(t.hash)}" target="_blank" rel="noopener noreferrer">View on stellar.expert ↗</a></div>` : ""}
         </div>`;
       return html;
+    }
+
+    // The transaction page's caution box (lib/tx-warnings.js): tiny payments,
+    // a web address in the memo, look-alike addresses. Shown only when one of
+    // them is found, or as a note when the look-alike check couldn't run.
+    function txWarningsHtml(t) {
+      const ws = Array.isArray(t.warnings) ? t.warnings : [];
+      const failed = t.lookalikeCheck === "failed"
+        ? '<div class="tx-page-caution-small">Couldn\'t read the wallets\' histories just now, so look-alike addresses weren\'t checked.</div>'
+        : "";
+      if (!ws.length) return failed ? `<div class="tx-page-caution quiet">${failed}</div>` : "";
+      const wallet = (a) => `<a href="#/account/${escapeHtml(a)}" title="${escapeHtml(a)}">${escapeHtml(shortenAddr(a))}</a>`;
+      const xlm = (s) => escapeHtml(String(s).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")) + " XLM";
+      const below = xlm(t.dustBelowXLM ?? 0.01);
+      const items = ws.map((w) => {
+        if (w.kind === "dust") {
+          const one = w.amounts.length === 1 ? xlm(w.amounts[0]) : `under ${below}`;
+          const to = w.wallets === 1 ? wallet(w.to) : w.payments === w.wallets && w.amounts.length === 1 ? `each of ${w.wallets} wallets` : `${w.wallets} wallets`;
+          return `<li><strong>Tiny payment${w.payments === 1 ? "" : "s"}.</strong> It sends ${one} to ${to}. Spammers send amounts under ${below} to get into wallets' histories.</li>`;
+        }
+        if (w.kind === "memo-link") return `<li><strong>Web address in the memo.</strong> The memo contains <code>${escapeHtml(w.link)}</code>. Links in memos are a common way to phish.</li>`;
+        if (w.kind === "lookalike-in") return `<li><strong>Look-alike sender.</strong> ${wallet(w.from)} looks like ${wallet(w.lookalikeOf)}, an address ${wallet(w.to)} has paid. It's sent so its address gets copied by mistake.</li>`;
+        if (w.kind === "lookalike-out") return `<li><strong>Paid a look-alike.</strong> ${wallet(w.to)} looks like ${wallet(w.lookalikeOf)}, which ${wallet(w.from)} has also paid. Check this was the address meant.</li>`;
+        return "";
+      }).join("");
+      const kinds = new Set(ws.map((w) => w.kind));
+      const spam = kinds.has("dust") || kinds.has("memo-link") || kinds.has("lookalike-in");
+      const todo = [];
+      if (kinds.has("memo-link")) todo.push("don't open links from memos");
+      if (kinds.has("dust") || kinds.has("lookalike-in") || kinds.has("lookalike-out")) todo.push("copy addresses only from a source you trust");
+      todo.push("never share a secret key");
+      const what = todo.length > 1 ? `${todo.slice(0, -1).join(", ")} and ${todo[todo.length - 1]}` : todo[0];
+      return `
+          <div class="tx-page-caution">
+            <div class="tx-page-caution-title"><span class="tx-page-caution-badge">Caution</span> ${spam ? "This transaction looks like spam" : "Check where this payment went"}</div>
+            <ul>${items}</ul>
+            <div><strong>What to do:</strong> ${what.charAt(0).toUpperCase() + what.slice(1)}.</div>
+            ${failed}
+            <div class="tx-page-caution-small">These checks say what the transaction contains, not who sent it or why. Look-alikes are checked against the latest 200 operations of the wallets it pays and is paid by.</div>
+          </div>`;
     }
 
     // ── Render Portfolio ──────────────────────────────────────
