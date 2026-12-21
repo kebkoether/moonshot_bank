@@ -170,7 +170,7 @@ const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 /** The page's search and transaction functions, with a fake fetch, address bar and #app. */
 function page({ answer, input = "", hash = "" } = {}) {
   const env = { calls: [], pushed: [], app: { innerHTML: "" }, input: { value: input }, location: { hash, pathname: "/", search: "" }, epoch: 0 };
-  const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "txWarningsHtml", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText"];
+  const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "txWarningsHtml", "nameWalletLinks", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText"];
   const p = new Function("env", `
     const { API_BASE, escapeHtml, WalletUrl, location } = env;
     let currentPage = "rwas";

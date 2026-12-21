@@ -803,6 +803,9 @@
     .tx-page-caution ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
     .tx-page-caution code { font-size: 13px; background: var(--bg-hover); padding: 1px 6px; border-radius: 4px; }
     .tx-page-caution-small { color: var(--text-muted); font-size: 12px; }
+    .tx-page-name { margin-left: 8px; color: var(--text-secondary); font-family: inherit; }
+    .tx-page-wallets .tx-page-name { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif; font-size: 13px; }
+    .tx-page-flagged { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(239,68,68,0.15); color: var(--red); cursor: help; white-space: nowrap; }
     .tx-page a { color: var(--accent-light); text-decoration: none; }
     .tx-page a:hover { text-decoration: underline; }
 
@@ -7066,6 +7069,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (renderSuperseded(render)) return;
       if (res && res.ok && data && Array.isArray(data.operations)) {
         app.innerHTML = transactionPageHtml(data);
+        nameWalletLinks(app, data.names);
         return;
       }
       const older = res && res.status === 404
@@ -7137,9 +7141,11 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
     // them is found, or as a note when the look-alike check couldn't run.
     function txWarningsHtml(t) {
       const ws = Array.isArray(t.warnings) ? t.warnings : [];
-      const failed = t.lookalikeCheck === "failed"
+      const failed = (t.lookalikeCheck === "failed"
         ? '<div class="tx-page-caution-small">Couldn\'t read the wallets\' histories just now, so look-alike addresses weren\'t checked.</div>'
-        : "";
+        : "") + (t.directoryCheck === "failed"
+        ? '<div class="tx-page-caution-small">Couldn\'t reach Stellar Expert\'s directory just now, so wallet names and its scam flags are missing.</div>'
+        : "");
       if (!ws.length) return failed ? `<div class="tx-page-caution quiet">${failed}</div>` : "";
       const wallet = (a) => `<a href="#/account/${escapeHtml(a)}" title="${escapeHtml(a)}">${escapeHtml(shortenAddr(a))}</a>`;
       const xlm = (s) => escapeHtml(String(s).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")) + " XLM";
@@ -7153,23 +7159,71 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         if (w.kind === "memo-link") return `<li><strong>Web address in the memo.</strong> The memo contains <code>${escapeHtml(w.link)}</code>. Links in memos are a common way to phish.</li>`;
         if (w.kind === "lookalike-in") return `<li><strong>Look-alike sender.</strong> ${wallet(w.from)} looks like ${wallet(w.lookalikeOf)}, an address ${wallet(w.to)} has paid. It's sent so its address gets copied by mistake.</li>`;
         if (w.kind === "lookalike-out") return `<li><strong>Paid a look-alike.</strong> ${wallet(w.to)} looks like ${wallet(w.lookalikeOf)}, which ${wallet(w.from)} has also paid. Check this was the address meant.</li>`;
+        if (w.kind === "flagged") {
+          const contract = String(w.address).startsWith("C");
+          const who = contract ? `<span title="${escapeHtml(w.address)}">${escapeHtml(shortenAddr(w.address))}</span>${w.name ? ` (${escapeHtml(w.name)})` : ""}` : wallet(w.address);
+          return `<li><strong>Flagged ${contract ? "contract" : "wallet"}.</strong> ${who} is marked ${escapeHtml((w.tags || []).join(" and "))} in Stellar Expert's directory. Don't send it anything or sign what it asks for.</li>`;
+        }
+        if (w.kind === "memo-missing") return `<li><strong>No memo for an exchange.</strong> ${wallet(w.to)} is a shared deposit account that needs a memo to tell whose deposit it is, and this payment has none. If it was yours, contact the exchange with this transaction's hash.</li>`;
         return "";
       }).join("");
       const kinds = new Set(ws.map((w) => w.kind));
       const spam = kinds.has("dust") || kinds.has("memo-link") || kinds.has("lookalike-in");
+      const flaggedContract = ws.some((w) => w.kind === "flagged" && String(w.address).startsWith("C"));
+      const title = kinds.has("flagged") ? `This transaction involves a flagged ${flaggedContract ? "contract" : "wallet"}`
+        : spam ? "This transaction looks like spam" : "Check where this payment went";
       const todo = [];
+      if (kinds.has("flagged")) todo.push("don't send anything to flagged wallets or contracts");
+      if (kinds.has("memo-missing")) todo.push("always add the memo an exchange gives you");
       if (kinds.has("memo-link")) todo.push("don't open links from memos");
       if (kinds.has("dust") || kinds.has("lookalike-in") || kinds.has("lookalike-out")) todo.push("copy addresses only from a source you trust");
       todo.push("never share a secret key");
       const what = todo.length > 1 ? `${todo.slice(0, -1).join(", ")} and ${todo[todo.length - 1]}` : todo[0];
       return `
           <div class="tx-page-caution">
-            <div class="tx-page-caution-title"><span class="tx-page-caution-badge">Caution</span> ${spam ? "This transaction looks like spam" : "Check where this payment went"}</div>
+            <div class="tx-page-caution-title"><span class="tx-page-caution-badge">Caution</span> ${title}</div>
             <ul>${items}</ul>
             <div><strong>What to do:</strong> ${what.charAt(0).toUpperCase() + what.slice(1)}.</div>
             ${failed}
-            <div class="tx-page-caution-small">These checks say what the transaction contains, not who sent it or why. Look-alikes are checked against the latest 200 operations of the wallets it pays and is paid by.</div>
+            <div class="tx-page-caution-small">These checks say what the transaction contains, not who sent it or why. Look-alikes are checked against the latest 200 operations of the wallets it pays and is paid by.${kinds.has("flagged") || kinds.has("memo-missing") ? " Flags and exchanges come from Stellar Expert's public directory." : ""}</div>
           </div>`;
+    }
+
+    // Names from Stellar Expert's directory (GET /api/v1/tx/:hash's "names")
+    // on the transaction page's links to wallets: a short link shows the name
+    // instead (the full address stays in its tooltip), a full one gets the
+    // name after it, and a wallet the directory marks malicious or unsafe a
+    // red "flagged" tag. Matched on the full address only, so a look-alike
+    // never borrows the name it imitates. Text from the directory is set as
+    // text, never as HTML.
+    function nameWalletLinks(root, names) {
+      if (!root || !names || typeof names !== "object") return;
+      for (const a of root.querySelectorAll('a[href^="#/account/"]')) {
+        const address = a.getAttribute("href").slice("#/account/".length);
+        const entry = Object.prototype.hasOwnProperty.call(names, address) ? names[address] : null;
+        if (!entry) continue;
+        let last = a;
+        const after = (el) => { last.after(el); last = el; };
+        if (entry.name) {
+          if (a.textContent === address) {
+            const tag = document.createElement("span");
+            tag.className = "tx-page-name";
+            tag.textContent = entry.name;
+            after(tag);
+          } else {
+            a.textContent = entry.name;
+            a.title = address;
+          }
+        }
+        const flags = (entry.tags || []).filter((tag) => tag === "malicious" || tag === "unsafe");
+        if (flags.length) {
+          const badge = document.createElement("span");
+          badge.className = "tx-page-flagged";
+          badge.textContent = "flagged";
+          badge.title = `Marked ${flags.join(" and ")} in Stellar Expert's directory`;
+          after(badge);
+        }
+      }
     }
 
     // ── Render Portfolio ──────────────────────────────────────

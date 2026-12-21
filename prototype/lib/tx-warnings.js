@@ -13,6 +13,13 @@
  *   that wallet's history next time it pays.
  * - lookalike-out: a wallet pays an address that looks like a different one
  *   it has paid before: worth checking it was the address meant.
+ * - flagged: a wallet or contract in it that Stellar Expert's directory
+ *   (lib/directory.js) marks malicious or unsafe.
+ * - memo-missing: a payment with no memo to an account the directory marks
+ *   memo-required (an exchange's shared deposit account): without the memo
+ *   the exchange can't tell whose it is. Tiny payments aren't counted, nor
+ *   payments from an account the directory marks as an exchange (its own
+ *   moves).
  *
  * Look-alikes are checked only when the transaction pays at most
  * MAX_LOOKALIKE_WALLETS wallets (one history read each, plus the payers'):
@@ -24,6 +31,7 @@
  */
 
 const { isLookalike, counterparty } = require("./lookalike");
+const { isFlagged } = require("./directory");
 
 const MAX_LOOKALIKE_WALLETS = 5;
 
@@ -75,14 +83,23 @@ function paidIn(records, account, hash) {
 
 /**
  * { warnings, lookalikeCheck } for a transaction: tx is { hash, memoType,
- * memo }, ops its Horizon operation records, histories a Map of account ->
- * its latest operation records (null when they couldn't be read).
+ * memo, accounts, contracts } (the wallets and contracts it names), ops its
+ * Horizon operation records, histories a Map of account -> its latest
+ * operation records (null when they couldn't be read), directory a Map of
+ * address -> its directory entry.
  * lookalikeCheck: "done", "failed" (a history couldn't be read: no look-alike
  * warning is given from it) or "none" (not checked: nobody paid, or too many).
  */
-function txWarnings(tx, ops, { dustBelowXLM = 0.01, histories = new Map() } = {}) {
+function txWarnings(tx, ops, { dustBelowXLM = 0.01, histories = new Map(), directory = new Map() } = {}) {
   const warnings = [];
   const pays = paymentsIn(ops);
+  const seen = new Set();
+  const add = (w, key) => { if (!seen.has(key)) { seen.add(key); warnings.push(w); } };
+
+  for (const address of [...(tx.accounts || []), ...(tx.contracts || [])]) {
+    const entry = directory.get(address);
+    if (isFlagged(entry)) add({ kind: "flagged", address, name: entry.name, tags: entry.tags.filter((t) => t === "malicious" || t === "unsafe") }, `flagged:${address}`);
+  }
 
   const dust = pays.filter((p) => p.native && parseFloat(p.amount) < dustBelowXLM);
   if (dust.length) {
@@ -99,10 +116,16 @@ function txWarnings(tx, ops, { dustBelowXLM = 0.01, histories = new Map() } = {}
   const link = memoLink(tx.memoType, tx.memo);
   if (link) warnings.push({ kind: "memo-link", link });
 
+  const noMemo = !tx.memoType || tx.memoType === "none" || tx.memo == null || tx.memo === "";
+  for (const p of noMemo ? pays : []) {
+    const entry = directory.get(p.to);
+    const tiny = p.native && parseFloat(p.amount) < dustBelowXLM;
+    const fromExchange = directory.has(p.from) && directory.get(p.from).tags.includes("exchange");
+    if (entry && entry.tags.includes("memo-required") && !tiny && !fromExchange) add({ kind: "memo-missing", from: p.from, to: p.to, name: entry.name }, `memo:${p.from}:${p.to}`);
+  }
+
   const needed = historiesNeeded(ops);
   let failed = false;
-  const seen = new Set();
-  const add = (w, key) => { if (!seen.has(key)) { seen.add(key); warnings.push(w); } };
   for (const p of needed.length ? pays : []) {
     const toHistory = histories.get(p.to);
     const fromHistory = histories.get(p.from);
