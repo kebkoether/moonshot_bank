@@ -137,11 +137,13 @@ test("each balance says when this wallet, not another claimant, can claim it", a
 
 const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const PlainWords = require("../public/plain-words");
+
 function lift(name) {
   const start = html.indexOf(`function ${name}(`);
   assert.ok(start > 0, `the page has ${name}`);
   const src = html.slice(start);
-  return new Function("escapeHtml", `${src.slice(0, src.indexOf("\n    }\n") + 6)}\nreturn ${name};`)(escapeHtml);
+  return new Function("escapeHtml", "PlainWords", `${src.slice(0, src.indexOf("\n    }\n") + 6)}\nreturn ${name};`)(escapeHtml, PlainWords);
 }
 
 test("a row says when the wallet can claim it", () => {
@@ -160,8 +162,11 @@ test("a row says when the wallet can claim it", () => {
 test("the line above the list: how many can be claimed now, and if it stops short", () => {
   const claimableSummary = lift("claimableSummary");
   const list = [{ claim: { status: "now" } }, { claim: { status: "later" } }, { claim: { status: "now" } }, {}];
-  assert.equal(claimableSummary({ claimableBalances: list, more: false }), '<div class="history-dust">2 of 4 claimable now.</div>');
-  assert.equal(claimableSummary({ claimableBalances: list, more: true }), '<div class="history-dust">2 of 4 claimable now. Showing the first 4; this wallet has more.</div>');
+  // With a (?) that says what a claimable payment is.
+  const tip = PlainWords.tipHtml("claimable");
+  assert.match(tip, /has to accept before they arrive/);
+  assert.equal(claimableSummary({ claimableBalances: list, more: false }), `<div class="history-dust">2 of 4 can be claimed now.${tip}</div>`);
+  assert.equal(claimableSummary({ claimableBalances: list, more: true }), `<div class="history-dust">2 of 4 can be claimed now.${tip} Showing the first 4; this wallet has more.</div>`);
 });
 
 test("the rows use them, and a failed load isn't taken for an empty list", () => {

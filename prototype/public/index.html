@@ -1748,6 +1748,21 @@
     .tx-amount { font-weight: 600; text-align: right; }
     .tx-time { color: var(--text-muted); font-size: 12px; text-align: right; white-space: nowrap; }
 
+    /* A row led by its sentence, with the details smaller under it. One
+       column at every width: the sentence wraps inside the row. */
+    .tx-row.tx-described { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .tx-sentence { color: var(--text-primary); overflow-wrap: break-word; }
+    .tx-sentence.muted { color: var(--text-secondary); }
+    .tx-sentence.spam { color: var(--yellow); }
+    .tx-sentence.scam { color: var(--red); }
+    .tx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--text-muted); font-size: 12px; }
+    .tx-meta .tx-type { font-size: 11px; padding: 2px 8px; }
+    .tx-meta .lookalike-badge { margin-left: 0; }
+    .tx-meta-call, .tx-meta-amount { color: var(--text-secondary); }
+    .tx-meta-time { white-space: nowrap; }
+    .tx-link { color: var(--accent-light); text-decoration: none; white-space: nowrap; }
+    .tx-link:hover { text-decoration: underline; }
+
     /* ── Claimable Balances ─────────────────────────────────── */
     .claim-row {
       display: grid;
@@ -2857,6 +2872,17 @@
     .defi-tip-row span:first-child { color: var(--text-muted); }
     .defi-tip-row span:last-child { font-weight: 600; }
     .defi-tip-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; border-top: 1px solid var(--border); padding-top: 6px; }
+    /* A (?) next to a word that needs explaining (public/plain-words.js).
+       The explanation is the tooltip card above, on hover, tap or focus. */
+    .help-tip {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; margin-left: 4px; padding: 0;
+      border: 1px solid var(--border); border-radius: 50%;
+      background: transparent; color: var(--text-muted);
+      font: 700 10px/1 inherit; vertical-align: middle; cursor: help;
+      text-transform: none; letter-spacing: 0;
+    }
+    .help-tip:hover, .help-tip:focus-visible { color: var(--accent-light); border-color: var(--accent-light); outline: none; }
     .defi-reward-apy {
       display: inline-block;
       background: rgba(16,185,129,0.15);
@@ -3568,6 +3594,8 @@
   <script src="holdings-csv.js"></script>
   <!-- A looked-up wallet's place in the page address (#/account/G…). -->
   <script src="wallet-url.js"></script>
+  <!-- Stellar's terms in everyday words, and the (?) tips. -->
+  <script src="plain-words.js"></script>
   <script>
     // localStorage key for the currently-connected wallet address. The
     // module-<script> at the top also declares this — but const inside a
@@ -4809,6 +4837,7 @@
       tip.style.display = "none";
       document.body.appendChild(tip);
       let anchor = null;
+      let shownAt = 0;
       function show(el) {
         let data;
         try { data = JSON.parse(el.getAttribute("data-defi-tip")); } catch { return; }
@@ -4825,19 +4854,34 @@
         tip.style.left = x + "px";
         tip.style.top = (y + window.scrollY) + "px";
         anchor = el;
+        shownAt = Date.now();
       }
       function hide() { tip.style.display = "none"; anchor = null; }
+      // A touch screen has no pointer to move away: after a tap, only a tap
+      // elsewhere (the click below) closes the card, not a stray mouseover.
+      let touchedAt = 0;
+      document.addEventListener("touchstart", () => { touchedAt = Date.now(); }, { capture: true, passive: true });
       document.addEventListener("mouseover", (e) => {
         const el = e.target.closest("[data-defi-tip]");
         if (el && el !== anchor) show(el);
-        else if (!el && anchor) hide();
+        else if (!el && anchor && Date.now() - touchedAt > 1000) hide();
       });
       document.addEventListener("click", (e) => {
         const el = e.target.closest("[data-defi-tip]");
-        if (el) { e.preventDefault(); anchor === el && tip.style.display === "block" ? hide() : show(el); }
+        // A tap on a phone fires mouseover (and focus) just before its click,
+        // and those open the card: a click that soon after keeps it open,
+        // rather than closing what the same tap just opened.
+        if (el) { e.preventDefault(); anchor === el && tip.style.display === "block" && Date.now() - shownAt > 500 ? hide() : show(el); }
         else hide();
       }, true);
       window.addEventListener("scroll", hide, { passive: true });
+      // The (?) buttons are reached by Tab as well: focus shows the card.
+      document.addEventListener("focusin", (e) => {
+        const el = e.target && e.target.closest ? e.target.closest("[data-defi-tip]") : null;
+        if (el) show(el);
+      });
+      document.addEventListener("focusout", (e) => { if (anchor && e.target === anchor) hide(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && anchor) hide(); });
     })();
 
     async function renderRwasPage() {
@@ -6482,7 +6526,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           // Classic asset codes are alphanumeric, but Soroban-derived symbols
           // reach the same renderers, so escape rather than reason about origin.
           const initials = escapeHtml(String(b.code).slice(0, 2));
-          const issuerShort = b.issuer ? shortenAddr(b.issuer) : "Native";
+          const issuerShort = b.issuer ? shortenAddr(b.issuer) : "Built into Stellar";
           const priceStr = b.price ? "$" + fmt(b.price.usd, b.price.usd < 0.01 ? 6 : 4) : "";
           const valueStr = b.totalValueUSD > 0 ? fmtUSD(b.totalValueUSD) : '<span class="unpriced">No price</span>';
           const walletCountStr = b.wallets ? `${b.wallets.length} wallet${b.wallets.length > 1 ? "s" : ""}` : "";
@@ -6537,7 +6581,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const download = currentAggTab === "history" ? historyExportBar("all", (d.wallets || []).length) : "";
       container.innerHTML = `${download}
         <div class="empty-state">
-          Select an individual wallet from the panel above to view ${currentAggTab === "history" ? "its recent history" : currentAggTab}.
+          Select an individual wallet from the panel above to view ${{ history: "its recent history", transactions: "its transactions", claimable: "its claimable payments", nfts: "its NFTs" }[currentAggTab] || "it"}.
         </div>
       `;
     }
@@ -6814,6 +6858,34 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       return { details, amount: moved.join(" · ") };
     }
 
+    // A Transactions row led by its sentence (lib/describe.js, sent by the
+    // server). Under it, smaller: the operation's type, its exact amount, a
+    // contract call's function and contract, the look-alike tag, the time and
+    // a link to the transaction. The tooltip names the rule that wrote the
+    // sentence, for anyone checking it. Sentences that only say what moved
+    // (rules "fallback-…") are muted.
+    function describedRow(tx, typeClass, typeLabel, details, amount) {
+      const rule = String(tx.descriptionRule || "");
+      const tone = /^fallback/.test(rule) ? " muted" : rule === "spam-dust" ? " spam" : rule === "lookalike-in" ? " scam" : "";
+      const title = rule ? ` title="${escapeHtml(`Written by the “${rule}” rule`)}"` : "";
+      const hash = /^[0-9a-f]{64}$/i.test(String(tx.transactionHash || "")) ? tx.transactionHash : "";
+      const link = hash
+        ? `<a class="tx-link" href="https://stellar.expert/explorer/public/tx/${hash}" target="_blank" rel="noopener noreferrer" title="This transaction on Stellar Expert">Transaction ↗</a>`
+        : "";
+      return `
+          <div class="tx-row tx-described">
+            <div class="tx-sentence${tone}"${title}>${escapeHtml(tx.description)}</div>
+            <div class="tx-meta">
+              <span class="tx-type ${typeClass}">${typeLabel}</span>${details ? `
+              <span class="tx-meta-call">${details}</span>` : ""}${amount ? `
+              <span class="tx-meta-amount">${amount}</span>` : ""}${lookalikeBadge(tx, currentData.address)}
+              <span class="tx-meta-time">${timeAgo(tx.createdAt)}</span>${link ? `
+              ${link}` : ""}
+            </div>
+          </div>
+        `;
+    }
+
     function timeAgo(dateStr) {
       const diff = Date.now() - new Date(dateStr).getTime();
       const mins = Math.floor(diff / 60000);
@@ -7076,7 +7148,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         app.innerHTML = `
           <div class="error-banner">${escapeHtml(e.message)}</div>
           <div class="welcome" style="padding-top: 40px;">
-            <p>Check the address and try again.</p>
+            <p>Check the address and try again.</p>${/not found/i.test(e.message) ? `
+            <p>A Stellar wallet only exists once someone has sent it at least 1 XLM. A new address that hasn't been sent anything yet isn't on the network.</p>` : ""}
           </div>
         `;
       }
@@ -7527,7 +7600,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             </div>`}
             <div class="portfolio-meta">
               <div class="meta-item">Assets: <span>${d.balanceCount}</span></div>
-              <div class="meta-item">Subentries: <span>${d.subentryCount}</span></div>
+              <div class="meta-item">Account items: <span>${d.subentryCount}</span>${PlainWords.tipHtml("subentries")}</div>
               <div class="meta-item">Updated: <span>${timeAgo(d.lastUpdated)}</span></div>
             </div>
           </div>
@@ -7544,7 +7617,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           <div class="stat-card">
             <div class="stat-label">XLM Balance</div>
             <div class="stat-value">${xlmBal ? fmt(parseFloat(xlmBal.balance), 2) : "0"}</div>
-            <div class="stat-sub" title="What a payment can send: the balance less the minimum the network holds back (1 XLM, plus 0.5 XLM for each trustline, offer, signer and data entry) and less XLM in open offers.">Available: ${xlmBal ? xlmBal.available : "0"}${xlmBal && parseFloat(xlmBal.inOffers) > 0 ? ` · ${fmt(parseFloat(xlmBal.inOffers), 2)} in offers` : ""}</div>
+            <div class="stat-sub">Can send: ${xlmBal ? xlmBal.available : "0"}${xlmBal && parseFloat(xlmBal.inOffers) > 0 ? ` · ${fmt(parseFloat(xlmBal.inOffers), 2)} in open orders` : ""}${PlainWords.tipHtml("reserve")}</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">XLM Price</div>
@@ -7554,20 +7627,20 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             </div>`}
           </div>
           <div class="stat-card">
-            <div class="stat-label">Token Types</div>
+            <div class="stat-label">Tokens</div>
             <div class="stat-value">${tokens.length}</div>
-            <div class="stat-sub">${pricedTokens.length} priced</div>
+            <div class="stat-sub">${pricedTokens.length} with a price</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">LP / DeFi</div>
+            <div class="stat-label">DeFi${PlainWords.tipHtml("defi")}</div>
             <div class="stat-value">${lpShares.length + sorobanDefi.length}</div>
-            <div class="stat-sub">${lpShares.length} classic LP${sorobanDefi.length ? `, ${sorobanDefi.length} Soroban` : ""}</div>
+            <div class="stat-sub">${lpShares.length} in Stellar pools${sorobanDefi.length ? `, ${sorobanDefi.length} in apps` : ""}</div>
           </div>
           ${sorobanTokens.length > 0 ? `
           <div class="stat-card">
-            <div class="stat-label">Soroban Tokens</div>
+            <div class="stat-label">Contract Tokens${PlainWords.tipHtml("contractToken")}</div>
             <div class="stat-value">${sorobanTokens.length}</div>
-            <div class="stat-sub">Smart contract assets</div>
+            <div class="stat-sub">Held through smart contracts</div>
           </div>` : ""}
         </div>
 
@@ -7652,9 +7725,9 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         const iconClass = isSoroban ? (code.includes("BTC") ? "default" : "default") : getIconClass(code, t.type);
         const initials = escapeHtml(String(code).slice(0, 2));
         const issuerShort = isSoroban
-          ? (t.asset.contractId ? shortenAddr(t.asset.contractId) : "Soroban")
-          : (t.asset.issuer ? shortenAddr(t.asset.issuer) : "Native");
-        const sorobanBadge = isSoroban ? '<span class="soroban-badge">Soroban</span>' : "";
+          ? (t.asset.contractId ? shortenAddr(t.asset.contractId) : "Smart contract")
+          : (t.asset.issuer ? shortenAddr(t.asset.issuer) : "Built into Stellar");
+        const sorobanBadge = isSoroban ? '<span class="soroban-badge" title="A token that lives in a smart contract (Soroban) rather than as a classic Stellar asset">Contract</span>' : "";
         const balance = parseFloat(t.balance);
         const priceStr = t.price ? "$" + fmt(t.price.usd, t.price.usd < 0.01 ? 6 : 4) : "";
         const changeStr = t.price && t.price.change24h
@@ -7673,7 +7746,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             </div>
             <div class="token-balance">
               ${fmt(balance, balance < 1 ? 7 : 2)}
-              ${t.type === "native" && t.available ? `<div class="token-balance-sub">${fmt(parseFloat(t.available), 2)} avail</div>` : ""}
+              ${t.type === "native" && t.available ? `<div class="token-balance-sub">${fmt(parseFloat(t.available), 2)} can send</div>` : ""}
             </div>
             <div class="token-price">
               ${priceStr}
@@ -7696,12 +7769,12 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (positions.length === 0 && byPool.length === 0) {
         const protocols = currentData.defiProtocols || [];
         const configuredMsg = protocols.length > 0
-          ? `<div style="margin-top:8px; font-size:13px">Tracking: ${escapeHtml(protocols.map(p => p.name).join(", "))}</div>`
+          ? `<div style="margin-top:8px; font-size:13px">Nothing deposited, lent, borrowed, staked or locked in the apps we check: ${escapeHtml(protocols.map(p => p.name).join(", "))}.</div>`
           : `<div style="margin-top:12px; font-size:13px; color:var(--text-muted)">
                No supported DeFi protocols are configured for this deployment.<br>
                Supported: Blend Protocol, SushiSwap V3, Solv Protocol
              </div>`;
-        container.innerHTML = `<div class="empty-state">No DeFi positions found${configuredMsg}</div>`;
+        container.innerHTML = `<div class="empty-state">No DeFi positions${configuredMsg}</div>`;
         return;
       }
 
@@ -7872,7 +7945,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           : pos.protocol === "sentora" ? (pos.vaultName ? `Stellar DeFi Hub · ${pos.vaultName}` : "Stellar DeFi Hub (Sentora)")
           : pos.protocol === "phoenix" ? "Phoenix"
           : pos.protocol === "templar" ? (pos.vaultName || "Templar Finance") : pos.protocol;
-        const typeLabel = pos.type.replace(/_/g, " ");
+        const typeLabel = escapeHtml(PlainWords.defiLabel(pos.type));
+        const typeHelp = PlainWords.defiHelp(pos.type);
 
         html += `<div class="defi-card">`;
         html += `<div class="defi-card-header">`;
@@ -7886,7 +7960,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           html += `</div>`;
         }
         html += `</div></div>`;
-        html += `<div class="defi-type-badge ${pos.type}">${typeLabel}</div>`;
+        html += `<div class="defi-type-badge ${pos.type}"${typeHelp ? ` title="${escapeHtml(typeHelp)}"` : ""}>${typeLabel}</div>`;
         html += `</div>`;
 
         html += `<div class="defi-details">`;
@@ -8462,7 +8536,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
 
       const hidden = historyData.hidden || {};
       if ((!historyData.history || historyData.history.length === 0) && !(hidden.dust > 0 || hidden.claimable > 0)) {
-        container.innerHTML = '<div class="empty-state">No transaction history</div>';
+        container.innerHTML = '<div class="empty-state">No activity yet<div style="margin-top:8px; font-size:13px">Payments, swaps and anything else this wallet sends or gets will show here.</div></div>';
         return;
       }
 
@@ -8470,7 +8544,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       html += historyHiddenNote(historyData);
       historyData.history.forEach((tx) => {
         const typeClass = ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "create_passive_sell_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(tx.type) ? tx.type : "default";
-        const typeLabel = tx.type.replace(/_/g, " ");
+        const typeLabel = PlainWords.opLabelHtml(tx.type, tx);
 
         let details = "";
         let amount = "";
@@ -8484,7 +8558,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           details = `Funded <strong>${shortenAddr(tx.account)}</strong>${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.startingBalance)} XLM`;
         } else if (tx.type === "change_trust") {
-          details = `${parseFloat(tx.limit) > 0 ? "Added" : "Removed"} trustline for <strong>${escapeHtml(tx.assetCode)}</strong>`;
+          details = `${parseFloat(tx.limit) > 0 ? "Can now hold" : "Stopped holding"} <strong>${escapeHtml(tx.assetCode)}</strong>${PlainWords.tipHtml("trustline")}`;
         } else if (tx.type === "manage_sell_offer" || tx.type === "manage_buy_offer" || tx.type === "create_passive_sell_offer") {
           ({ details, amount } = offerText(tx));
         } else if (tx.type.startsWith("path_payment")) {
@@ -8493,9 +8567,13 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         } else if (tx.type === "invoke_host_function") {
           ({ details, amount } = contractCallText(tx, currentData.address));
         } else {
-          details = tx.type.replace(/_/g, " ");
+          details = escapeHtml(PlainWords.opHelp(tx.type));
         }
 
+        if (tx.description) {
+          html += describedRow(tx, typeClass, typeLabel, tx.type === "invoke_host_function" ? details : "", amount);
+          return;
+        }
         html += `
           <div class="tx-row">
             <div class="tx-type ${typeClass}">${typeLabel}</div>
@@ -8680,14 +8758,14 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       }
 
       if (claimableData.claimableBalances.length === 0) {
-        container.innerHTML = '<div class="empty-state">No claimable balances</div>';
+        container.innerHTML = `<div class="empty-state">Nothing waiting to be claimed<div style="margin-top:8px; font-size:13px">Tokens set aside for this wallet, that it has to accept before they arrive, show here. Airdrops often come this way.</div></div>`;
         return;
       }
 
       let html = '<div class="tx-list">' + claimableSummary(claimableData);
       claimableData.claimableBalances.forEach((cb) => {
         const code = escapeHtml(cb.asset.code);
-        const others = cb.claimants.length > 1 ? ` · ${cb.claimants.length} claimants` : "";
+        const others = cb.claimants.length > 1 ? ` · ${cb.claimants.length} wallets can claim it` : "";
         html += `
           <div class="claim-row">
             <div>
@@ -8724,7 +8802,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const list = data.claimableBalances;
       const now = list.filter((cb) => cb.claim && cb.claim.status === "now").length;
       const more = data.more ? ` Showing the first ${list.length}; this wallet has more.` : "";
-      return `<div class="history-dust">${now} of ${list.length} claimable now.${more}</div>`;
+      return `<div class="history-dust">${now} of ${list.length} can be claimed now.${PlainWords.tipHtml("claimable")}${more}</div>`;
     }
 
     // ── Render NFTs ───────────────────────────────────────────
@@ -8760,7 +8838,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           .filter((what) => !nftsData.failed.some((f) => f.what === what));
         container.innerHTML = failedNotes + (checked.length ? `
           <div class="empty-state">
-            No NFTs detected.
+            No NFTs in this wallet.
             <div style="font-size: 12px; margin-top: 6px;">
               Checked ${checked.join(" and ")}.
             </div>
