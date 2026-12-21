@@ -168,7 +168,7 @@ function fakeDom(links) {
   const root = { querySelectorAll: (sel) => { assert.equal(sel, 'a[href^="#/account/"]'); return anchors; } };
   return { anchors, document, root, made };
 }
-const page = (document) => new Function("escapeHtml", "document", `${lift("shortenAddr")}\n${lift("txWarningsHtml")}\n${lift("nameWalletLinks")}\nreturn { txWarningsHtml, nameWalletLinks };`)(escapeHtml, document);
+const page = (document) => new Function("escapeHtml", "document", `${["shortenAddr", "txIcon", "walletAvatar", "walletChip", "txWarningsHtml", "nameWalletLinks"].map(lift).join("\n")}\nreturn { txWarningsHtml, nameWalletLinks };`)(escapeHtml, document);
 
 test("names on the page's wallet links: the name for a short link, after a full one, a flag; never by look-alike", () => {
   const LOOK = KRAKEN.slice(0, 5) + "Z".repeat(47) + KRAKEN.slice(-4); // same first 5 and last 4

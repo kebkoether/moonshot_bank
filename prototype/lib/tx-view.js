@@ -6,7 +6,7 @@
  * record and its operations and returns:
  * - hash, ledger, createdAt, successful;
  * - sourceAccount, and feeAccount when another wallet paid the fee (a fee
- *   bump); feeCharged in XLM (7 decimals);
+ *   bump); feeCharged and maxFee (the most it offered) in XLM (7 decimals);
  * - memoType and memo: text and id as they are, hash and return memos as
  *   hex (Horizon sends those in base64); null when there's none;
  * - operations: each one's record (recordOf, the Transactions tab's
@@ -76,6 +76,8 @@ function txView(tx, ops, { recordOf, describeOp, effects = null }) {
     sourceAccount: tx.source_account,
     feeAccount,
     feeCharged: xlmFromStroops(tx.fee_charged),
+    // The most it offered to pay (a fee bump's, for one): the page shows the share charged.
+    maxFee: tx.max_fee != null && /^\d+$/.test(String(tx.max_fee)) ? xlmFromStroops(tx.max_fee) : null,
     ...memoOf(tx),
     operationCount: tx.operation_count ?? operations.length,
     operations,

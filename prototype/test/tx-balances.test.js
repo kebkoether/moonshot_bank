@@ -132,7 +132,7 @@ function lift(name) {
 }
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // The page's own functions; the transaction page also calls the caution box's when the page has one.
-const fns = ["balanceSummaryHtml", "transactionPageHtml", "shortenAddr", "timeAgo", "contractCallText"].concat(html.includes("    function txWarningsHtml(") ? ["txWarningsHtml"] : []);
+const fns = ["balanceSummaryHtml", "transactionPageHtml", "shortenAddr", "timeAgo", "contractCallText", "txIcon", "walletAvatar", "walletChip", "txKind", "txHeadline"].concat(html.includes("    function txWarningsHtml(") ? ["txWarningsHtml"] : []);
 const P = new Function("escapeHtml", "WalletUrl", `${fns.map(lift).join("\n")}\nreturn { balanceSummaryHtml, transactionPageHtml };`)(escapeHtml, require("../public/wallet-url"));
 const lines = (out) => (out.match(/<div class="tx-page-balance">.*?<\/div><\/div>/gs) || []).map((l) => l.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 const short = (a) => `${a.slice(0, 6)}...${a.slice(-4)}`;
