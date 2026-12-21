@@ -795,6 +795,11 @@
     .tx-page-op.failed .tx-page-sentence { color: var(--text-muted); text-decoration: line-through; }
     .tx-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
     .tx-page-meta .tx-type { padding: 2px 8px; font-size: 12px; }
+    .tx-page-balances { display: flex; flex-direction: column; gap: 2px; }
+    .tx-page-balance { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; background: var(--bg-card); border-radius: var(--radius); padding: 10px 16px; font-size: 14px; overflow-wrap: anywhere; }
+    .tx-page-in { color: var(--green); font-weight: 600; }
+    .tx-page-out { color: var(--red); font-weight: 600; }
+    .tx-page-more > summary { cursor: pointer; color: var(--accent-light); font-size: 14px; margin: 8px 0; }
     .tx-page-wallets { display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
     .tx-page-caution { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border: 1px solid rgba(234,179,8,0.45); background: rgba(234,179,8,0.08); border-radius: var(--radius); font-size: 14px; overflow-wrap: anywhere; }
     .tx-page-caution.quiet { border-color: var(--border); background: transparent; }
@@ -7081,6 +7086,46 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       `;
     }
 
+    // The transaction page's balance changes (lib/tx-balances.js): each
+    // wallet's net change per asset, its fee included. Wallets that each got
+    // the same single amount share a line ("98 wallets, +0.001 XLM each").
+    function balanceSummaryHtml(t) {
+      const list = Array.isArray(t.balanceChanges) ? t.balanceChanges : [];
+      if (!list.length) return "";
+      const wallet = (a) => `<a href="#/account/${escapeHtml(a)}" title="${escapeHtml(a)}">${escapeHtml(shortenAddr(a))}</a>`;
+      const trim = (s) => String(s).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      const amount = (c) => {
+        const text = trim(String(c.amount).replace(/^-/, ""));
+        const [whole, frac] = text.split(".");
+        let grouped = whole;
+        try { grouped = BigInt(whole).toLocaleString("en-US"); } catch (e) { /* not a number: as it is */ }
+        const out = String(c.amount).startsWith("-");
+        return `<span class="${out ? "tx-page-out" : "tx-page-in"}">${out ? "−" : "+"}${escapeHtml(grouped)}${frac ? "." + escapeHtml(frac) : ""} ${escapeHtml(c.asset)}</span>`;
+      };
+      // One change, the same asset and amount, for three or more wallets: one line.
+      const same = (b) => (b.changes.length === 1 && !b.fee ? [b.changes[0].asset_id, b.changes[0].asset, b.changes[0].amount].join("|") : null);
+      const count = new Map();
+      for (const b of list) if (same(b)) count.set(same(b), (count.get(same(b)) || 0) + 1);
+      const done = new Set();
+      let rows = "";
+      for (const b of list) {
+        const k = same(b);
+        if (k && count.get(k) >= 3) {
+          if (!done.has(k)) rows += `<div class="tx-page-balance"><div>${count.get(k)} wallets</div><div>${amount(b.changes[0])} each</div></div>`;
+          done.add(k);
+          continue;
+        }
+        // XLM last: it holds the fee.
+        const changes = [...b.changes].sort((x, y) => (x.asset_id === "native") - (y.asset_id === "native"));
+        const onlyFee = b.fee && changes.length === 1 && changes[0].asset_id === "native" && changes[0].amount === `-${b.fee}`;
+        const fee = !b.fee ? "" : onlyFee ? ' <span class="tx-page-none">(the fee)</span>' : ` <span class="tx-page-none">(fee of ${escapeHtml(trim(b.fee))} XLM included)</span>`;
+        rows += `<div class="tx-page-balance"><div>${wallet(b.account)}</div><div>${changes.map(amount).join(" · ")}${fee}</div></div>`;
+      }
+      return `
+          <h3 class="tx-page-h">Balance changes <span class="tx-page-count">${list.length} wallet${list.length === 1 ? "" : "s"}</span></h3>
+          <div class="tx-page-balances">${rows}</div>`;
+    }
+
     function transactionPageHtml(t) {
       const wallet = (a) => `<a href="#/account/${escapeHtml(a)}" title="${escapeHtml(a)}">${escapeHtml(shortenAddr(a))}</a>`;
       const when = new Date(t.createdAt);
@@ -7109,9 +7154,13 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           ${txWarningsHtml(t)}
           <div class="tx-page-facts">${facts.map(([label, value]) => `<div class="tx-page-fact"><div class="tx-page-label">${label}</div><div>${value}</div></div>`).join("")}</div>
           ${t.successful ? "" : '<div class="tx-page-note">It failed, so none of its operations took effect. Only the fee was paid.</div>'}
+          ${balanceSummaryHtml(t)}
           <h3 class="tx-page-h">What it did <span class="tx-page-count">${n} operation${n === 1 ? "" : "s"}</span></h3>
           <div class="tx-list">`;
-      for (const op of t.operations) {
+      // A long list: the first 10, the rest folded away.
+      const shownOps = n > 12 ? 10 : n;
+      t.operations.forEach((op, i) => {
+        if (i === shownOps) html += `</div><details class="tx-page-more"><summary>Show the other ${n - shownOps} operations</summary><div class="tx-list">`;
         // A contract call: the function and contract, and what the wallet that made it sent or got (HTML, escaped there).
         const { details, amount } = op.type === "invoke_host_function" ? contractCallText(op, op.source) : { details: "", amount: "" };
         const meta = [
@@ -7125,12 +7174,15 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
               <div class="tx-page-sentence">${escapeHtml(op.description || String(op.type).replace(/_/g, " "))}</div>
               <div class="tx-page-meta">${meta}</div>
             </div>`;
-      }
+      });
       const role = (a) => (a === t.sourceAccount ? ' <span class="tx-page-none">made it</span>' : a === t.feeAccount ? ' <span class="tx-page-none">paid the fee</span>' : "");
+      const walletRows = t.accounts.map((a) => `<div><a href="#/account/${escapeHtml(a)}">${escapeHtml(a)}</a>${role(a)}</div>`);
+      const shownWallets = walletRows.length > 12 ? 10 : walletRows.length;
       html += `
-          </div>
-          <h3 class="tx-page-h">Wallets involved</h3>
-          <div class="tx-page-wallets">${t.accounts.map((a) => `<div><a href="#/account/${escapeHtml(a)}">${escapeHtml(a)}</a>${role(a)}</div>`).join("")}</div>
+          </div>${shownOps < n ? "</details>" : ""}
+          <h3 class="tx-page-h">Wallets involved${walletRows.length > 1 ? ` <span class="tx-page-count">${walletRows.length}</span>` : ""}</h3>
+          <div class="tx-page-wallets">${walletRows.slice(0, shownWallets).join("")}</div>
+          ${shownWallets < walletRows.length ? `<details class="tx-page-more"><summary>Show the other ${walletRows.length - shownWallets} wallets</summary><div class="tx-page-wallets">${walletRows.slice(shownWallets).join("")}</div></details>` : ""}
           ${WalletUrl.hashForTx(t.hash) ? `<div><a href="https://stellar.expert/explorer/public/tx/${escapeHtml(t.hash)}" target="_blank" rel="noopener noreferrer">View on stellar.expert ↗</a></div>` : ""}
         </div>`;
       return html;
