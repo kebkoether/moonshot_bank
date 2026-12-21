@@ -24,7 +24,7 @@ function lift(name) {
 }
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fns = ["transactionPageHtml", "txWarningsHtml", "balanceSummaryHtml", "txIcon", "walletAvatar", "walletChip", "txKind", "txHeadline", "shortenAddr", "timeAgo", "contractCallText"];
-const P = new Function("escapeHtml", "WalletUrl", `${fns.map(lift).join("\n")}\nreturn { ${fns.join(", ")} };`)(escapeHtml, require("../public/wallet-url"));
+const P = new Function("escapeHtml", "WalletUrl", "PlainWords", `${fns.map(lift).join("\n")}\nreturn { ${fns.join(", ")} };`)(escapeHtml, require("../public/wallet-url"), require("../public/plain-words"));
 
 const view = (k, extra = {}) => ({
   ...txView(TX[k].tx, TX[k].ops, {
@@ -34,11 +34,11 @@ const view = (k, extra = {}) => ({
   ...extra,
 });
 
-test("the headline: one operation by its kind, several alike counted, a mix as operations", () => {
+test("the headline: one action by its kind, several alike counted, a mix as actions", () => {
   assert.deepEqual(P.txHeadline(view("swap")), { text: "Swap on Aquarius", icon: "swap" });
   assert.deepEqual(P.txHeadline(view("memo")), { text: "5 payments", icon: "swap" });
   assert.deepEqual(P.txHeadline({ operations: [{ type: "payment" }] }), { text: "Payment", icon: "swap" });
-  assert.deepEqual(P.txHeadline({ operations: [{ type: "payment" }, { type: "create_account" }, { type: "change_trust" }] }), { text: "3 operations", icon: "ops" });
+  assert.deepEqual(P.txHeadline({ operations: [{ type: "payment" }, { type: "create_account" }, { type: "change_trust" }] }), { text: "3 actions", icon: "ops" });
   assert.deepEqual(P.txHeadline({ operations: [{ type: "invoke_host_function", protocol: "Blend", description: "Lent 5 USDC" }, { type: "invoke_host_function", protocol: "Blend", description: "Borrowed 1 XLM" }] }), { text: "2 Blend contract calls", icon: "code" });
   assert.deepEqual(P.txHeadline({ operations: [] }), { text: "Transaction", icon: "ops" });
   // Path payments: to itself a swap, to someone else a payment.
@@ -46,7 +46,7 @@ test("the headline: one operation by its kind, several alike counted, a mix as o
   assert.equal(P.txKind({ type: "path_payment_strict_receive", from: "GA", to: "GB" })[0], "payment");
   assert.equal(P.txKind({ type: "create_account" })[0], "new wallet");
   assert.equal(P.txKind({ type: "manage_buy_offer" })[0], "order");
-  assert.equal(P.txKind({ type: "bump_sequence" })[0], "bump sequence");
+  assert.equal(P.txKind({ type: "bump_sequence" })[0], "counter update");
 });
 
 test("wallet pictures: the same for the same wallet, different for others, mirrored, and safe", () => {
@@ -67,12 +67,12 @@ test("wallet pictures: the same for the same wallet, different for others, mirro
   assert.match(chip, new RegExp(`^<span class="txp-wallet"><svg class="txp-avatar".*</svg><a href="#/account/${a}" title="${a}">${a.slice(0, 6)}\\.\\.\\.${a.slice(-4)}</a></span>$`));
 });
 
-test("the headline row: kind, status, the hash with a copy button, ledger and date, stellar.expert", () => {
+test("the headline row: kind, status, the hash with a copy button, block and date, stellar.expert", () => {
   const out = P.transactionPageHtml(view("memo"));
   assert.match(out, /<span class="txp-hero-icon swap">/);
   assert.match(out, /<h2>5 payments <span class="tx-page-status ok"><i><\/i>Successful<\/span><\/h2>/);
   assert.match(out, new RegExp(`<span class="tx-page-hash">${TX.memo.tx.hash}</span><button type="button" class="txp-copy" data-copy="${TX.memo.tx.hash}" title="Copy the hash"`));
-  assert.match(out, /<div class="txp-hero-meta">Ledger 66,062,242<span class="txp-sep">·<\/span>Dec 18, 2026, /);
+  assert.match(out, /<div class="txp-hero-meta">Block 66,062,242<span class="txp-sep">·<\/span>Dec 18, 2026, /);
   assert.match(out, /<a class="txp-button" href="https:\/\/stellar.expert\/explorer\/public\/tx\/[0-9a-f]{64}" target="_blank" rel="noopener noreferrer">View on stellar.expert/);
   const failed = P.transactionPageHtml(view("failed"));
   assert.match(failed, /<span class="txp-hero-icon fail">/);
@@ -80,20 +80,20 @@ test("the headline row: kind, status, the hash with a copy button, ledger and da
   assert.match(failed, /<div class="txp-action failed">/, "the action struck through");
 });
 
-test("the cards: action, fee against the bid, time, operation types, source", () => {
+test("the cards: action, fee against the most offered, time, kinds of action, who made it", () => {
   const memo = P.transactionPageHtml(view("memo"));
-  // Action: the first operation, how many more.
-  assert.match(memo, /The first of 5 operations<\/div><\/div><span class="txp-chip">\+4 more<\/span>/);
+  // Action: the first one, how many more.
+  assert.match(memo, /The first of 5 actions<\/div><\/div><span class="txp-chip">\+4 more<\/span>/);
   assert.match(memo, /<div class="txp-action">Sent 0\.00244 TREAD to GC5BIF\.\.\.LPIR<\/div>/);
   // Fee: charged, offered, the share.
   assert.equal(view("memo").maxFee, "0.0005000");
   assert.match(memo, /<div class="txp-big">0\.00005 <small>XLM<\/small><\/div>/);
-  assert.match(memo, /of 0\.0005 XLM offered/);
-  assert.match(memo, /<span>charged<\/span><span>10% of the bid<\/span>/);
-  assert.match(P.transactionPageHtml(view("failed")), /<span>100% of the bid<\/span>/, "trailing zeros dropped");
+  assert.match(memo, /Offered up to 0\.0005 <span class="txp-nowrap">XLM<button type="button" class="help-tip"/);
+  assert.match(memo, /<span>charged<\/span><span>10% of that<\/span>/);
+  assert.match(P.transactionPageHtml(view("failed")), /<span>100% of that<\/span>/, "trailing zeros dropped");
   const swap = P.transactionPageHtml(view("swap"));
-  assert.match(swap, /of 0\.0202897 XLM offered/);
-  assert.match(swap, /<span>44\.82% of the bid<\/span>/);
+  assert.match(swap, /Offered up to 0\.0202897 <span class="txp-nowrap">XLM</);
+  assert.match(swap, /<span>44\.82% of that<\/span>/);
   assert.match(swap, /<i style="width:44\.8%"><\/i>/);
   const bump = P.transactionPageHtml(view("bump"));
   assert.match(bump, /Paid by another wallet/);
@@ -101,20 +101,20 @@ test("the cards: action, fee against the bid, time, operation types, source", ()
   // Time: how long ago, the weekday.
   assert.match(memo, /<div class="txp-big">\d+[mhd] ago<\/div>/);
   assert.match(memo, /Friday, /);
-  // Operation types.
-  assert.match(memo, /1 type<\/div>/);
-  assert.match(memo, /<div class="txp-big">5 <small>ops<\/small><\/div>/);
+  // Kinds of action.
+  assert.match(memo, /1 kind<\/div>/);
+  assert.match(memo, /<div class="txp-big">5 <small>actions<\/small><\/div>/);
   assert.match(memo, /<span>Payment<\/span><span>5<\/span>/);
   assert.match(swap, /<span>Swap on Aquarius<\/span><span>1<\/span>/);
-  // Source: memo and fee payer.
-  assert.match(memo, /<div class="txp-kv"><span>Memo<\/span><span>TREAD\/BRAINFROG LP rewards<\/span><\/div>/);
-  assert.match(memo, /<div class="txp-kv"><span>Fee payer<\/span><span>the source<\/span><\/div>/);
+  // Made by: memo and who paid the fee.
+  assert.match(memo, /<div class="txp-kv"><span>Memo<button type="button" class="help-tip"[^>]*>\?<\/button><\/span><span>TREAD\/BRAINFROG LP rewards<\/span><\/div>/);
+  assert.match(memo, /<div class="txp-kv"><span>Fee paid by<\/span><span>the same wallet<\/span><\/div>/);
   // No most-offered known: no bar.
   const unknown = P.transactionPageHtml(view("memo", { maxFee: null }));
-  assert.doesNotMatch(unknown, /offered|of the bid/);
+  assert.doesNotMatch(unknown, /offered|of that/);
 });
 
-test("operations numbered, wallets with a picture and a copy button", () => {
+test("actions numbered, wallets with a picture and a copy button", () => {
   const out = P.transactionPageHtml(view("memo"));
   for (let i = 1; i <= 5; i++) assert.match(out, new RegExp(`<span class="txp-num">${i}</span>`));
   const rows = out.match(/<div class="txp-wallet-row">.*?<\/button><\/div>/g) || [];
@@ -136,7 +136,7 @@ test("the balance changes card says how many wallets got and sent something", ()
     { account: TX.swap.tx.source_account, changes: [{ asset: "EURC", asset_id: "X", amount: "-100.0000000" }, { asset: "USDC", asset_id: "Y", amount: "110.9094631" }], fee: null },
     { account: TX.bump.tx.source_account, changes: [{ asset: "XLM", asset_id: "native", amount: "0.0010000" }], fee: null },
   ];
-  assert.match(P.balanceSummaryHtml({ balanceChanges: list }), /Net, per wallet and asset, fee included · 2 in · 2 out/);
+  assert.match(P.balanceSummaryHtml({ balanceChanges: list }), /What each wallet gained or lost, fees included · 2 received · 2 sent/);
 });
 
 test("copy buttons work from one listener; the page's CSS has no phone rules of its own", () => {
