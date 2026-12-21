@@ -1,0 +1,105 @@
+{
+ "nomemo": {
+  "tx": {
+   "hash": "b37da292f339f62a002e06f9bdffb01c329a66ac72aa2d0ed85e49df84dfcc2b",
+   "paging_token": "283944978043035648",
+   "ledger": 66111092,
+   "created_at": "2026-12-21T09:54:05Z",
+   "successful": true,
+   "source_account": "GA53RUC6G2II4QQFBDYNWRWWM3B2LBWGGMABYJI2KJ2J7MTLBTBXAIS5",
+   "fee_account": "GCMPFUGGGUEPSWP5ZI6NE7HOPVM2RYQHPM3KLDDP4RRBUI7BRL4IS77O",
+   "fee_charged": "200",
+   "memo_type": "none",
+   "operation_count": 1
+  },
+  "ops": [
+   {
+    "id": "283944978043035649",
+    "paging_token": "283944978043035649",
+    "type": "payment",
+    "source_account": "GA53RUC6G2II4QQFBDYNWRWWM3B2LBWGGMABYJI2KJ2J7MTLBTBXAIS5",
+    "transaction_hash": "b37da292f339f62a002e06f9bdffb01c329a66ac72aa2d0ed85e49df84dfcc2b",
+    "created_at": "2026-12-21T09:54:05Z",
+    "from": "GA53RUC6G2II4QQFBDYNWRWWM3B2LBWGGMABYJI2KJ2J7MTLBTBXAIS5",
+    "to": "GA5XIGA5C7QTPTWXQHY6MCJRMTRZDOSHR6EFIBNDQTCQHG262N4GGKTM",
+    "amount": "1300.0000000",
+    "asset_type": "native"
+   }
+  ],
+  "directory": [
+   {
+    "address": "GA5XIGA5C7QTPTWXQHY6MCJRMTRZDOSHR6EFIBNDQTCQHG262N4GGKTM",
+    "name": "Kraken",
+    "domain": "kraken.com",
+    "tags": [
+     "exchange",
+     "memo-required"
+    ]
+   }
+  ]
+ },
+ "flagged": {
+  "tx": {
+   "hash": "0891b7b2fe1292995ad09270c7416bde6e403bf3f01b87850af4ea61ae1c30f9",
+   "paging_token": "272219983613136896",
+   "ledger": 63381154,
+   "created_at": "2026-07-08T07:49:17Z",
+   "successful": true,
+   "source_account": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+   "fee_account": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+   "fee_charged": "9800",
+   "memo_type": "text",
+   "memo": "claim your (SKX) airdrop NOW",
+   "operation_count": 98
+  },
+  "ops": [
+   {
+    "id": "272219983613136897",
+    "paging_token": "272219983613136897",
+    "type": "payment",
+    "source_account": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "transaction_hash": "0891b7b2fe1292995ad09270c7416bde6e403bf3f01b87850af4ea61ae1c30f9",
+    "created_at": "2026-07-08T07:49:17Z",
+    "from": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "to": "GBZIRQCPNPF2Q2ILF4HC5SZ3ISG4G64PTIAFWJZNHADCLSXLLO7DK6AK",
+    "amount": "0.0000001",
+    "asset_type": "native"
+   },
+   {
+    "id": "272219983613136898",
+    "paging_token": "272219983613136898",
+    "type": "payment",
+    "source_account": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "transaction_hash": "0891b7b2fe1292995ad09270c7416bde6e403bf3f01b87850af4ea61ae1c30f9",
+    "created_at": "2026-07-08T07:49:17Z",
+    "from": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "to": "GA27FGX4RP26DHCZ3IP7S3F2ETVDNA7ZASAGELKSBZWZWVRWKP2M3QTA",
+    "amount": "0.0000001",
+    "asset_type": "native"
+   },
+   {
+    "id": "272219983613136899",
+    "paging_token": "272219983613136899",
+    "type": "payment",
+    "source_account": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "transaction_hash": "0891b7b2fe1292995ad09270c7416bde6e403bf3f01b87850af4ea61ae1c30f9",
+    "created_at": "2026-07-08T07:49:17Z",
+    "from": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "to": "GDCEJ5DOOFFPIZJ2Y564XITWUIFWNBEZDISZJVUFSUTTOWZO3VY7E455",
+    "amount": "0.0000001",
+    "asset_type": "native"
+   }
+  ],
+  "directory": [
+   {
+    "address": "GCN6UJQKQZHS2R42CVRBRGGTGLEX56COWAWKF6CIPQFCU5PSENHFWRUI",
+    "name": "Spam",
+    "domain": null,
+    "tags": [
+     "malicious",
+     "unsafe"
+    ]
+   }
+  ]
+ }
+}
