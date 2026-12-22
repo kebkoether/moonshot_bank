@@ -1,0 +1,344 @@
+{
+ "swap": {
+  "tx": {
+   "id": "016ad05ad1f95afc079ead0082baaaba2f6bd26688f6f1a6e898955bfff76ecf",
+   "paging_token": "278876650346762240",
+   "successful": true,
+   "hash": "016ad05ad1f95afc079ead0082baaaba2f6bd26688f6f1a6e898955bfff76ecf",
+   "ledger": 64931030,
+   "created_at": "2026-10-14T01:22:12Z",
+   "source_account": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
+   "source_account_sequence": "278464943370534914",
+   "fee_account": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
+   "fee_charged": "90939",
+   "max_fee": "202897",
+   "operation_count": 1,
+   "memo_type": "none"
+  },
+  "ops": [
+   {
+    "id": "278876650346762241",
+    "paging_token": "278876650346762241",
+    "transaction_successful": true,
+    "source_account": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
+    "type": "invoke_host_function",
+    "type_i": 24,
+    "created_at": "2026-10-14T01:22:12Z",
+    "transaction_hash": "016ad05ad1f95afc079ead0082baaaba2f6bd26688f6f1a6e898955bfff76ecf",
+    "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+    "parameters": [
+     {
+      "value": "AAAAEgAAAAFgM7QlDnBOMU+wZJc9GF25IsrgvScrpb/xmqxXDxKsLw==",
+      "type": "Address"
+     },
+     {
+      "value": "AAAADwAAAAxzd2FwX2NoYWluZWQ=",
+      "type": "Sym"
+     },
+     {
+      "value": "AAAAEgAAAAAAAAAA30P268vSG15WtjkoDucNKJNoJtuxsmdf3EtZRrnKw10=",
+      "type": "Address"
+     },
+     {
+      "value": "AAAAEAAAAAEAAAACAAAAEAAAAAEAAAADAAAAEAAAAAEAAAACAAAAEgAAAAHLmlZdw1d6fqRqnUGRxxJMqDa0DYf1Mb4n8xcp+HlXGgAAABIAAAAB5qfZ63UjAGpGmqdIOtEQckdEPA2C5idj3mcISMTpfJAAAAANAAAAICT5yZHESs8z//X0QDHEA4XSNdwhLXN56CS6PbHDU3HzAAAAEgAAAAHLmlZdw1d6fqRqnUGRxxJMqDa0DYf1Mb4n8xcp+HlXGgAAABAAAAABAAAAAwAAABAAAAABAAAAAgAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JYAAAASAAAAAcuaVl3DV3p+pGqdQZHHEkyoNrQNh/UxvifzFyn4eVcaAAAADQAAACAk+cmRxErPM//19EAxxAOF0jXcIS1zeegkuj2xw1Nx8wAAABIAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JY=",
+      "type": "Vec"
+     },
+     {
+      "value": "AAAAEgAAAAHmp9nrdSMAakaap0g60RByR0Q8DYLmJ2PeZwhIxOl8kA==",
+      "type": "Address"
+     },
+     {
+      "value": "AAAACQAAAAAAAAAAAAAAADuaygA=",
+      "type": "U128"
+     },
+     {
+      "value": "AAAACQAAAAAAAAAAAAAAAEIS+rM=",
+      "type": "U128"
+     }
+    ],
+    "address": "",
+    "salt": "",
+    "asset_balance_changes": [
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "EURC",
+      "asset_issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "type": "transfer",
+      "from": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
+      "to": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "amount": "100.0000000"
+     },
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "EURC",
+      "asset_issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "type": "transfer",
+      "from": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "to": "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+      "amount": "100.0000000"
+     },
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "sUSD",
+      "asset_issuer": "GCHW7CWI7GMIYQYFXMFJNJX5645XGWIINIAEQK3SABQO6CAYL5T7JYIH",
+      "type": "transfer",
+      "from": "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+      "to": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "amount": "111.8605408"
+     },
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "sUSD",
+      "asset_issuer": "GCHW7CWI7GMIYQYFXMFJNJX5645XGWIINIAEQK3SABQO6CAYL5T7JYIH",
+      "type": "transfer",
+      "from": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "to": "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+      "amount": "111.8605408"
+     },
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "USDC",
+      "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "type": "transfer",
+      "from": "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+      "to": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "amount": "110.9094631"
+     },
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "USDC",
+      "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "type": "transfer",
+      "from": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "to": "GDPUH5XLZPJBWXSWWY4SQDXHBUUJG2BG3OY3EZ273RFVSRVZZLBV2UUF",
+      "amount": "110.9094631"
+     }
+    ]
+   }
+  ]
+ },
+ "memo": {
+  "tx": {
+   "memo": "TREAD/BRAINFROG LP rewards",
+   "memo_bytes": "VFJFQUQvQlJBSU5GUk9HIExQIHJld2FyZHM=",
+   "id": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+   "paging_token": "283735168891281408",
+   "successful": true,
+   "hash": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+   "ledger": 66062242,
+   "created_at": "2026-12-18T14:02:40Z",
+   "source_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+   "source_account_sequence": "212312508458335024",
+   "fee_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+   "fee_charged": "500",
+   "max_fee": "5000",
+   "operation_count": 5,
+   "memo_type": "text"
+  },
+  "ops": [
+   {
+    "id": "283735168891281409",
+    "paging_token": "283735168891281409",
+    "transaction_successful": true,
+    "source_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "type": "payment",
+    "type_i": 1,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+    "asset_type": "credit_alphanum12",
+    "asset_code": "TREAD",
+    "asset_issuer": "GANMKTF7SVYEHZ4CTLRKT2MG2OUJNDEA3JGZGTUTHQZOZSWJHHUF6VLM",
+    "from": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "to": "GC5BIFUM7CDJYNIRLEKGOMBH62TNZVECKIUNXKKLWOJPB3ZPEANDLPIR",
+    "amount": "0.0024433"
+   },
+   {
+    "id": "283735168891281410",
+    "paging_token": "283735168891281410",
+    "transaction_successful": true,
+    "source_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "type": "payment",
+    "type_i": 1,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+    "asset_type": "credit_alphanum12",
+    "asset_code": "TREAD",
+    "asset_issuer": "GANMKTF7SVYEHZ4CTLRKT2MG2OUJNDEA3JGZGTUTHQZOZSWJHHUF6VLM",
+    "from": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "to": "GCUG6ZQIVQ3SJNCLI4P7FALJODPBIBWGCDFOQ2YYQR7AS7ZROXRGPCTE",
+    "amount": "0.0006467"
+   },
+   {
+    "id": "283735168891281411",
+    "paging_token": "283735168891281411",
+    "transaction_successful": true,
+    "source_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "type": "payment",
+    "type_i": 1,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+    "asset_type": "credit_alphanum12",
+    "asset_code": "TREAD",
+    "asset_issuer": "GANMKTF7SVYEHZ4CTLRKT2MG2OUJNDEA3JGZGTUTHQZOZSWJHHUF6VLM",
+    "from": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "to": "GBE366DFQTLJNQSAWAE2YSGLAPXS4MZMJPCIBKWCHUUKMQLIJ2PNUIFC",
+    "amount": "0.0000306"
+   },
+   {
+    "id": "283735168891281412",
+    "paging_token": "283735168891281412",
+    "transaction_successful": true,
+    "source_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "type": "payment",
+    "type_i": 1,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+    "asset_type": "credit_alphanum12",
+    "asset_code": "TREAD",
+    "asset_issuer": "GANMKTF7SVYEHZ4CTLRKT2MG2OUJNDEA3JGZGTUTHQZOZSWJHHUF6VLM",
+    "from": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "to": "GCB2SOLYTFRK3JUGBN7C6ZWRB5NSEHU7N7AWWXC4QKR257O2OSPV4RR2",
+    "amount": "0.0000029"
+   },
+   {
+    "id": "283735168891281413",
+    "paging_token": "283735168891281413",
+    "transaction_successful": true,
+    "source_account": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "type": "payment",
+    "type_i": 1,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "13dcbf464b8af8023ea8396f7f796daf251491067be851a835d5cf30d2bb1839",
+    "asset_type": "credit_alphanum12",
+    "asset_code": "TREAD",
+    "asset_issuer": "GANMKTF7SVYEHZ4CTLRKT2MG2OUJNDEA3JGZGTUTHQZOZSWJHHUF6VLM",
+    "from": "GAIL7D6HZ2BWIFOUODZNETZ3N6NSWPXD4GPTGZPZAHTQYO2POZPSVSLA",
+    "to": "GAIA3WQBHZT6I5WDVI3AHCZHN3DPD3ATC5TDF5RH255VZBJMW6LX7RMB",
+    "amount": "0.0000016"
+   }
+  ]
+ },
+ "bump": {
+  "tx": {
+   "id": "da131f7598b7be2c77ff7fa043ca87956194a8da4dfd0d691bf3ceec73d4a45f",
+   "paging_token": "283735168891445248",
+   "successful": true,
+   "hash": "da131f7598b7be2c77ff7fa043ca87956194a8da4dfd0d691bf3ceec73d4a45f",
+   "ledger": 66062242,
+   "created_at": "2026-12-18T14:02:40Z",
+   "source_account": "GAAEMFVUHBU2KGFNETAETPUFBUPWYZC6LD3UKIRL5LFD6TIPJW5CXO45",
+   "source_account_sequence": "261111484493365785",
+   "fee_account": "GA2JRQOF6EA3HQWDCEDBPPMLYPJCFLDDGYZLEQGMS5SOBQIB3BAFHVAW",
+   "fee_charged": "65657",
+   "max_fee": "71853",
+   "operation_count": 1,
+   "memo_type": "none"
+  },
+  "ops": [
+   {
+    "id": "283735168891445249",
+    "paging_token": "283735168891445249",
+    "transaction_successful": true,
+    "source_account": "GAAEMFVUHBU2KGFNETAETPUFBUPWYZC6LD3UKIRL5LFD6TIPJW5CXO45",
+    "type": "invoke_host_function",
+    "type_i": 24,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "da131f7598b7be2c77ff7fa043ca87956194a8da4dfd0d691bf3ceec73d4a45f",
+    "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+    "parameters": [
+     {
+      "value": "AAAAEgAAAAGRKB6/oLbcw7YwBiaPAjcLGzVPRIhnrUAYtlLggTfhhA==",
+      "type": "Address"
+     },
+     {
+      "value": "AAAADwAAAApiYXRjaF93b3JrAAA=",
+      "type": "Sym"
+     },
+     {
+      "value": "AAAAEgAAAAAAAAAAAEYWtDhppRitJMBJvoUNH2xkXlj3RSIr6so/TQ9Nuis=",
+      "type": "Address"
+     },
+     {
+      "value": "AAAAEgAAAAHX/kS9CvEdYCsQkfL0ofTfIS1ETQMh6jKts8wcu6sKBA==",
+      "type": "Address"
+     },
+     {
+      "value": "AAAAEAAAAAEAAAAZAAAAEgAAAAAAAAAApMkTFIsnwPXWh8vOaqNS7RVX0SbSpnyMtQ3Ct8c+ALoAAAASAAAAAAAAAACTLkt1CPGdZIWi7s86lnrDtSvLqy92IOaM4CusY0EJLwAAABIAAAAAAAAAAIcQgX5IgwwfO5fR/WHBzzsYLsBgdbn+PNYR+0k7rlOHAAAAEgAAAAAAAAAA6X5h4sOCwcB0XPgJ68NC00tKJkUCMolKN+aC24DsSMAAAAASAAAAAAAAAABM61LxmOfM2+7LCfxusD3wD8LxuSv/J331A0xLux1FMgAAABIAAAAAAAAAAJc4C1z4Hbv1gSxbiKY97/+7OiZaXEE76F5lp5C+fE2/AAAAEgAAAAAAAAAARg/sWeek0aw6XVQb/PbtrSp46FoAfiNK5jkqNmUYJPIAAAASAAAAAAAAAAB7y4aCkrTOObFkcV+Cg1NJ3n6QdAW0FFwG4YDbD2Z67QAAABIAAAAAAAAAAHtF4imk6oxWOSFcY1CtSXoShCKQGGIq4pu1RsU2A8vnAAAAEgAAAAAAAAAAP/C5AsHATMir41SUWL02Br6y0t+HdBQy/m9kOZXCMGEAAAASAAAAAAAAAAB1GRA1JROk+GKimSbvemZmMhhSCO32kAdUjF22zIfvNgAAABIAAAAAAAAAAMpqIbWL18reloNDgGVlVyaAWndhyXGYxnVVmSO1GgtCAAAAEgAAAAAAAAAAFMd4OQrNeUCmle6DrgrLnx7e9W3h1VcW22VTkPT0BtQAAAASAAAAAAAAAAD9FPrhLy2UQ2KxEhqmJDLu764g2DGMZBB+SCqmvHWOrQAAABIAAAAAAAAAAL4XoUBwlxkvngTAuZgYomlL1M/rAWOKjGJUoXfSbz1LAAAAEgAAAAAAAAAAefTN9Sk6mwPjas4Bfk/bL05d1Jc6smFKPtqw+yBwkP8AAAASAAAAAAAAAABxB3nKEH9fPbWwiVDBRBxLWIw/yMB7BCiycMU34Od3UwAAABIAAAAAAAAAAGKtw3MNZpCfLxY2eStLRDDSs3uFiwj0aTHiXGfeZ6vUAAAAEgAAAAAAAAAA96a/1r3wn9KSQkL9Nw1f9K1sGiYvvoTG9D4syiPipvYAAAASAAAAAAAAAAABVV7RkcWEDUWrnL8pxFCjSDyw7AKBBWBqjAt8ssDkiQAAABIAAAAAAAAAAA8bq6srSEBEQ1B6WvfMSaFrLV3ejY4xlAqm0wmVYJMPAAAAEgAAAAAAAAAAysRyLzvwmBJAStsXRaDGd7URGPdDG8D9e65EyaSzfEwAAAASAAAAAAAAAADP8whAeqEx1bRv7CdcIHd8la8Ip/0VJQr0u0yzfU4vnwAAABIAAAAAAAAAAEm3tRDxjzNHc321+aTUFBS3PPGuwzfj/xNSA+8EkzPeAAAAEgAAAAAAAAAAyOPDzMP73t9vXIhsmTK2er9LhqhGPfGf6oV4vk1IRo8=",
+      "type": "Vec"
+     },
+     {
+      "value": "AAAAEAAAAAEAAAAZAAAADQAAACAAAAC81i2oK1V4lvAOR34huOgKDyJDyFMvfbNSoDA/HgAAAA0AAAAgAAAAphk11cAmgzBwMGEjbvVCfLvI21Bz0QZPDh1VYyAAAAANAAAAIAAAAC7j3+JaNcJcRH4njrjUikq8jQrKymQRk2Bg73fNAAAADQAAACAAAABmWEqYi8NdgzyI7wiAZ3stq9VpBNcOpkReHDkhkAAAAA0AAAAgAAAAMGeco4PdRhPkwN8Pk79HKem4Pt/2z6mVDptABVkAAAANAAAAIAAAAJ8hJOfvKfivf1qhNKCOjvd9JBhb2ClqN30asceyAAAADQAAACAAAAA2HA3B7/n8r04vepjaeDV75QKZ8g0Fg7DaXK4iVwAAAA0AAAAgAAAAjllZvX6xxcymb0uG4s6AUxEFoolqvac9WNwuY3EAAAANAAAAIAAAACWTneL5tIjHWkxofRYNXJKk+fmO+KQReyXoSgpZAAAADQAAACAAAACbIJBWEwmanasgMr8yNgA1xRxdxaNCYHq+HCAmqAAAAA0AAAAgAAAAPw9zrDoNYo/LSWwy4Cn8EGu9Hll0u7VRme/MqcAAAAANAAAAIAAAAARsDc+GgM+JmlKQsssB2qxEOoakAakmoyxK21LmAAAADQAAACAAAAA9oJTGQVPya6WXJjHZHrbEedowqLABBKtha9tekQAAAA0AAAAgAAAAm/cns+6dGI56IM5sFBplU62DmfyOeVtWqUCiE4wAAAANAAAAIAAAAN5inr1YkUgAIZWKdV5cdwXIl9myAO4MOP33zPqDAAAADQAAACAAAADZt3WPYq75gODEUu3JgHjP6N2K3zf+UtyYODARpQAAAA0AAAAgAAAAX9Jtq4QoIZK/Ug1iCp5CONPH5fau76Rm+y0aiZoAAAANAAAAIAAAABRNAuNmcAJfAI6bkx+kOEZJaT08U8ZgQmOldQwYAAAADQAAACAAAAAsevF58DA63a7G6elcGyUESEx9I5dFlzdNH9zn5AAAAA0AAAAgAAAAB6ao3eqdntagzzmlmE9NlLSyvL5DmyoNBelUK6IAAAANAAAAIAAAACFxKvKVG26g16341V2J/Vv49XC0vdYnQQMQvkkKAAAADQAAACAAAAABeD5nKZUWUUXLn4ofF50zB9vnmDeUc+YlHOGsAwAAAA0AAAAgAAAAEQfRJrOasZYgSfCkjgmn+s3xMymuxaAxQak/IeAAAAANAAAAIAAAAIVytFt+Mu+GMGo7Am6qYvLyCW1UohJZWwFXy/RGAAAADQAAACAAAADjAtGvzkJU84mPZN3krFVWXpx9UOFkWtiyf9lV8Q==",
+      "type": "Vec"
+     },
+     {
+      "value": "AAAAEAAAAAEAAAAZAAAABQAAAAAAYdLwAAAABQAAAAACEKxiAAAABQAAAAADCxLfAAAABQAAAAACmUaFAAAABQAAAAABQ9gQAAAABQAAAAAAt8QiAAAABQAAAAAADCMVAAAABQAAAAABdxQGAAAABQAAAAAAemd6AAAABQAAAAAAlFQ2AAAABQAAAAAAROd8AAAABQAAAAAAGTxtAAAABQAAAAACuBKKAAAABQAAAAAAIo76AAAABQAAAAAD111hAAAABQAAAAACOgquAAAABQAAAAAB9FAdAAAABQAAAAAAr9lwAAAABQAAAAAB9Ov8AAAABQAAAAAAKNbUAAAABQAAAAABipr6AAAABQAAAAAA7cjpAAAABQAAAAAAAbhkAAAABQAAAAAAMt6iAAAABQAAAAAAQvJB",
+      "type": "Vec"
+     }
+    ],
+    "address": "",
+    "salt": "",
+    "asset_balance_changes": null
+   }
+  ]
+ },
+ "failed": {
+  "tx": {
+   "id": "e7e81215879bffcaf3ed3f1fa5db6fa342fe5984fdcb00ca3b27b2b4156b0ec6",
+   "paging_token": "283735168891334656",
+   "successful": false,
+   "hash": "e7e81215879bffcaf3ed3f1fa5db6fa342fe5984fdcb00ca3b27b2b4156b0ec6",
+   "ledger": 66062242,
+   "created_at": "2026-12-18T14:02:40Z",
+   "source_account": "GAVHV723XB5O63MRJIRUX2PUWW6VRQWUBVBVNAII6WCVJBLROOBINSFT",
+   "source_account_sequence": "282912433545153610",
+   "fee_account": "GAVHV723XB5O63MRJIRUX2PUWW6VRQWUBVBVNAII6WCVJBLROOBINSFT",
+   "fee_charged": "100",
+   "max_fee": "100",
+   "operation_count": 1,
+   "memo_type": "none"
+  },
+  "ops": [
+   {
+    "id": "283735168891334657",
+    "paging_token": "283735168891334657",
+    "transaction_successful": false,
+    "source_account": "GDSS4AQCDL7DF5FJO5RWNZUDTGIXFQNQW673CHXEPVH7HEBTCEA6WVOQ",
+    "type": "path_payment_strict_send",
+    "type_i": 13,
+    "created_at": "2026-12-18T14:02:40Z",
+    "transaction_hash": "e7e81215879bffcaf3ed3f1fa5db6fa342fe5984fdcb00ca3b27b2b4156b0ec6",
+    "asset_type": "credit_alphanum4",
+    "asset_code": "yXLM",
+    "asset_issuer": "GARDNV3Q7YGT4AKSDF25LT32YSCCW4EV22Y2TV3I2PU2MMXJTEDL5T55",
+    "from": "GDSS4AQCDL7DF5FJO5RWNZUDTGIXFQNQW673CHXEPVH7HEBTCEA6WVOQ",
+    "to": "GDSS4AQCDL7DF5FJO5RWNZUDTGIXFQNQW673CHXEPVH7HEBTCEA6WVOQ",
+    "amount": "0.0000000",
+    "path": [
+     {
+      "asset_type": "credit_alphanum12",
+      "asset_code": "aeUSDC",
+      "asset_issuer": "GALLBRBQHAPW5FOVXXHYWR6J4ZDAQ35BMSNADYGBW25VOUHUYRZM4XIL"
+     },
+     {
+      "asset_type": "credit_alphanum12",
+      "asset_code": "concur",
+      "asset_issuer": "GAFB7IYPCYZCODQBB5BR5JO45JC4PPVLARUAXQSFHWTLH2KMHPWJ36GD"
+     },
+     {
+      "asset_type": "credit_alphanum12",
+      "asset_code": "EURMTL",
+      "asset_issuer": "GACKTN5DAZGWXRWB2WLM6OPBDHAMT6SJNGLJZPQMEZBUR4JUGBX2UK7V"
+     },
+     {
+      "asset_type": "credit_alphanum4",
+      "asset_code": "USDC",
+      "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+     }
+    ],
+    "source_amount": "0.5359097",
+    "destination_min": "0.5372442",
+    "source_asset_type": "native"
+   }
+  ]
+ }
+}

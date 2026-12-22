@@ -775,6 +775,102 @@
       font-size: 14px;
     }
 
+    /* ── A transaction, by its hash (#/tx/<hash>) ─────────────
+       Cards that wrap by themselves (flex-wrap) down to 320 px, with no
+       phone rules of their own. */
+    .txp { --txp-radius: 16px; display: flex; flex-direction: column; gap: 18px; padding: 28px 0 48px; }
+    .txp a { color: var(--accent-light); text-decoration: none; }
+    .txp a:hover { text-decoration: underline; }
+    .txp-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 18px; }
+    .txp-hero-icon { flex: none; width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #3b82f6, #6366f1); box-shadow: 0 10px 24px rgba(59,130,246,0.28); }
+    .txp-hero-icon.code { background: linear-gradient(135deg, #8b5cf6, #a855f7); box-shadow: 0 10px 24px rgba(139,92,246,0.28); }
+    .txp-hero-icon.user { background: linear-gradient(135deg, #10b981, #22c55e); box-shadow: 0 10px 24px rgba(16,185,129,0.28); }
+    .txp-hero-icon.ops, .txp-hero-icon.balance { background: linear-gradient(135deg, #06b6d4, #14b8a6); box-shadow: 0 10px 24px rgba(6,182,212,0.28); }
+    .txp-hero-icon.fail { background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 10px 24px rgba(239,68,68,0.28); }
+    .txp-hero-text { flex: 1 1 300px; min-width: 0; }
+    .txp h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .tx-page-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .tx-page-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tx-page-status.ok { background: rgba(34,197,94,0.14); color: var(--green); }
+    .tx-page-status.failed { background: rgba(239,68,68,0.14); color: var(--red); }
+    .txp-hero-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
+    .tx-page-hash { min-width: 0; padding: 2px 8px; border-radius: 6px; background: rgba(99,102,241,0.10); color: var(--accent-light); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+    .txp-hero-meta { margin-top: 6px; color: var(--text-muted); font-size: 13px; }
+    .txp-sep { margin: 0 8px; }
+    .txp .txp-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .txp .txp-button:hover { border-color: var(--accent); text-decoration: none; }
+    .txp-copy { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .txp-copy:hover { border-color: var(--accent); color: var(--text-primary); }
+    .txp-copy.copied { border-color: var(--green); color: var(--green); }
+    .txp-row { display: flex; flex-wrap: wrap; gap: 16px; }
+    .txp-row > .txp-card { flex: 1 1 210px; }
+    .txp-row > .txp-card.txp-wide { flex: 2 1 420px; }
+    .txp-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--txp-radius); background: var(--bg-card); box-shadow: 0 10px 30px rgba(0,0,0,0.12); overflow-wrap: anywhere; }
+    .txp-card-head { display: flex; align-items: center; gap: 12px; }
+    .txp-card-titles { flex: 1; min-width: 0; }
+    .txp-card-title { font-size: 15px; font-weight: 650; }
+    .txp-card-sub { color: var(--text-muted); font-size: 12.5px; }
+    .txp-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+    .txp-icon.blue { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+    .txp-icon.pink { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+    .txp-icon.orange { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .txp-icon.teal { background: linear-gradient(135deg, #06b6d4, #14b8a6); }
+    .txp-icon.green { background: linear-gradient(135deg, #10b981, #22c55e); }
+    .txp-icon.violet { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+    .txp-icon.slate { background: linear-gradient(135deg, #64748b, #475569); }
+    .txp-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--bg-hover); color: var(--text-secondary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .txp-action { margin: 6px 0 2px; font-size: 21px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; }
+    .txp-action.failed { color: var(--text-muted); text-decoration: line-through; }
+    .txp-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 13px; }
+    .txp-big { margin-top: 4px; font-size: 27px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .txp-big small { color: var(--text-secondary); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+    .txp-bar { height: 6px; border-radius: 999px; background: var(--bg-hover); overflow: hidden; }
+    .txp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-light)); }
+    .txp-split, .txp-type-row { display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 12.5px; }
+    .txp-nowrap { white-space: nowrap; }
+    .txp-type-row { margin-top: 4px; color: var(--text-secondary); }
+    .txp-source { font-size: 16px; font-weight: 600; }
+    .txp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+    .txp-kv > span:first-child { color: var(--text-muted); }
+    .txp-kv > span:last-child { min-width: 0; text-align: right; }
+    .txp-wallet { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; vertical-align: middle; }
+    .txp-avatar { flex: none; width: 20px; height: 20px; border-radius: 50%; }
+    .txp-source .txp-avatar { width: 28px; height: 28px; }
+    .tx-page-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; font-weight: 650; }
+    .tx-page-count { color: var(--text-muted); font-size: 13px; font-weight: 500; }
+    .txp-card .tx-list { gap: 0; }
+    .tx-page-op { display: flex; gap: 14px; min-width: 0; padding: 12px 2px; border-top: 1px solid var(--border); }
+    .txp-num { flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; background: var(--bg-hover); color: var(--text-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .txp-op-body { flex: 1; min-width: 0; }
+    .tx-page-sentence { font-size: 15px; overflow-wrap: anywhere; }
+    .tx-page-op.failed .tx-page-sentence { color: var(--text-muted); text-decoration: line-through; }
+    .tx-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+    .tx-page-meta .tx-type { padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+    .tx-page-more > summary { padding: 10px 2px; border-top: 1px solid var(--border); color: var(--accent-light); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .tx-page-balances { display: flex; flex-direction: column; }
+    .tx-page-balance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 2px; border-top: 1px solid var(--border); font-size: 14px; overflow-wrap: anywhere; }
+    .tx-page-in, .tx-page-out { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .tx-page-in { background: rgba(34,197,94,0.12); color: var(--green); }
+    .tx-page-out { background: rgba(239,68,68,0.12); color: var(--red); }
+    .tx-page-wallets { display: flex; flex-direction: column; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .txp-wallet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 2px; border-top: 1px solid var(--border); }
+    .txp-wallet-row a { min-width: 0; }
+    .txp-wallet-row .txp-copy { margin-left: auto; }
+    .tx-page-none { color: var(--text-muted); }
+    .tx-page-note { padding: 12px 16px; border: 1px solid rgba(239,68,68,0.35); border-radius: 12px; background: rgba(239,68,68,0.10); color: var(--red); font-size: 14px; }
+    .tx-page-caution { display: flex; gap: 16px; padding: 18px 20px; border: 1px solid rgba(245,158,11,0.45); border-radius: var(--txp-radius, 16px); background: linear-gradient(135deg, rgba(245,158,11,0.13), rgba(245,158,11,0.03)); font-size: 14px; overflow-wrap: anywhere; }
+    .tx-page-caution.quiet { display: block; border-color: var(--border); background: transparent; }
+    .txp-caution-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 20px rgba(245,158,11,0.25); color: #fff; }
+    .txp-caution-body { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; }
+    .tx-page-caution-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .tx-page-caution-badge { padding: 3px 9px; border-radius: 999px; background: var(--yellow); color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .tx-page-caution ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .tx-page-caution li { padding: 10px 14px; border-radius: 12px; background: rgba(127,127,127,0.10); }
+    .tx-page-caution code { padding: 1px 6px; border-radius: 6px; background: var(--bg-hover); font-size: 13px; }
+    .tx-page-caution-small { color: var(--text-muted); font-size: 12px; }
+    .tx-page-name { margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: var(--bg-hover); color: var(--text-secondary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif; font-size: 12px; font-weight: 600; }
+    .tx-page-flagged { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(239,68,68,0.15); color: var(--red); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: help; }
+
     /* ── Time Travel Date Picker ─────────────────────────────── */
     .time-travel-bar {
       background: var(--bg-card);
@@ -1652,6 +1748,21 @@
     .tx-details strong { color: var(--text-primary); }
     .tx-amount { font-weight: 600; text-align: right; }
     .tx-time { color: var(--text-muted); font-size: 12px; text-align: right; white-space: nowrap; }
+
+    /* A row led by its sentence, with the details smaller under it. One
+       column at every width: the sentence wraps inside the row. */
+    .tx-row.tx-described { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .tx-sentence { color: var(--text-primary); overflow-wrap: break-word; }
+    .tx-sentence.muted { color: var(--text-secondary); }
+    .tx-sentence.spam { color: var(--yellow); }
+    .tx-sentence.scam { color: var(--red); }
+    .tx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--text-muted); font-size: 12px; }
+    .tx-meta .tx-type { font-size: 11px; padding: 2px 8px; }
+    .tx-meta .lookalike-badge { margin-left: 0; }
+    .tx-meta-call, .tx-meta-amount { color: var(--text-secondary); }
+    .tx-meta-time { white-space: nowrap; }
+    .tx-link { color: var(--accent-light); text-decoration: none; white-space: nowrap; }
+    .tx-link:hover { text-decoration: underline; }
 
     /* ── Claimable Balances ─────────────────────────────────── */
     .claim-row {
@@ -2762,6 +2873,17 @@
     .defi-tip-row span:first-child { color: var(--text-muted); }
     .defi-tip-row span:last-child { font-weight: 600; }
     .defi-tip-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; border-top: 1px solid var(--border); padding-top: 6px; }
+    /* A (?) next to a word that needs explaining (public/plain-words.js).
+       The explanation is the tooltip card above, on hover, tap or focus. */
+    .help-tip {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; margin-left: 4px; padding: 0;
+      border: 1px solid var(--border); border-radius: 50%;
+      background: transparent; color: var(--text-muted);
+      font: 700 10px/1 inherit; vertical-align: middle; cursor: help;
+      text-transform: none; letter-spacing: 0;
+    }
+    .help-tip:hover, .help-tip:focus-visible { color: var(--accent-light); border-color: var(--accent-light); outline: none; }
     .defi-reward-apy {
       display: inline-block;
       background: rgba(16,185,129,0.15);
@@ -3330,7 +3452,7 @@
     </div>
     <div class="search-container">
       <div class="search-box">
-        <input type="text" id="addressInput" placeholder="Enter Stellar address (G...)" spellcheck="false" />
+        <input type="text" id="addressInput" placeholder="Address (G...) or transaction hash" spellcheck="false" />
         <button class="btn" id="searchBtn" data-action="load-portfolio">Look Up</button>
         <button class="btn btn-secondary" id="addToPortfolioBtn" data-action="add-current-to-portfolio" title="Add this address to your portfolio" style="padding: 12px 14px; font-size: 13px;">+ Save</button>
       </div>
@@ -3473,6 +3595,8 @@
   <script src="holdings-csv.js"></script>
   <!-- A looked-up wallet's place in the page address (#/account/G…). -->
   <script src="wallet-url.js"></script>
+  <!-- Stellar's terms in everyday words, and the (?) tips. -->
+  <script src="plain-words.js"></script>
   <script>
     // localStorage key for the currently-connected wallet address. The
     // module-<script> at the top also declares this — but const inside a
@@ -4714,6 +4838,7 @@
       tip.style.display = "none";
       document.body.appendChild(tip);
       let anchor = null;
+      let shownAt = 0;
       function show(el) {
         let data;
         try { data = JSON.parse(el.getAttribute("data-defi-tip")); } catch { return; }
@@ -4730,19 +4855,34 @@
         tip.style.left = x + "px";
         tip.style.top = (y + window.scrollY) + "px";
         anchor = el;
+        shownAt = Date.now();
       }
       function hide() { tip.style.display = "none"; anchor = null; }
+      // A touch screen has no pointer to move away: after a tap, only a tap
+      // elsewhere (the click below) closes the card, not a stray mouseover.
+      let touchedAt = 0;
+      document.addEventListener("touchstart", () => { touchedAt = Date.now(); }, { capture: true, passive: true });
       document.addEventListener("mouseover", (e) => {
         const el = e.target.closest("[data-defi-tip]");
         if (el && el !== anchor) show(el);
-        else if (!el && anchor) hide();
+        else if (!el && anchor && Date.now() - touchedAt > 1000) hide();
       });
       document.addEventListener("click", (e) => {
         const el = e.target.closest("[data-defi-tip]");
-        if (el) { e.preventDefault(); anchor === el && tip.style.display === "block" ? hide() : show(el); }
+        // A tap on a phone fires mouseover (and focus) just before its click,
+        // and those open the card: a click that soon after keeps it open,
+        // rather than closing what the same tap just opened.
+        if (el) { e.preventDefault(); anchor === el && tip.style.display === "block" && Date.now() - shownAt > 500 ? hide() : show(el); }
         else hide();
       }, true);
       window.addEventListener("scroll", hide, { passive: true });
+      // The (?) buttons are reached by Tab as well: focus shows the card.
+      document.addEventListener("focusin", (e) => {
+        const el = e.target && e.target.closest ? e.target.closest("[data-defi-tip]") : null;
+        if (el) show(el);
+      });
+      document.addEventListener("focusout", (e) => { if (anchor && e.target === anchor) hide(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && anchor) hide(); });
     })();
 
     async function renderRwasPage() {
@@ -5059,6 +5199,8 @@
       if (m) return { page: "rwa-detail", slug: m[1] };
       const md = h.match(/^#\/defi\/(.+)$/);
       if (md) return { page: "defi-detail", protocolId: md[1] };
+      const tx = WalletUrl.txFromHash(h);
+      if (tx) return { page: "tx", hash: tx };
       return { page: "portfolio" };
     }
 
@@ -5074,9 +5216,13 @@
     }
 
     window.addEventListener("hashchange", async () => {
-      const { page, slug, protocolId, address } = pageFromHash();
+      const { page, slug, protocolId, address, hash } = pageFromHash();
       if (page === "account") {
         await showAccountFromHash(address);
+        return;
+      }
+      if (page === "tx") {
+        await showTransactionFromHash(hash);
         return;
       }
       if (page === "defi-detail") {
@@ -5367,9 +5513,13 @@
 
       // Honor deep-links (#/account/{address}, #/rwas, #/rwa/{slug}, #/defi,
       // #/defi/{id}) before loading leaderboards.
-      const { page, slug, protocolId, address } = pageFromHash();
+      const { page, slug, protocolId, address, hash } = pageFromHash();
       if (page === "account") {
         showAccountFromHash(address);
+        return;
+      }
+      if (page === "tx") {
+        showTransactionFromHash(hash);
         return;
       }
       if (page === "rwas" || page === "defi") {
@@ -6377,7 +6527,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           // Classic asset codes are alphanumeric, but Soroban-derived symbols
           // reach the same renderers, so escape rather than reason about origin.
           const initials = escapeHtml(String(b.code).slice(0, 2));
-          const issuerShort = b.issuer ? shortenAddr(b.issuer) : "Native";
+          const issuerShort = b.issuer ? shortenAddr(b.issuer) : "Built into Stellar";
           const priceStr = b.price ? "$" + fmt(b.price.usd, b.price.usd < 0.01 ? 6 : 4) : "";
           const valueStr = b.totalValueUSD > 0 ? fmtUSD(b.totalValueUSD) : '<span class="unpriced">No price</span>';
           const walletCountStr = b.wallets ? `${b.wallets.length} wallet${b.wallets.length > 1 ? "s" : ""}` : "";
@@ -6432,7 +6582,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const download = currentAggTab === "history" ? historyExportBar("all", (d.wallets || []).length) : "";
       container.innerHTML = `${download}
         <div class="empty-state">
-          Select an individual wallet from the panel above to view ${currentAggTab === "history" ? "its recent history" : currentAggTab}.
+          Select an individual wallet from the panel above to view ${{ history: "its recent history", transactions: "its transactions", claimable: "its claimable payments", nfts: "its NFTs" }[currentAggTab] || "it"}.
         </div>
       `;
     }
@@ -6709,6 +6859,34 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       return { details, amount: moved.join(" · ") };
     }
 
+    // A Transactions row led by its sentence (lib/describe.js, sent by the
+    // server). Under it, smaller: the operation's type, its exact amount, a
+    // contract call's function and contract, the look-alike tag, the time and
+    // a link to the transaction. The tooltip names the rule that wrote the
+    // sentence, for anyone checking it. Sentences that only say what moved
+    // (rules "fallback-…") are muted.
+    function describedRow(tx, typeClass, typeLabel, details, amount) {
+      const rule = String(tx.descriptionRule || "");
+      const tone = /^fallback/.test(rule) ? " muted" : rule === "spam-dust" ? " spam" : rule === "lookalike-in" ? " scam" : "";
+      const title = rule ? ` title="${escapeHtml(`Written by the “${rule}” rule`)}"` : "";
+      const hash = /^[0-9a-f]{64}$/i.test(String(tx.transactionHash || "")) ? tx.transactionHash : "";
+      const link = hash
+        ? `<a class="tx-link" href="https://stellar.expert/explorer/public/tx/${hash}" target="_blank" rel="noopener noreferrer" title="This transaction on Stellar Expert">Transaction ↗</a>`
+        : "";
+      return `
+          <div class="tx-row tx-described">
+            <div class="tx-sentence${tone}"${title}>${escapeHtml(tx.description)}</div>
+            <div class="tx-meta">
+              <span class="tx-type ${typeClass}">${typeLabel}</span>${details ? `
+              <span class="tx-meta-call">${details}</span>` : ""}${amount ? `
+              <span class="tx-meta-amount">${amount}</span>` : ""}${lookalikeBadge(tx, currentData.address)}
+              <span class="tx-meta-time">${timeAgo(tx.createdAt)}</span>${link ? `
+              ${link}` : ""}
+            </div>
+          </div>
+        `;
+    }
+
     function timeAgo(dateStr) {
       const diff = Date.now() - new Date(dateStr).getTime();
       const mins = Math.floor(diff / 60000);
@@ -6927,6 +7105,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const input = document.getElementById("addressInput");
       const address = input.value.trim();
       if (!address) return;
+      // A transaction hash instead of a wallet: the transaction's own page.
+      if (WalletUrl.hashForTx(address)) return loadTransaction(address);
 
       // The wallet goes in the address bar (a new history entry), so a
       // refresh keeps it, the link can be shared, and Back returns to the
@@ -6969,7 +7149,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         app.innerHTML = `
           <div class="error-banner">${escapeHtml(e.message)}</div>
           <div class="welcome" style="padding-top: 40px;">
-            <p>Check the address and try again.</p>
+            <p>Check the address and try again.</p>${/not found/i.test(e.message) ? `
+            <p>A Stellar wallet only exists once someone has sent it at least 1 XLM. A new address that hasn't been sent anything yet isn't on the network.</p>` : ""}
           </div>
         `;
       }
@@ -6984,6 +7165,399 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
     document.getElementById("addressInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") loadPortfolio();
     });
+
+    // ── A transaction, by its hash (#/tx/<hash>) ──────────────
+    // The search box takes a transaction hash as well as a wallet address.
+    // The page shows the server's GET /api/v1/tx/:hash (lib/tx-view.js): when,
+    // whether it went through, who made it and paid its fee, the memo, each
+    // operation in a sentence, and the wallets it names, each a link.
+    function showTransactionFromHash(hash) {
+      currentPage = "portfolio";
+      document.querySelectorAll(".page-nav-tab").forEach((t) => {
+        t.classList.toggle("active", t.getAttribute("data-page") === "portfolio");
+      });
+      document.getElementById("addressInput").value = hash;
+      return loadTransaction(hash);
+    }
+
+    async function loadTransaction(input) {
+      const txHash = WalletUrl.hashForTx(input);
+      if (!txHash) return;
+      const hash = txHash.slice("#/tx/".length);
+      // In the address bar like a wallet: a refresh keeps it, Back returns.
+      if (location.hash !== txHash) history.pushState(null, "", location.pathname + location.search + txHash);
+      const render = claimRender();
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="color: var(--text-secondary);">Loading transaction...</div>
+          <div style="color: var(--text-muted); font-size: 13px; margin-top: 8px;">${hash.slice(0, 8)}...${hash.slice(-8)}</div>
+        </div>
+      `;
+      let res = null;
+      let data = null;
+      try {
+        res = await fetch(`${API_BASE}/api/v1/tx/${hash}`);
+        data = await res.json().catch(() => null);
+      } catch (e) { /* no answer: said below */ }
+      if (renderSuperseded(render)) return;
+      if (res && res.ok && data && Array.isArray(data.operations)) {
+        app.innerHTML = transactionPageHtml(data);
+        nameWalletLinks(app, data.names);
+        return;
+      }
+      const older = res && res.status === 404
+        ? `<p>Older transactions are on <a href="https://stellar.expert/explorer/public/tx/${hash}" target="_blank" rel="noopener noreferrer">stellar.expert ↗</a>.</p>`
+        : "<p>Check the hash and try again.</p>";
+      app.innerHTML = `
+        <div class="error-banner">${escapeHtml((data && data.error) || "Couldn't load this transaction.")}</div>
+        <div class="welcome" style="padding-top: 40px;">${older}</div>
+      `;
+    }
+
+    // The transaction page's balance changes (lib/tx-balances.js): each
+    // wallet's net change per asset, its fee included. Wallets that each got
+    // the same single amount share a line ("98 wallets, +0.001 XLM each").
+    function balanceSummaryHtml(t) {
+      const list = Array.isArray(t.balanceChanges) ? t.balanceChanges : [];
+      if (!list.length) return "";
+      const wallet = (a) => walletChip(a);
+      const trim = (s) => String(s).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      const amount = (c) => {
+        const text = trim(String(c.amount).replace(/^-/, ""));
+        const [whole, frac] = text.split(".");
+        let grouped = whole;
+        try { grouped = BigInt(whole).toLocaleString("en-US"); } catch (e) { /* not a number: as it is */ }
+        const out = String(c.amount).startsWith("-");
+        return `<span class="${out ? "tx-page-out" : "tx-page-in"}">${out ? "−" : "+"}${escapeHtml(grouped)}${frac ? "." + escapeHtml(frac) : ""} ${escapeHtml(c.asset)}</span>`;
+      };
+      // One change, the same asset and amount, for three or more wallets: one line.
+      const same = (b) => (b.changes.length === 1 && !b.fee ? [b.changes[0].asset_id, b.changes[0].asset, b.changes[0].amount].join("|") : null);
+      const count = new Map();
+      for (const b of list) if (same(b)) count.set(same(b), (count.get(same(b)) || 0) + 1);
+      const done = new Set();
+      let rows = "";
+      for (const b of list) {
+        const k = same(b);
+        if (k && count.get(k) >= 3) {
+          if (!done.has(k)) rows += `<div class="tx-page-balance"><div>${count.get(k)} wallets</div><div>${amount(b.changes[0])} each</div></div>`;
+          done.add(k);
+          continue;
+        }
+        // XLM last: it holds the fee.
+        const changes = [...b.changes].sort((x, y) => (x.asset_id === "native") - (y.asset_id === "native"));
+        const onlyFee = b.fee && changes.length === 1 && changes[0].asset_id === "native" && changes[0].amount === `-${b.fee}`;
+        const fee = !b.fee ? "" : onlyFee ? ' <span class="tx-page-none">(the fee)</span>' : ` <span class="tx-page-none">(fee of ${escapeHtml(trim(b.fee))} XLM included)</span>`;
+        rows += `<div class="tx-page-balance"><div>${wallet(b.account)}</div><div>${changes.map(amount).join(" · ")}${fee}</div></div>`;
+      }
+      // Wallets that got something, and that sent something (a swap's wallet does both).
+      const ins = list.filter((b) => b.changes.some((c) => !String(c.amount).startsWith("-"))).length;
+      const outs = list.filter((b) => b.changes.some((c) => String(c.amount).startsWith("-"))).length;
+      return `
+          <div class="txp-card-head"><span class="txp-icon green">${txIcon("balance")}</span><div class="txp-card-titles"><h3 class="tx-page-h">Balance changes <span class="tx-page-count">${list.length} wallet${list.length === 1 ? "" : "s"}</span></h3><div class="txp-card-sub">What each wallet gained or lost, fees included · ${ins} received · ${outs} sent</div></div></div>
+          <div class="tx-page-balances">${rows}</div>`;
+    }
+
+    // ── The transaction page's look ───────────────────────────
+    // Line icons (24×24, drawn with the text colour) for the page's cards.
+    function txIcon(name, size = 18) {
+      const paths = {
+        swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+        code: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
+        user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/>',
+        fail: '<path d="M7 7l10 10M17 7L7 17"/>',
+        action: '<path d="M9 6.5v11l8.5-5.5z"/>',
+        fee: '<path d="M7 3.5h10v17l-2.5-1.5-2.5 1.5-2.5-1.5L7 20.5z"/><path d="M10 8.5h4M10 12h4"/>',
+        time: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+        ops: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+        balance: '<path d="M8 4v16M8 4L5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/>',
+        list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+        wallets: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',
+        alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4M12 16.8v.2"/>',
+        copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
+        external: '<path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>',
+      };
+      return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.ops}</svg>`;
+    }
+
+    // A wallet's little picture: a 5×5 mirrored pattern in a colour from its
+    // address, so the same wallet looks the same everywhere on the page.
+    function walletAvatar(address) {
+      let h = 2166136261;
+      for (const c of String(address)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+      const hue = (h >>> 17) % 360;
+      let cells = "";
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 3; x++) {
+          if ((h >>> (y * 3 + x)) & 1) {
+            cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+            if (x < 2) cells += `<rect x="${4 - x}" y="${y}" width="1" height="1"/>`;
+          }
+        }
+      }
+      return `<svg class="txp-avatar" viewBox="-1 -1 7 7" aria-hidden="true"><rect x="-1" y="-1" width="7" height="7" rx="3.5" fill="hsl(${hue} 60% 50% / 0.18)"/><g fill="hsl(${hue} 62% 56%)">${cells}</g></svg>`;
+    }
+
+    // A wallet on the transaction page: its picture and a link to it (short
+    // address; full one on hover). nameWalletLinks may put its name on the link.
+    function walletChip(address) {
+      return `<span class="txp-wallet">${walletAvatar(address)}<a href="#/account/${escapeHtml(address)}" title="${escapeHtml(address)}">${escapeHtml(shortenAddr(address))}</a></span>`;
+    }
+
+    // What kind of operation, in a word or two, for the headline and the
+    // operation types: [one, many, icon].
+    function txKind(op) {
+      const type = String(op.type || "");
+      if (type === "payment") return ["payment", "payments", "swap"];
+      if (type.startsWith("path_payment")) return op.from && op.from === op.to ? ["swap", "swaps", "swap"] : ["payment", "payments", "swap"];
+      if (type === "invoke_host_function") {
+        if (/^Swapped /.test(op.description || "")) return op.protocol ? [`swap on ${op.protocol}`, `swaps on ${op.protocol}`, "swap"] : ["swap", "swaps", "swap"];
+        return op.protocol ? [`${op.protocol} contract call`, `${op.protocol} contract calls`, "code"] : ["contract call", "contract calls", "code"];
+      }
+      if (type === "create_account") return ["new wallet", "new wallets", "user"];
+      if (type === "account_merge") return ["wallet closed", "wallets closed", "user"];
+      if (/offer/.test(type)) return ["order", "orders", "swap"];
+      if (type === "claim_claimable_balance") return ["claim", "claims", "balance"];
+      if (type === "create_claimable_balance") return ["pending payment", "pending payments", "balance"];
+      if (type === "change_trust") return op.limit != null && !(parseFloat(op.limit) > 0) ? ["token removed", "tokens removed", "balance"] : ["token added", "tokens added", "balance"];
+      if (type === "set_options") return ["settings change", "settings changes", "user"];
+      if (type === "liquidity_pool_deposit") return ["pool deposit", "pool deposits", "balance"];
+      if (type === "liquidity_pool_withdraw") return ["pool withdrawal", "pool withdrawals", "balance"];
+      // Anything else by its plain name (public/plain-words.js): "counter update", "3 counter update actions".
+      const words = PlainWords.opLabel(type, op).toLowerCase();
+      return [words, `${words} actions`, "ops"];
+    }
+
+    // The page's headline: "Payment", "98 payments", "Swap on Aquarius", "3 actions".
+    function txHeadline(t) {
+      const ops = Array.isArray(t.operations) ? t.operations : [];
+      const kinds = ops.map(txKind);
+      const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      if (!kinds.length) return { text: "Transaction", icon: "ops" };
+      const same = kinds.every((k) => k[0] === kinds[0][0]);
+      if (kinds.length === 1) return { text: cap(kinds[0][0]), icon: kinds[0][2] };
+      return same ? { text: `${kinds.length} ${kinds[0][1]}`, icon: kinds[0][2] } : { text: `${kinds.length} actions`, icon: "ops" };
+    }
+
+    function transactionPageHtml(t) {
+      const wallet = (a) => walletChip(a);
+      const trim = (s) => String(s).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      const when = new Date(t.createdAt);
+      const known = Number.isFinite(when.getTime());
+      const dateText = known ? when.toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
+      // The fee in XLM, trailing zeros dropped: 0.0000100 → 0.00001.
+      const fee = trim(t.feeCharged);
+      const offered = t.maxFee != null ? trim(t.maxFee) : null;
+      const share = offered && Number(t.maxFee) > 0 ? Math.min(100, (Number(t.feeCharged) / Number(t.maxFee)) * 100) : null;
+      const memo = t.memo == null ? '<span class="tx-page-none">None</span>'
+        : escapeHtml(t.memo) + (t.memoType === "text" ? "" : ` <span class="tx-page-none">(${{ id: "a number", hash: "a code", return: "a refund code" }[t.memoType] || `${escapeHtml(t.memoType)} memo`})</span>`);
+      const badge = (type) => ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "create_passive_sell_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(type) ? type : "default";
+      const n = t.operations.length;
+      const head = txHeadline(t);
+      const hashOk = WalletUrl.hashForTx(t.hash);
+      const cardHead = (icon, tone, title, sub, extra = "") => `<div class="txp-card-head"><span class="txp-icon ${tone}">${txIcon(icon)}</span><div class="txp-card-titles"><div class="txp-card-title">${title}</div><div class="txp-card-sub">${sub}</div></div>${extra}</div>`;
+
+      // The operation types: how many of each, most first.
+      const types = new Map();
+      for (const op of t.operations) { const k = txKind(op)[0]; types.set(k, (types.get(k) || 0) + 1); }
+      const typeRows = [...types].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, c]) => `
+              <div class="txp-type-row"><span>${escapeHtml(k.charAt(0).toUpperCase() + k.slice(1))}</span><span>${c}</span></div>
+              <div class="txp-bar"><i style="width:${Math.max(4, Math.round((c / n) * 100))}%"></i></div>`).join("");
+
+      const first = t.operations[0];
+      let html = `
+        <div class="tx-page txp">
+          <div class="txp-hero">
+            <span class="txp-hero-icon ${t.successful ? head.icon : "fail"}">${txIcon(t.successful ? head.icon : "fail", 26)}</span>
+            <div class="txp-hero-text">
+              <h2>${escapeHtml(head.text)} <span class="tx-page-status ${t.successful ? "ok" : "failed"}"><i></i>${t.successful ? "Successful" : "Failed"}</span></h2>
+              <div class="txp-hero-sub">
+                <span>Transaction ID${PlainWords.tipHtml("hash")}</span>
+                <span class="tx-page-hash">${escapeHtml(t.hash)}</span>${hashOk ? `<button type="button" class="txp-copy" data-copy="${escapeHtml(t.hash)}" title="Copy the hash" aria-label="Copy the hash">${txIcon("copy", 14)}</button>` : ""}
+              </div>
+              <div class="txp-hero-meta">${[t.ledger == null ? "" : `Block ${escapeHtml(Number(t.ledger).toLocaleString("en-US"))}`, known ? escapeHtml(dateText) : ""].filter(Boolean).join('<span class="txp-sep">·</span>')}</div>
+            </div>
+            ${hashOk ? `<a class="txp-button" href="https://stellar.expert/explorer/public/tx/${escapeHtml(t.hash)}" target="_blank" rel="noopener noreferrer">View on stellar.expert ${txIcon("external", 14)}</a>` : ""}
+          </div>
+          ${txWarningsHtml(t)}
+          ${t.successful ? "" : '<div class="tx-page-note">It failed, so none of its actions took effect. Only the fee was paid.</div>'}
+          <div class="txp-row">
+            <div class="txp-card txp-wide">
+              ${cardHead("action", "blue", n > 1 ? "First action" : "Action", n === 1 ? "The only action" : `The first of ${n} actions`, n > 1 ? `<span class="txp-chip">+${n - 1} more</span>` : "")}
+              <div class="txp-action${t.successful ? "" : " failed"}">${first ? escapeHtml(first.description || PlainWords.opLabel(first.type, first)) : "No actions"}</div>
+              <div class="txp-card-foot">Made by ${wallet(t.sourceAccount)}</div>
+            </div>
+            <div class="txp-card">
+              ${cardHead("fee", "pink", `Network fee${PlainWords.tipHtml("fee")}`, t.feeAccount ? "Paid by another wallet" : "Paid even if it fails")}
+              <div class="txp-big">${escapeHtml(fee)} <small>XLM</small></div>
+              ${offered ? `<div class="txp-card-sub">Offered up to ${escapeHtml(offered)} <span class="txp-nowrap">XLM${PlainWords.tipHtml("maxFee")}</span></div>` : ""}
+              ${share != null ? `<div class="txp-bar"><i style="width:${Math.max(2, share).toFixed(1)}%"></i></div><div class="txp-split"><span>charged</span><span>${share < 0.01 ? "under 0.01" : Number(share.toFixed(2))}% of that</span></div>` : ""}
+              ${t.feeAccount ? `<div class="txp-card-foot">Paid by ${wallet(t.feeAccount)}</div>` : ""}
+            </div>
+            <div class="txp-card">
+              ${cardHead("time", "orange", "Time", known ? escapeHtml(when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })) + " · UTC" : "")}
+              <div class="txp-big">${known ? escapeHtml(timeAgo(t.createdAt)) : "—"}</div>
+              <div class="txp-card-sub">${known ? escapeHtml(when.toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit", timeZoneName: "short" })) : ""}</div>
+            </div>
+            <div class="txp-card">
+              ${cardHead("ops", "teal", `Actions${PlainWords.tipHtml("operations")}`, `${types.size} kind${types.size === 1 ? "" : "s"}`)}
+              <div class="txp-big">${n} <small>action${n === 1 ? "" : "s"}</small></div>
+              ${typeRows}
+            </div>
+          </div>
+          <div class="txp-row">
+            ${Array.isArray(t.balanceChanges) && t.balanceChanges.length ? `<div class="txp-card txp-wide">${balanceSummaryHtml(t)}</div>` : ""}
+            <div class="txp-card">
+              ${cardHead("user", "violet", "Made by", "The wallet that started it")}
+              <div class="txp-source">${wallet(t.sourceAccount)}</div>
+              <div class="txp-kv"><span>Memo${PlainWords.tipHtml("memo")}</span><span>${memo}</span></div>
+              <div class="txp-kv"><span>Fee paid by</span><span>${t.feeAccount ? wallet(t.feeAccount) : "the same wallet"}</span></div>
+              <div class="txp-kv"><span>Block${PlainWords.tipHtml("ledger")}</span><span>${t.ledger == null ? "" : escapeHtml(Number(t.ledger).toLocaleString("en-US"))}</span></div>
+            </div>
+          </div>
+          <div class="txp-card">
+            ${cardHead("list", "slate", `<h3 class="tx-page-h">What it did <span class="tx-page-count">${n} action${n === 1 ? "" : "s"}</span></h3>`, "In the order they ran")}
+            <div class="tx-list">`;
+      // A long list: the first 10, the rest folded away.
+      const shownOps = n > 12 ? 10 : n;
+      t.operations.forEach((op, i) => {
+        if (i === shownOps) html += `</div><details class="tx-page-more"><summary>Show the other ${n - shownOps} actions</summary><div class="tx-list">`;
+        // A contract call: the function and contract, and what the wallet that made it sent or got (HTML, escaped there).
+        const { details, amount } = op.type === "invoke_host_function" ? contractCallText(op, op.source) : { details: "", amount: "" };
+        const meta = [
+          `<span class="tx-type ${badge(op.type)}">${PlainWords.opLabelHtml(op.type, op)}</span>`,
+          op.source !== t.sourceAccount ? `<span>by ${wallet(op.source)}</span>` : "",
+          details && details !== "Contract call" ? `<span>${details}</span>` : "",
+          amount ? `<span>${amount}</span>` : "",
+        ].join("");
+        html += `
+            <div class="tx-page-op${t.successful ? "" : " failed"}">
+              <span class="txp-num">${i + 1}</span>
+              <div class="txp-op-body">
+                <div class="tx-page-sentence">${escapeHtml(op.description || PlainWords.opLabel(op.type, op))}</div>
+                <div class="tx-page-meta">${meta}</div>
+              </div>
+            </div>`;
+      });
+      const role = (a) => (a === t.sourceAccount ? ' <span class="txp-chip">made it</span>' : a === t.feeAccount ? ' <span class="txp-chip">paid the fee</span>' : "");
+      const walletRows = t.accounts.map((a) => `<div class="txp-wallet-row">${walletAvatar(a)}<a href="#/account/${escapeHtml(a)}">${escapeHtml(a)}</a>${role(a)}<button type="button" class="txp-copy" data-copy="${escapeHtml(a)}" title="Copy the address" aria-label="Copy the address">${txIcon("copy", 14)}</button></div>`);
+      const shownWallets = walletRows.length > 12 ? 10 : walletRows.length;
+      html += `
+            </div>${shownOps < n ? "</details>" : ""}
+          </div>
+          <div class="txp-card">
+            ${cardHead("wallets", "green", `<h3 class="tx-page-h">Wallets involved${walletRows.length > 1 ? ` <span class="tx-page-count">${walletRows.length}</span>` : ""}</h3>`, "Each one opens its wallet page")}
+            <div class="tx-page-wallets">${walletRows.slice(0, shownWallets).join("")}</div>
+            ${shownWallets < walletRows.length ? `<details class="tx-page-more"><summary>Show the other ${walletRows.length - shownWallets} wallets</summary><div class="tx-page-wallets">${walletRows.slice(shownWallets).join("")}</div></details>` : ""}
+          </div>
+        </div>`;
+      return html;
+    }
+
+    // The transaction page's caution box (lib/tx-warnings.js): tiny payments,
+    // a web address in the memo, look-alike addresses. Shown only when one of
+    // them is found, or as a note when the look-alike check couldn't run.
+    function txWarningsHtml(t) {
+      const ws = Array.isArray(t.warnings) ? t.warnings : [];
+      const failed = (t.lookalikeCheck === "failed"
+        ? '<div class="tx-page-caution-small">Couldn\'t read the wallets\' histories just now, so look-alike addresses weren\'t checked.</div>'
+        : "") + (t.directoryCheck === "failed"
+        ? '<div class="tx-page-caution-small">Couldn\'t reach Stellar Expert\'s directory just now, so wallet names and its scam flags are missing.</div>'
+        : "");
+      if (!ws.length) return failed ? `<div class="tx-page-caution quiet">${failed}</div>` : "";
+      const wallet = (a) => walletChip(a);
+      const xlm = (s) => escapeHtml(String(s).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")) + " XLM";
+      const below = xlm(t.dustBelowXLM ?? 0.01);
+      const items = ws.map((w) => {
+        if (w.kind === "dust") {
+          const one = w.amounts.length === 1 ? xlm(w.amounts[0]) : `under ${below}`;
+          const to = w.wallets === 1 ? wallet(w.to) : w.payments === w.wallets && w.amounts.length === 1 ? `each of ${w.wallets} wallets` : `${w.wallets} wallets`;
+          return `<li><strong>Tiny payment${w.payments === 1 ? "" : "s"}.</strong> It sends ${one} to ${to}. Spammers send amounts under ${below} to get into wallets' histories.</li>`;
+        }
+        if (w.kind === "memo-link") return `<li><strong>Web address in the memo.</strong> The memo contains <code>${escapeHtml(w.link)}</code>. Links in memos are a common way to phish.</li>`;
+        if (w.kind === "lookalike-in") return `<li><strong>Look-alike sender.</strong> ${wallet(w.from)} looks like ${wallet(w.lookalikeOf)}, an address ${wallet(w.to)} has paid. It's sent so its address gets copied by mistake.</li>`;
+        if (w.kind === "lookalike-out") return `<li><strong>Paid a look-alike.</strong> ${wallet(w.to)} looks like ${wallet(w.lookalikeOf)}, which ${wallet(w.from)} has also paid. Check this was the address meant.</li>`;
+        if (w.kind === "flagged") {
+          const contract = String(w.address).startsWith("C");
+          const who = contract ? `<span title="${escapeHtml(w.address)}">${escapeHtml(shortenAddr(w.address))}</span>${w.name ? ` (${escapeHtml(w.name)})` : ""}` : wallet(w.address);
+          return `<li><strong>Flagged ${contract ? "contract" : "wallet"}.</strong> ${who} is marked ${escapeHtml((w.tags || []).join(" and "))} in Stellar Expert's directory. Don't send it anything or sign what it asks for.</li>`;
+        }
+        if (w.kind === "memo-missing") return `<li><strong>No memo for an exchange.</strong> ${wallet(w.to)} is a shared deposit account that needs a memo to tell whose deposit it is, and this payment has none. If it was yours, contact the exchange with this transaction's hash.</li>`;
+        return "";
+      }).join("");
+      const kinds = new Set(ws.map((w) => w.kind));
+      const spam = kinds.has("dust") || kinds.has("memo-link") || kinds.has("lookalike-in");
+      const flaggedContract = ws.some((w) => w.kind === "flagged" && String(w.address).startsWith("C"));
+      const title = kinds.has("flagged") ? `This transaction involves a flagged ${flaggedContract ? "contract" : "wallet"}`
+        : spam ? "This transaction looks like spam" : "Check where this payment went";
+      const todo = [];
+      if (kinds.has("flagged")) todo.push("don't send anything to flagged wallets or contracts");
+      if (kinds.has("memo-missing")) todo.push("always add the memo an exchange gives you");
+      if (kinds.has("memo-link")) todo.push("don't open links from memos");
+      if (kinds.has("dust") || kinds.has("lookalike-in") || kinds.has("lookalike-out")) todo.push("copy addresses only from a source you trust");
+      todo.push("never share a secret key");
+      const what = todo.length > 1 ? `${todo.slice(0, -1).join(", ")} and ${todo[todo.length - 1]}` : todo[0];
+      return `
+          <div class="tx-page-caution">
+            <span class="txp-caution-icon">${txIcon("alert", 22)}</span>
+            <div class="txp-caution-body">
+            <div class="tx-page-caution-title"><span class="tx-page-caution-badge">Caution</span> ${title}</div>
+            <ul>${items}</ul>
+            <div><strong>What to do:</strong> ${what.charAt(0).toUpperCase() + what.slice(1)}.</div>
+            ${failed}
+            <div class="tx-page-caution-small">These checks say what the transaction contains, not who sent it or why. Look-alikes are checked against the latest 200 operations of the wallets it pays and is paid by.${kinds.has("flagged") || kinds.has("memo-missing") ? " Flags and exchanges come from Stellar Expert's public directory." : ""}</div>
+            </div>
+          </div>`;
+    }
+
+    // The transaction page's copy buttons (data-copy): the text to the
+    // clipboard, and a tick on the button for a moment.
+    document.addEventListener("click", (e) => {
+      const button = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+      if (!button || !navigator.clipboard) return;
+      navigator.clipboard.writeText(button.getAttribute("data-copy")).then(() => {
+        button.classList.add("copied");
+        setTimeout(() => button.classList.remove("copied"), 1200);
+      }, () => {});
+    });
+
+    // Names from Stellar Expert's directory (GET /api/v1/tx/:hash's "names")
+    // on the transaction page's links to wallets: a short link shows the name
+    // instead (the full address stays in its tooltip), a full one gets the
+    // name after it, and a wallet the directory marks malicious or unsafe a
+    // red "flagged" tag. Matched on the full address only, so a look-alike
+    // never borrows the name it imitates. Text from the directory is set as
+    // text, never as HTML.
+    function nameWalletLinks(root, names) {
+      if (!root || !names || typeof names !== "object") return;
+      for (const a of root.querySelectorAll('a[href^="#/account/"]')) {
+        const address = a.getAttribute("href").slice("#/account/".length);
+        const entry = Object.prototype.hasOwnProperty.call(names, address) ? names[address] : null;
+        if (!entry) continue;
+        let last = a;
+        const after = (el) => { last.after(el); last = el; };
+        if (entry.name) {
+          if (a.textContent === address) {
+            const tag = document.createElement("span");
+            tag.className = "tx-page-name";
+            tag.textContent = entry.name;
+            after(tag);
+          } else {
+            a.textContent = entry.name;
+            a.title = address;
+          }
+        }
+        const flags = (entry.tags || []).filter((tag) => tag === "malicious" || tag === "unsafe");
+        if (flags.length) {
+          const badge = document.createElement("span");
+          badge.className = "tx-page-flagged";
+          badge.textContent = "flagged";
+          badge.title = `Marked ${flags.join(" and ")} in Stellar Expert's directory`;
+          after(badge);
+        }
+      }
+    }
 
     // ── Render Portfolio ──────────────────────────────────────
     function renderPortfolio() {
@@ -7032,7 +7606,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             </div>`}
             <div class="portfolio-meta">
               <div class="meta-item">Assets: <span>${d.balanceCount}</span></div>
-              <div class="meta-item">Subentries: <span>${d.subentryCount}</span></div>
+              <div class="meta-item">Account items: <span>${d.subentryCount}</span>${PlainWords.tipHtml("subentries")}</div>
               <div class="meta-item">Updated: <span>${timeAgo(d.lastUpdated)}</span></div>
             </div>
           </div>
@@ -7049,7 +7623,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           <div class="stat-card">
             <div class="stat-label">XLM Balance</div>
             <div class="stat-value">${xlmBal ? fmt(parseFloat(xlmBal.balance), 2) : "0"}</div>
-            <div class="stat-sub" title="What a payment can send: the balance less the minimum the network holds back (1 XLM, plus 0.5 XLM for each trustline, offer, signer and data entry) and less XLM in open offers.">Available: ${xlmBal ? xlmBal.available : "0"}${xlmBal && parseFloat(xlmBal.inOffers) > 0 ? ` · ${fmt(parseFloat(xlmBal.inOffers), 2)} in offers` : ""}</div>
+            <div class="stat-sub">Can send: ${xlmBal ? xlmBal.available : "0"}${xlmBal && parseFloat(xlmBal.inOffers) > 0 ? ` · ${fmt(parseFloat(xlmBal.inOffers), 2)} in open orders` : ""}${PlainWords.tipHtml("reserve")}</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">XLM Price</div>
@@ -7059,20 +7633,20 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             </div>`}
           </div>
           <div class="stat-card">
-            <div class="stat-label">Token Types</div>
+            <div class="stat-label">Tokens</div>
             <div class="stat-value">${tokens.length}</div>
-            <div class="stat-sub">${pricedTokens.length} priced</div>
+            <div class="stat-sub">${pricedTokens.length} with a price</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">LP / DeFi</div>
+            <div class="stat-label">DeFi${PlainWords.tipHtml("defi")}</div>
             <div class="stat-value">${lpShares.length + sorobanDefi.length}</div>
-            <div class="stat-sub">${lpShares.length} classic LP${sorobanDefi.length ? `, ${sorobanDefi.length} Soroban` : ""}</div>
+            <div class="stat-sub">${lpShares.length} in Stellar pools${sorobanDefi.length ? `, ${sorobanDefi.length} in apps` : ""}</div>
           </div>
           ${sorobanTokens.length > 0 ? `
           <div class="stat-card">
-            <div class="stat-label">Soroban Tokens</div>
+            <div class="stat-label">Contract Tokens${PlainWords.tipHtml("contractToken")}</div>
             <div class="stat-value">${sorobanTokens.length}</div>
-            <div class="stat-sub">Smart contract assets</div>
+            <div class="stat-sub">Held through smart contracts</div>
           </div>` : ""}
         </div>
 
@@ -7157,9 +7731,9 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         const iconClass = isSoroban ? (code.includes("BTC") ? "default" : "default") : getIconClass(code, t.type);
         const initials = escapeHtml(String(code).slice(0, 2));
         const issuerShort = isSoroban
-          ? (t.asset.contractId ? shortenAddr(t.asset.contractId) : "Soroban")
-          : (t.asset.issuer ? shortenAddr(t.asset.issuer) : "Native");
-        const sorobanBadge = isSoroban ? '<span class="soroban-badge">Soroban</span>' : "";
+          ? (t.asset.contractId ? shortenAddr(t.asset.contractId) : "Smart contract")
+          : (t.asset.issuer ? shortenAddr(t.asset.issuer) : "Built into Stellar");
+        const sorobanBadge = isSoroban ? '<span class="soroban-badge" title="A token that lives in a smart contract (Soroban) rather than as a classic Stellar asset">Contract</span>' : "";
         const balance = parseFloat(t.balance);
         const priceStr = t.price ? "$" + fmt(t.price.usd, t.price.usd < 0.01 ? 6 : 4) : "";
         const changeStr = t.price && t.price.change24h
@@ -7178,7 +7752,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             </div>
             <div class="token-balance">
               ${fmt(balance, balance < 1 ? 7 : 2)}
-              ${t.type === "native" && t.available ? `<div class="token-balance-sub">${fmt(parseFloat(t.available), 2)} avail</div>` : ""}
+              ${t.type === "native" && t.available ? `<div class="token-balance-sub">${fmt(parseFloat(t.available), 2)} can send</div>` : ""}
             </div>
             <div class="token-price">
               ${priceStr}
@@ -7201,12 +7775,12 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (positions.length === 0 && byPool.length === 0) {
         const protocols = currentData.defiProtocols || [];
         const configuredMsg = protocols.length > 0
-          ? `<div style="margin-top:8px; font-size:13px">Tracking: ${escapeHtml(protocols.map(p => p.name).join(", "))}</div>`
+          ? `<div style="margin-top:8px; font-size:13px">Nothing deposited, lent, borrowed, staked or locked in the apps we check: ${escapeHtml(protocols.map(p => p.name).join(", "))}.</div>`
           : `<div style="margin-top:12px; font-size:13px; color:var(--text-muted)">
                No supported DeFi protocols are configured for this deployment.<br>
                Supported: Blend Protocol, SushiSwap V3, Solv Protocol
              </div>`;
-        container.innerHTML = `<div class="empty-state">No DeFi positions found${configuredMsg}</div>`;
+        container.innerHTML = `<div class="empty-state">No DeFi positions${configuredMsg}</div>`;
         return;
       }
 
@@ -7377,7 +7951,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           : pos.protocol === "sentora" ? (pos.vaultName ? `Stellar DeFi Hub · ${pos.vaultName}` : "Stellar DeFi Hub (Sentora)")
           : pos.protocol === "phoenix" ? "Phoenix"
           : pos.protocol === "templar" ? (pos.vaultName || "Templar Finance") : pos.protocol;
-        const typeLabel = pos.type.replace(/_/g, " ");
+        const typeLabel = escapeHtml(PlainWords.defiLabel(pos.type));
+        const typeHelp = PlainWords.defiHelp(pos.type);
 
         html += `<div class="defi-card">`;
         html += `<div class="defi-card-header">`;
@@ -7391,7 +7966,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           html += `</div>`;
         }
         html += `</div></div>`;
-        html += `<div class="defi-type-badge ${pos.type}">${typeLabel}</div>`;
+        html += `<div class="defi-type-badge ${pos.type}"${typeHelp ? ` title="${escapeHtml(typeHelp)}"` : ""}>${typeLabel}</div>`;
         html += `</div>`;
 
         html += `<div class="defi-details">`;
@@ -7967,7 +8542,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
 
       const hidden = historyData.hidden || {};
       if ((!historyData.history || historyData.history.length === 0) && !(hidden.dust > 0 || hidden.claimable > 0)) {
-        container.innerHTML = '<div class="empty-state">No transaction history</div>';
+        container.innerHTML = '<div class="empty-state">No activity yet<div style="margin-top:8px; font-size:13px">Payments, swaps and anything else this wallet sends or gets will show here.</div></div>';
         return;
       }
 
@@ -7975,7 +8550,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       html += historyHiddenNote(historyData);
       historyData.history.forEach((tx) => {
         const typeClass = ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "create_passive_sell_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(tx.type) ? tx.type : "default";
-        const typeLabel = tx.type.replace(/_/g, " ");
+        const typeLabel = PlainWords.opLabelHtml(tx.type, tx);
 
         let details = "";
         let amount = "";
@@ -7989,7 +8564,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           details = `Funded <strong>${shortenAddr(tx.account)}</strong>${lookalikeBadge(tx, currentData.address)}`;
           amount = `${escapeHtml(tx.startingBalance)} XLM`;
         } else if (tx.type === "change_trust") {
-          details = `${parseFloat(tx.limit) > 0 ? "Added" : "Removed"} trustline for <strong>${escapeHtml(tx.assetCode)}</strong>`;
+          details = `${parseFloat(tx.limit) > 0 ? "Can now hold" : "Stopped holding"} <strong>${escapeHtml(tx.assetCode)}</strong>${PlainWords.tipHtml("trustline")}`;
         } else if (tx.type === "manage_sell_offer" || tx.type === "manage_buy_offer" || tx.type === "create_passive_sell_offer") {
           ({ details, amount } = offerText(tx));
         } else if (tx.type.startsWith("path_payment")) {
@@ -7998,9 +8573,13 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
         } else if (tx.type === "invoke_host_function") {
           ({ details, amount } = contractCallText(tx, currentData.address));
         } else {
-          details = tx.type.replace(/_/g, " ");
+          details = escapeHtml(PlainWords.opHelp(tx.type));
         }
 
+        if (tx.description) {
+          html += describedRow(tx, typeClass, typeLabel, tx.type === "invoke_host_function" ? details : "", amount);
+          return;
+        }
         html += `
           <div class="tx-row">
             <div class="tx-type ${typeClass}">${typeLabel}</div>
@@ -8185,14 +8764,14 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       }
 
       if (claimableData.claimableBalances.length === 0) {
-        container.innerHTML = '<div class="empty-state">No claimable balances</div>';
+        container.innerHTML = `<div class="empty-state">Nothing waiting to be claimed<div style="margin-top:8px; font-size:13px">Tokens set aside for this wallet, that it has to accept before they arrive, show here. Airdrops often come this way.</div></div>`;
         return;
       }
 
       let html = '<div class="tx-list">' + claimableSummary(claimableData);
       claimableData.claimableBalances.forEach((cb) => {
         const code = escapeHtml(cb.asset.code);
-        const others = cb.claimants.length > 1 ? ` · ${cb.claimants.length} claimants` : "";
+        const others = cb.claimants.length > 1 ? ` · ${cb.claimants.length} wallets can claim it` : "";
         html += `
           <div class="claim-row">
             <div>
@@ -8229,7 +8808,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const list = data.claimableBalances;
       const now = list.filter((cb) => cb.claim && cb.claim.status === "now").length;
       const more = data.more ? ` Showing the first ${list.length}; this wallet has more.` : "";
-      return `<div class="history-dust">${now} of ${list.length} claimable now.${more}</div>`;
+      return `<div class="history-dust">${now} of ${list.length} can be claimed now.${PlainWords.tipHtml("claimable")}${more}</div>`;
     }
 
     // ── Render NFTs ───────────────────────────────────────────
@@ -8265,7 +8844,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           .filter((what) => !nftsData.failed.some((f) => f.what === what));
         container.innerHTML = failedNotes + (checked.length ? `
           <div class="empty-state">
-            No NFTs detected.
+            No NFTs in this wallet.
             <div style="font-size: 12px; margin-top: 6px;">
               Checked ${checked.join(" and ")}.
             </div>
