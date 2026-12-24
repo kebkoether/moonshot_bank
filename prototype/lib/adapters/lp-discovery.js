@@ -102,12 +102,13 @@ async function _parallelMap(items, worker, concurrency = CONCURRENCY) {
 }
 
 // Cache for token metadata (code, decimals) — a lookup we do a LOT
-// during pool hydration. TTL: none, contracts don't change.
+// during pool hydration. TTL: none, contracts don't change. Only a read
+// that worked is kept: a failed one throws (the hydrate fails, so the
+// adapter degrades), where it used to be kept for good as 7 decimals.
 const _tokenMetaCache = new Map();
 async function _getMeta(contractId) {
   if (_tokenMetaCache.has(contractId)) return _tokenMetaCache.get(contractId);
-  const m = await getTokenMetadata(contractId).catch(() => null);
-  const meta = m || { symbol: "???", decimals: 7 };
+  const meta = await getTokenMetadata(contractId);
   _tokenMetaCache.set(contractId, meta);
   return meta;
 }
@@ -247,8 +248,8 @@ async function discoverSoroswapPositions(userAddress, priceCtx) {
     const [totalSupplyRes, reservesRes, t0Result, t1Result] = await Promise.all([
       simulateContractCall(pair, "total_supply"),
       simulateContractCall(pair, "get_reserves"),
-      simulateContractCall(pair, "token_0").catch(() => null),
-      simulateContractCall(pair, "token_1").catch(() => null),
+      simulateContractCall(pair, "token_0"),
+      simulateContractCall(pair, "token_1"),
     ]);
     const totalSupply = totalSupplyRes ? scValToNative(totalSupplyRes).toString() : "0";
     const reserves = reservesRes ? scValToNative(reservesRes) : null;

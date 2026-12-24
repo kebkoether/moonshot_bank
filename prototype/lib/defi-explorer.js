@@ -180,8 +180,9 @@ async function _priceToken(contractId) {
 }
 
 // A token's decimals, read once (they never change). A read that fails
-// throws: getTokenMetadata answers 7 when it can't ask, which put an
-// 8-decimal SolvBTC side of a SushiSwap pool at ten times its size.
+// throws, and so does a token with no decimals: getTokenMetadata would
+// answer 7 for that, which put an 8-decimal SolvBTC side of a SushiSwap
+// pool at ten times its size.
 const _decimalsCache = new Map();
 async function _decimals(contractId) {
   if (_decimalsCache.has(contractId)) return _decimalsCache.get(contractId);
@@ -550,12 +551,14 @@ async function fetchSoroswap() {
 
     const resRaw = await simulateContractCall(p.address, "get_reserves");
     const reserves = scValToNative(resRaw);
-    const [meta0, meta1] = await Promise.all([
+    // Decimals by the strict read (it throws, and the pool is left out of
+    // this refresh) rather than a guess of 7; the symbols are for display.
+    const [dec0, dec1, meta0, meta1] = await Promise.all([
+      _decimals(p.token0),
+      _decimals(p.token1),
       getTokenMetadata(p.token0).catch(() => null),
       getTokenMetadata(p.token1).catch(() => null),
     ]);
-    const dec0 = meta0?.decimals ?? 7;
-    const dec1 = meta1?.decimals ?? 7;
     const amt0 = Number(reserves?.[0] ?? 0n) / 10 ** dec0;
     const amt1 = Number(reserves?.[1] ?? 0n) / 10 ** dec1;
 

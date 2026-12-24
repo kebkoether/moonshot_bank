@@ -158,7 +158,7 @@ async function _probeContract(walletAddress, contractId) {
   try {
     historyDb.upsertDiscoveredBalance(walletAddress, contractId, {
       balanceRaw: rawBalance.toString(),
-      decimals: cached?.decimals || null,
+      decimals: cached?.decimals ?? null,
       symbol: cached?.symbol || null,
     });
   } catch (e) {
@@ -170,7 +170,7 @@ async function _probeContract(walletAddress, contractId) {
   return {
     contractId,
     rawBalance,
-    decimals: cached?.decimals || null,
+    decimals: cached?.decimals ?? null,
     symbol: cached?.symbol || null,
     isCacheHit: false,
   };
@@ -184,6 +184,14 @@ async function _probeContract(walletAddress, contractId) {
  */
 async function _resolveHit(walletAddress, hit) {
   let { contractId, rawBalance, decimals, symbol } = hit;
+
+  // "???" at 7 decimals is what a read that couldn't be made used to save
+  // here (before getTokenMetadata threw): ask again rather than trust it.
+  // A token that really has no symbol and 7 decimals is just read again.
+  if (decimals === 7 && symbol === "???") {
+    decimals = null;
+    symbol = null;
+  }
 
   // Highest-trust fallback: the token universe. For statically-seeded contracts
   // (SolvBTC, USDC, etc.) and Soroswap-listed contracts, decimals + symbol are
@@ -203,7 +211,8 @@ async function _resolveHit(walletAddress, hit) {
   }
 
   // Last-resort: live metadata fetch (slow path; only for contracts we don't
-  // know about statically).
+  // know about statically). A read that couldn't be made throws, and nothing
+  // is saved from it.
   if (decimals == null || !symbol) {
     try {
       const meta = await getTokenMetadata(contractId);
@@ -221,11 +230,14 @@ async function _resolveHit(walletAddress, hit) {
         } catch (e) { /* non-fatal */ }
       }
     } catch (e) {
-      // metadata fetch failure — leave defaults
+      // Couldn't ask: the decimals stay unknown (below), and nothing is saved.
     }
   }
 
-  if (decimals == null) decimals = 7;  // Stellar default
+  // Without its decimals the balance can't be read: leave the token out of
+  // this load (the next one asks again), rather than show it at 7 decimals,
+  // which put an 18-decimal token at 10^11 times its balance.
+  if (decimals == null) return null;
   if (!symbol) symbol = "???";
 
   const balance = formatTokenAmount(rawBalance, decimals);
