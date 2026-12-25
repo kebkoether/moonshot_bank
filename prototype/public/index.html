@@ -1355,6 +1355,13 @@
     }
 
     .wallet-item:hover .wallet-item-remove { opacity: 1; }
+    /* A wallet that couldn't be loaded, and the saved wallets listed when My
+       Portfolio couldn't load: the remove button always shown (phones have
+       no hover), and the error in red. */
+    .wallet-item.has-error .wallet-item-remove, .saved-wallets .wallet-item-remove { opacity: 1; }
+    .wallet-item-error { color: var(--red); white-space: normal; }
+    /* Its whole address, to find the typo: it wraps on a phone. */
+    .wallet-item-address.full { overflow-wrap: anywhere; }
     .wallet-item-remove:hover { color: var(--red); background: rgba(239,68,68,0.1); }
 
     .wallet-add-form {
@@ -5633,14 +5640,14 @@
       let added = 0;
       let skipped = 0;
       for (const w of toAdd) {
-        const ok = await addWalletToPortfolio(w.address, w.label);
+        const ok = await addWalletToPortfolio(w.address, w.label, { quiet: true });
         if (ok) added++;
         else skipped++;
       }
       sharedView = { active: false, name: null, wallets: null };
       history.replaceState(null, "", location.pathname);
       await loadMultiWalletPortfolio();
-      alert(`Saved ${added} wallet${added !== 1 ? "s" : ""}${skipped > 0 ? ` (${skipped} skipped — already in list or invalid)` : ""}.`);
+      alert(`Saved ${added} wallet${added !== 1 ? "s" : ""}${skipped > 0 ? ` (${skipped} skipped: not a valid address, or over the ${MAX_PORTFOLIO_WALLETS}-wallet limit)` : ""}.`);
     }
 
     function dismissSharedView() {
@@ -5723,13 +5730,49 @@
       return walletList;
     }
 
-    async function addWalletToPortfolio(address, label) {
-      if (!address || !address.startsWith("G") || address.length !== 56) {
-        alert("Invalid Stellar address");
+    // A Stellar account address (G…), checksum included, as the server's
+    // StrKey check reads it: 56 base32 characters that decode to a version
+    // byte (6 << 3), a 32-byte key and a CRC16-XModem checksum. The page
+    // used to check only "starts with G, 56 long", so an O typed as 0 was
+    // saved, and the server refused the whole My Portfolio request for it.
+    function isAccountAddress(address) {
+      if (typeof address !== "string" || !/^G[A-Z2-7]{55}$/.test(address)) return false;
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const bytes = [];
+      let bits = 0;
+      let value = 0;
+      for (const ch of address) {
+        value = (value << 5) | alphabet.indexOf(ch);
+        bits += 5;
+        if (bits >= 8) {
+          bits -= 8;
+          bytes.push((value >> bits) & 0xff);
+          value &= (1 << bits) - 1;
+        }
+      }
+      if (bytes.length !== 35 || bytes[0] !== 6 << 3) return false;
+      let crc = 0;
+      for (let i = 0; i < 33; i++) {
+        crc ^= bytes[i] << 8;
+        for (let k = 0; k < 8; k++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+      }
+      return bytes[33] === (crc & 0xff) && bytes[34] === crc >> 8;
+    }
+
+    // My Portfolio loads this many wallets at once (the server's limit).
+    const MAX_PORTFOLIO_WALLETS = 25;
+
+    async function addWalletToPortfolio(address, label, { quiet = false } = {}) {
+      if (!isAccountAddress(address)) {
+        if (!quiet) alert("That isn't a valid Stellar address. Check it for typos: O and 0, or I and 1, are easy to mix up.");
         return false;
       }
       // De-dupe: don't add the same address twice.
       if (walletList.some(w => w.address === address)) return true;
+      if (walletList.length >= MAX_PORTFOLIO_WALLETS) {
+        if (!quiet) alert(`My Portfolio holds up to ${MAX_PORTFOLIO_WALLETS} wallets. Remove one to add another.`);
+        return false;
+      }
       walletList = [...walletList, { address, label: label || null, network: currentNetwork }];
       saveWalletListLocal(walletList);
       // Fire-and-forget: register with the server so scheduled snapshots
@@ -6015,7 +6058,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ addresses }),
         });
-        if (!res.ok) throw new Error("Failed to load portfolio");
+        if (!res.ok) {
+          const why = await res.json().then((j) => j && j.error, () => null);
+          throw new Error(why ? `Couldn't load your portfolio: ${why}` : "Failed to load portfolio");
+        }
         portfolioData = await res.json();
         portfolioFetchedAt = Date.now();
         // The server no longer returns wallet labels: tracked_wallets is global
@@ -6032,11 +6078,38 @@
         if (renderSuperseded(render)) return;
         app.innerHTML = `
           <div class="error-banner">${escapeHtml(e.message)}</div>
+          ${savedWalletsHtml()}
           <div style="text-align:center; padding: 40px;">
             <button class="btn" data-action="enter-portfolio-mode">Try again</button>
           </div>
         `;
       }
+    }
+
+    // The saved wallets, each with its remove button, for when My Portfolio
+    // couldn't load: whatever went wrong, a wallet can still be taken out.
+    function savedWalletsHtml() {
+      if (sharedView.active || !walletList.length) return "";
+      const rows = walletList.map((w) => {
+        const address = String(w.address || "");
+        const bad = !isAccountAddress(address);
+        return `
+            <div class="wallet-item${bad ? " has-error" : ""}">
+              <div class="wallet-item-left">
+                <div class="wallet-item-info">
+                  <div class="wallet-item-label">${escapeHtml(w.label || shortenAddr(address))}</div>
+                  <div class="wallet-item-address full">${escapeHtml(address)}</div>
+                  ${bad ? '<div class="wallet-item-assets wallet-item-error">Not a valid Stellar address</div>' : ""}
+                </div>
+              </div>
+              <button class="wallet-item-remove" data-action="remove-wallet" data-address="${escapeHtml(address)}" title="Remove wallet">&times;</button>
+            </div>`;
+      }).join("");
+      return `
+          <div class="wallet-panel saved-wallets">
+            <div class="wallet-panel-header"><div class="wallet-panel-title">Your saved wallets (${walletList.length})</div></div>
+            <div class="wallet-list">${rows}</div>
+          </div>`;
     }
 
     // ── Portfolio auto-refresh ──────────────────────────────────────────
@@ -6154,17 +6227,17 @@
         const pct = d.totalValueUSD > 0 ? ((w.totalValueUSD / d.totalValueUSD) * 100).toFixed(1) : "0";
 
         walletPanelHTML += `
-          <div class="wallet-item ${activeView === w.address ? "active" : ""}" data-action="switch-wallet-view" data-address="${escapeHtml(w.address)}">
+          <div class="wallet-item ${activeView === w.address ? "active" : ""}${w.error ? " has-error" : ""}" data-action="switch-wallet-view" data-address="${escapeHtml(w.address)}">
             <div class="wallet-item-left">
               <div class="wallet-item-avatar" style="background: ${color};">${initials}</div>
               <div class="wallet-item-info">
                 <div class="wallet-item-label">${label}</div>
-                <div class="wallet-item-address">${shortenAddr(w.address)}</div>
+                <div class="wallet-item-address${w.error ? " full" : ""}">${escapeHtml(w.error ? w.address : shortenAddr(w.address))}</div>
               </div>
             </div>
             <div class="wallet-item-right">
               <div class="wallet-item-value">${fmtBigUSD(w.totalValueUSD)}</div>
-              <div class="wallet-item-assets">${pct}% · ${w.balanceCount} assets</div>
+              ${w.error ? `<div class="wallet-item-assets wallet-item-error">${escapeHtml(w.error)}</div>` : `<div class="wallet-item-assets">${pct}% · ${w.balanceCount} assets</div>`}
             </div>
             ${sharedView.active ? "" : `<button class="wallet-item-remove" data-action="remove-wallet" data-address="${escapeHtml(w.address)}" title="Remove wallet">&times;</button>`}
           </div>

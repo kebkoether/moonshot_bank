@@ -1516,19 +1516,29 @@ app.post("/api/v1/portfolio", sameOriginOnly, async (req, res) => {
     // Callers must supply addresses. Previously we defaulted to the global
     // tracked_wallets list when addresses were empty — that leaked every
     // tracked wallet's balances to any caller.
-    const walletAddresses = Array.isArray(addresses) ? addresses : [];
+    const requested = Array.isArray(addresses) ? addresses : [];
 
-    const invalid = walletAddresses.filter((a) => !validAddress(a));
-    if (invalid.length > 0) {
-      return res.status(400).json({ error: "Invalid Stellar address in addresses[]" });
-    }
-    if (walletAddresses.length > MAX_ADDRESSES_PER_REQUEST) {
-      return res.status(400).json({
-        error: `Too many addresses — ${MAX_ADDRESSES_PER_REQUEST} maximum per request`,
-      });
+    // One wrong address, or one wallet over the limit, used to fail the whole
+    // request (400), and the page had no other copy of the list: My Portfolio
+    // showed only "Failed to load portfolio", with no wallet to remove, until
+    // the browser's site data was cleared. Each is now a wallet with an error
+    // (no Horizon request, nothing loaded), and the rest load. Still at most
+    // MAX_ADDRESSES_PER_REQUEST loaded; an address listed twice counts once.
+    const walletAddresses = [];
+    const refused = [];
+    for (const a of requested) {
+      if (!validAddress(a)) {
+        refused.push({ address: String(a).slice(0, 100), error: "Not a valid Stellar address" });
+      } else if (walletAddresses.includes(a)) {
+        continue;
+      } else if (walletAddresses.length >= MAX_ADDRESSES_PER_REQUEST) {
+        refused.push({ address: a, error: `Not loaded: My Portfolio loads ${MAX_ADDRESSES_PER_REQUEST} wallets at most` });
+      } else {
+        walletAddresses.push(a);
+      }
     }
 
-    if (walletAddresses.length === 0) {
+    if (walletAddresses.length === 0 && refused.length === 0) {
       return res.json({
         network: "mainnet",
         walletCount: 0,
@@ -1544,7 +1554,9 @@ app.post("/api/v1/portfolio", sameOriginOnly, async (req, res) => {
     // the same call in GET /account).
     await _deps.primeKnownPrices();
 
-    const walletResults = [];
+    const walletResults = refused.map((r) => ({
+      ...r, totalValueUSD: 0, balanceCount: 0, balances: [], defiPositions: [], defiByPool: [],
+    }));
     let grandTotalUSD = 0;
 
     // Aggregate balances across wallets by asset key
