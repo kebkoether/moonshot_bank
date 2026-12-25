@@ -11,7 +11,7 @@ require("./helpers");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { nativeToScVal, scValToNative } = require("@stellar/stellar-sdk");
+const { Address, nativeToScVal, scValToNative } = require("@stellar/stellar-sdk");
 
 // The adapter destructures these at require time, so the mocks go in first.
 const rpcLib = require("../lib/soroban-rpc");
@@ -30,6 +30,13 @@ const POOLS = {
 let statusOf = (c) => POOLS[c].status;
 
 rpcLib.getTokenMetadata = async () => ({ symbol: "USDC", decimals: 7 });
+// Blend's backstops, with empty reward zones (test/blend-reward-zone.test.js
+// has pools in them).
+rpcLib.getContractData = async (contractId, key) => {
+  if (key.type !== "scvLedgerKeyContractInstance") return null;
+  const storage = [{ key: nativeToScVal("PoolFact", { type: "symbol" }), val: new Address("CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU").toScVal() }];
+  return { val: { contractData: { val: { instance: { storage } } } } };
+};
 pricing.priceSorobanToken = async () => ({ usd: 1, source: "test" });
 rpcLib.simulateContractCall = async (contractId, method, args = []) => {
   const pool = POOLS[contractId];
