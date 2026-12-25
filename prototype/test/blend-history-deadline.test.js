@@ -54,7 +54,7 @@ const never = () => new Promise(() => {});
 async function findBy(address, budgetMs, graceMs = 250) {
   const started = Date.now();
   const result = await Promise.race([
-    walletPools.walletBlendPools(address, { deadline: started + budgetMs, factoryId: FACTORY }),
+    walletPools.walletBlendPools(address, { deadline: started + budgetMs, factoryIds: [FACTORY] }),
     new Promise((r) => setTimeout(() => r("STILL WAITING"), budgetMs + graceMs)),
   ]);
   return { result, ms: Date.now() - started };
