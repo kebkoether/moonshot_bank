@@ -371,6 +371,7 @@ function byDeadline(promise, deadline, now) {
  *   notFound: Horizon doesn't know the account.
  */
 async function readHistory(address, {
+  back = null, // ms: stop once every stream has read back to this moment (balancesAt)
   page, account, maxRows = MAX_ROWS, maxPages = MAX_PAGES, timeLimitMs = TIME_LIMIT_MS, now = Date.now, retryDelayMs = 1000,
 }) {
   const deadline = now() + timeLimitMs;
@@ -404,6 +405,8 @@ async function readHistory(address, {
       const last = records[records.length - 1];
       st.cursor = last.paging_token;
       st.oldestTx = txIdOf(kind === "effects" ? opIdOf(last) : kind === "operations" ? last.id : last.paging_token);
+      // Read back to `back`: everything after it is in hand.
+      if (back !== null && Date.parse(last.created_at) <= back) st.reachedBack = true;
     }
     if (records.length < PAGE_SIZE) st.done = true;
   }
@@ -416,7 +419,7 @@ async function readHistory(address, {
     // A transaction's effects or operations can run across pages: leave out the oldest one.
     return kind === "transactions" ? st.oldestTx : st.oldestTx + 1n;
   }
-  const effectsFinished = () => s.effects.done || s.effects.stopped;
+  const effectsFinished = () => s.effects.done || s.effects.stopped || s.effects.reachedBack;
 
   // Each kind stops at the row limit on its own rows: the effects' (an upper
   // bound as they come in, as a path payment's fills make no rows; counted
@@ -428,7 +431,7 @@ async function readHistory(address, {
 
   async function readEffects() {
     try {
-      while (!s.effects.done && !s.effects.stopped) {
+      while (!s.effects.done && !s.effects.stopped && !s.effects.reachedBack) {
         if (effectRows >= maxRows && (effectRows = rowCount(s.effects.records)) >= maxRows) { s.effects.stopped = "row limit"; break; }
         const before = s.effects.records.length;
         await readPage("effects");
@@ -442,7 +445,7 @@ async function readHistory(address, {
 
   async function follow(kind) {
     const st = s[kind];
-    while (!st.done && !st.stopped) {
+    while (!st.done && !st.stopped && !st.reachedBack) {
       // Don't read further back than the effects have got to.
       while (!effectsFinished() && st.oldestTx !== null && s.effects.oldestTx !== null && st.oldestTx < s.effects.oldestTx) {
         await effectsProgress();
@@ -509,6 +512,11 @@ async function readHistory(address, {
     openingBalances: balances.openingBalances,
     balancesMoved: balances.moved,
     openingCheck,
+    // Read back to `back`: the effects and the fees both reached it.
+    reachedBack: back !== null && !!s.effects.reachedBack
+      && !!(s.transactions.reachedBack || s.transactions.reachedFloor || s.transactions.done),
+    // The balances the running balances were counted back from.
+    nowBalances: acct ? [...balancesOf(acct).values()].map((b) => ({ asset: b.asset, asset_id: b.asset_id, balance: fromStroops(b.stroops) })) : null,
     complete,
     limit,
     from: rows.length ? rows[0].date_utc : null,
@@ -553,6 +561,79 @@ function exportHistory(address, opts) {
   return p;
 }
 
+// ── Balances at a moment ───────────────────────────────────────────────────
+
+/**
+ * Each asset's balance at `at` (ms) from a reading: today's balance, counted
+ * back through every balance change after it (the rows' balance_after).
+ *
+ * → { exact: true, existed: true, balances: [{ asset, asset_id, then, now }], moved }
+ *   then "" when the asset's balance moved while it was being read
+ * → { exact: true, existed: false }: the account was created after `at`
+ * → { exact: false, reason: "history" | "limit", limit, oldest }: the reading
+ *   doesn't reach back to `at` (Horizon's history starts later, or a limit
+ *   stopped it); oldest: its oldest row
+ */
+function balancesFrom(r, at) {
+  const rows = r.rows || [];
+  const oldest = rows.length ? Date.parse(rows[0].date_utc) : null;
+  if (r.startsAtCreation && oldest !== null && at < oldest) return { exact: true, existed: false };
+  // Every row after `at` is in hand: from the account's creation; read back
+  // to it (unless the row limit cut rows off); or it's after the oldest row.
+  const covered = r.startsAtCreation
+    || (r.reachedBack && r.limit !== "row limit")
+    || (oldest !== null && at >= oldest);
+  if (!covered) return { exact: false, reason: r.complete ? "history" : "limit", limit: r.complete ? null : r.limit, oldest: r.from };
+  if (!r.nowBalances) throw new Error("couldn't read the account's balances");
+
+  const moved = new Set((r.balancesMoved || []).map((m) => keyOf(m.asset, m.asset_id)));
+  const out = new Map(); // key → { asset, asset_id, then, now }
+  for (const b of r.nowBalances) out.set(keyOf(b.asset, b.asset_id), { asset: b.asset, asset_id: b.asset_id, now: b.balance, then: b.balance });
+  // Rows are oldest first: an asset's first row after `at` has the balance
+  // before it (its balance after, less its amount).
+  const seen = new Set();
+  for (const row of rows) {
+    if (Date.parse(row.date_utc) <= at) continue;
+    const key = keyOf(row.asset, row.asset_id);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const e = out.get(key) || { asset: row.asset, asset_id: row.asset_id, now: "0.0000000" };
+    const after = toStroops(row.balance_after);
+    const amount = toStroops(row.amount);
+    e.then = row.balance_after === "" || after === null || amount === null ? "" : fromStroops(after - amount);
+    out.set(key, e);
+  }
+  for (const [key, e] of out) if (moved.has(key)) e.then = "";
+  const balances = [...out.values()].filter((e) => !(e.then !== "" && toStroops(e.then) === 0n && toStroops(e.now) === 0n));
+  return { exact: true, existed: true, balances, moved: [...moved].length };
+}
+
+/**
+ * balancesFrom, read for the server: a recent full export of the wallet is
+ * used when it reaches back far enough; otherwise the history is read back
+ * to `at` only, sharing the export's limit of MAX_RUNNING wallets at once.
+ */
+function balancesAt(address, at, opts) {
+  const now = opts.now || Date.now;
+  const hit = cache.get(address);
+  if (hit && now() - hit.at < CACHE_MS) {
+    const fromExport = balancesFrom(hit.result, at);
+    if (fromExport.exact) return Promise.resolve({ ...fromExport, from: hit.result.from });
+  }
+  const key = `${address}@${at}`;
+  if (running.has(key)) return running.get(key);
+  if (running.size >= MAX_RUNNING) {
+    const err = new Error("Other history reads are running. Try again in a minute.");
+    err.busy = true;
+    return Promise.reject(err);
+  }
+  const p = readHistory(address, { ...opts, back: at })
+    .then((r) => (r.notFound ? { notFound: true } : { ...balancesFrom(r, at), from: r.from }))
+    .finally(() => running.delete(key));
+  running.set(key, p);
+  return p;
+}
+
 function _resetForTests() {
   cache.clear();
   running.clear();
@@ -565,3 +646,5 @@ module.exports = {
   readHistory, exportHistory, buildRows, asArrays, addBalances, COLUMNS,
   PAGE_SIZE, MAX_ROWS, MAX_PAGES, TIME_LIMIT_MS, _resetForTests,
 };
+module.exports.balancesAt = balancesAt;
+module.exports.balancesFrom = balancesFrom;

@@ -1907,6 +1907,31 @@
       flex-shrink: 0;
     }
 
+    /* The Tokens tab's balances at a past moment. On phones each asset is a
+       small card: its name, then a labelled line for each amount, so a long
+       number is never cut or split. */
+    .balances-at { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+    .balances-at label { font-weight: 600; font-size: 14px; }
+    .balances-at input[type="datetime-local"] { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; color-scheme: dark; }
+    :root[data-theme="light"] .balances-at input[type="datetime-local"] { color-scheme: light; }
+    .balances-at-hint { color: var(--text-secondary); font-size: 13px; flex: 1 1 260px; }
+    .balances-at-note { color: var(--text-secondary); font-size: 14px; margin: 0 0 16px; }
+    .balances-at-table { margin-bottom: 20px; }
+    .bat-row { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 4px 12px; align-items: center; padding: 12px 20px; background: var(--bg-card); border-radius: var(--radius); }
+    .bat-row + .bat-row { margin-top: 2px; }
+    .bat-row-header { padding: 8px 20px; background: none; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .bat-num { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+    .bat-num.positive { color: var(--green); }
+    .bat-num.negative { color: var(--red); }
+    .bat-asset-sub { font-size: 12px; color: var(--text-muted); }
+    @media (max-width: 600px) {
+      .bat-row { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 12px; }
+      .bat-row-header { display: none; }
+      .bat-num { display: flex; justify-content: space-between; gap: 12px; }
+      .bat-num::before { content: attr(data-label); color: var(--text-muted); font-size: 12px; }
+      .bat-num:empty { display: none; }
+    }
+
     @media (max-width: 600px) {
       .pie-chart-section { flex-direction: column; align-items: flex-start; }
     }
@@ -5158,6 +5183,7 @@
     // poisoning) unless the viewer asks to see them.
     let historyShowAll = false;
     let historyExport = null; // { key (address or "all"), count, busy, message, error }: the history CSV download
+    let balancesAt = null; // { address, input, loading, result, error, note }: the Tokens tab's balances at a past moment
     let claimableData = null;
     let nftsData = null;
     let portfolioHistory = null;
@@ -5912,6 +5938,13 @@
         case "toggle-history-dust":
           historyShowAll = !historyShowAll;
           historyData = null;
+          renderTabContent();
+          break;
+        case "show-balances-at":
+          showBalancesAt();
+          break;
+        case "clear-balances-at":
+          balancesAt = null;
           renderTabContent();
           break;
 
@@ -7319,11 +7352,11 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const tokens = currentData.balances.filter((b) => b.type === "native" || b.type === "token" || b.type === "soroban_token");
 
       if (tokens.length === 0) {
-        container.innerHTML = '<div class="empty-state">No tokens found</div>';
+        container.innerHTML = balancesAtHtml() + '<div class="empty-state">No tokens found</div>';
         return;
       }
 
-      let html = `
+      let html = balancesAtHtml() + `
         <div class="token-list">
           <div class="token-row token-row-header">
             <div>Asset</div>
@@ -7373,6 +7406,134 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
 
       html += "</div>";
       container.innerHTML = html;
+    }
+
+    // ── Balances at a past moment (Tokens tab) ────────────────
+    // The server counts back from today's balances through the wallet's
+    // history on Horizon (GET /api/v1/account/:address/balances-at): XLM,
+    // classic assets and pool shares, as far back as Horizon keeps history
+    // (about 13 months). Soroban-only tokens' transfers aren't on Horizon.
+
+    /** "UTC+5:30": the viewer's time zone, which the date picker uses. */
+    function utcOffsetLabel(d = new Date()) {
+      const m = -d.getTimezoneOffset();
+      const a = Math.abs(m);
+      return `UTC${m < 0 ? "-" : "+"}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, "0")}` : ""}`;
+    }
+
+    /** A date as a datetime-local input's value, in the viewer's time. */
+    function localInputValue(d) {
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+
+    /** "Dec 10, 2026, 2:30 PM", in the viewer's time. */
+    function fmtWhen(iso) {
+      return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    /** "123.4567890" → stroops, exactly. */
+    function stroopsOf(amount) {
+      const s = String(amount);
+      const [whole, frac = ""] = s.replace(/^-/, "").split(".");
+      const v = BigInt(whole || "0") * 10_000_000n + BigInt((frac + "0000000").slice(0, 7));
+      return s.startsWith("-") ? -v : v;
+    }
+
+    function balancesAtHtml() {
+      const st = balancesAt && balancesAt.address === currentData.address ? balancesAt : null;
+      return `
+        <div class="balances-at">
+          <label for="balancesAtInput">Balances at</label>
+          <input type="datetime-local" id="balancesAtInput" max="${localInputValue(new Date())}" value="${escapeHtml(st ? st.input : "")}">
+          <button class="btn btn-secondary" data-action="show-balances-at" ${st && st.loading ? "disabled" : ""}>${st && st.loading ? "Reading…" : "Show"}</button>
+          ${st && !st.loading ? '<button class="btn btn-secondary" data-action="clear-balances-at">Clear</button>' : ""}
+          <span class="balances-at-hint">Your time (${utcOffsetLabel()}). Counted back from today's balances through this wallet's history, which Horizon keeps for about 13 months.</span>
+        </div>
+        ${st ? balancesAtResultHtml(st) : ""}`;
+    }
+
+    function balancesAtResultHtml(st) {
+      if (st.loading) return `<div class="balances-at-note">Reading this wallet's history back to ${escapeHtml(fmtWhen(new Date(st.input)))}…</div>`;
+      if (st.note) return `<div class="balances-at-note">${escapeHtml(st.note)}</div>`;
+      if (st.error) return loadFailedHtml("the balances", st.error);
+      const r = st.result;
+      const when = escapeHtml(fmtWhen(r.at));
+      if (r.exact && r.existed === false) {
+        return `<div class="balances-at-note">This wallet didn't exist yet on ${when}${r.from ? `: it was created on ${escapeHtml(fmtWhen(r.from))}` : ""}.</div>`;
+      }
+      if (!r.exact) {
+        const oldest = r.oldest ? ` (${escapeHtml(fmtWhen(r.oldest))})` : "";
+        return r.reason === "history"
+          ? `<div class="balances-at-note">Can't tell the balances on ${when}: Horizon's history of this wallet starts later${oldest}. Pick a later moment.</div>`
+          : `<div class="balances-at-note">Can't tell the balances on ${when}: this wallet's history is too long to read back that far at once${r.oldest ? ` (it got back to ${escapeHtml(fmtWhen(r.oldest))})` : ""}. Pick a later moment, or download the full history (CSV) from the Transactions tab.</div>`;
+      }
+      // Amounts rounded as the Tokens list rounds them, or all 7 decimals (exact, from the stroops) when rounding would hide a change.
+      const num = (stroops, full = false) => {
+        if (stroops === 0n) return "0";
+        if (full) {
+          const a = stroops < 0n ? -stroops : stroops;
+          return `${stroops < 0n ? "-" : ""}${new Intl.NumberFormat("en-US").format(a / 10000000n)}.${String(a % 10000000n).padStart(7, "0")}`;
+        }
+        const n = Number(stroops) / 1e7;
+        return fmt(n, Math.abs(n) < 1 ? 7 : 2);
+      };
+      const nameOf = (b) => (b.asset_id === "native" ? ["XLM", "Native"]
+        : b.asset === "pool shares" ? ["Pool shares", shortenAddr(b.asset_id)]
+          : [b.asset, shortenAddr(b.asset_id)]);
+      const list = [...r.balances].sort((a, b) => (a.asset_id === "native" ? -1 : b.asset_id === "native" ? 1 : String(a.asset).localeCompare(String(b.asset))));
+      let html = `
+        <div class="balances-at-table">
+          <div class="bat-row bat-row-header">
+            <div>Asset</div>
+            <div class="bat-num" title="${when}">Then</div>
+            <div class="bat-num">Now</div>
+            <div class="bat-num">Change</div>
+          </div>`;
+      for (const b of list) {
+        const [name, sub] = nameOf(b);
+        const now = stroopsOf(b.now);
+        const then = b.then === "" ? null : stroopsOf(b.then);
+        const change = then === null ? null : now - then;
+        const full = change !== null && change !== 0n && num(then) === num(now);
+        html += `
+          <div class="bat-row">
+            <div><div class="token-name">${escapeHtml(name)}</div><div class="bat-asset-sub">${escapeHtml(sub)}</div></div>
+            <div class="bat-num" data-label="Then">${then === null ? '<span class="unpriced" title="Its balance changed while the history was being read. Try again.">unknown</span>' : num(then, full)}</div>
+            <div class="bat-num" data-label="Now">${num(now, full)}</div>
+            <div class="bat-num ${change > 0n ? "positive" : change < 0n ? "negative" : ""}" data-label="Change">${change === null ? "" : change === 0n ? "—" : `${change > 0n ? "+" : "−"}${num(change < 0n ? -change : change)}`}</div>
+          </div>`;
+      }
+      if (!list.length) html += '<div class="balances-at-note">No XLM, classic assets or pool shares then or now.</div>';
+      const soroban = currentData.balances.filter((b) => b.type === "soroban_token").map((b) => b.asset.code);
+      html += `
+          <div class="balances-at-note">Balances on ${when} (${utcOffsetLabel(new Date(r.at))}). Soroban-only tokens and DeFi positions aren't included: Horizon doesn't record their transfers${soroban.length ? ` (this wallet holds ${escapeHtml(soroban.join(", "))} now)` : ""}.</div>
+        </div>`;
+      return html;
+    }
+
+    async function showBalancesAt() {
+      const address = currentData && currentData.address;
+      const input = document.getElementById("balancesAtInput");
+      const value = input ? input.value : "";
+      if (!address) return;
+      const at = new Date(value);
+      const note = !value || !Number.isFinite(at.getTime()) ? "Pick a date and time first."
+        : at.getTime() > Date.now() ? "Pick a moment in the past." : null;
+      if (note) {
+        balancesAt = { address, input: value, note };
+        renderTabContent();
+        return;
+      }
+      const st = { address, input: value, loading: true };
+      balancesAt = st;
+      renderTabContent();
+      try {
+        st.result = await loadJson(`${API_BASE}/api/v1/account/${address}/balances-at?at=${encodeURIComponent(at.toISOString())}`);
+      } catch (e) {
+        st.error = e.message || "";
+      }
+      st.loading = false;
+      if (balancesAt === st && currentTab === "tokens") renderTabContent();
     }
 
     // ── Render DeFi Positions ─────────────────────────────────

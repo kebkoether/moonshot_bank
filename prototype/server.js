@@ -795,6 +795,40 @@ app.get("/api/v1/account/:address/history/export", sameOriginOnly, async (req, r
   }
 });
 
+// The wallet's balance of each asset at a moment: today's, counted back
+// through every balance change after it (lib/history-export.js
+// balancesAt). Reads the history back to that moment only, so recent ones
+// are quick; Horizon keeps about 13 months. XLM, classic assets and pool
+// shares: Horizon doesn't record Soroban-only tokens' transfers.
+// ?at=2026-11-30T18:00:00Z (any date Date.parse reads, in the past).
+app.get("/api/v1/account/:address/balances-at", sameOriginOnly, async (req, res) => {
+  const { address } = req.params;
+  if (!StellarSdk.StrKey.isValidEd25519PublicKey(address)) {
+    return res.status(400).json({ error: "Not a Stellar account address (G…)." });
+  }
+  const at = Date.parse(String(req.query.at || ""));
+  if (!Number.isFinite(at)) return res.status(400).json({ error: "Give a date and time: ?at=2026-11-30T18:00:00Z" });
+  if (at > Date.now()) return res.status(400).json({ error: "That moment hasn't happened yet." });
+  const h = getHorizon();
+  const page = (kind, cursor) => {
+    let q = (kind === "effects" ? h.effects() : kind === "operations" ? h.operations() : h.transactions())
+      .forAccount(address).order("desc").limit(historyExport.PAGE_SIZE);
+    if (kind === "transactions") q = q.includeFailed(true);
+    if (cursor) q = q.cursor(cursor);
+    return q.call().then((r) => r.records);
+  };
+  try {
+    const r = await historyExport.balancesAt(address, at, { page, account: () => h.loadAccount(address) });
+    if (r.notFound) return res.status(404).json({ error: "Horizon has no history for this account." });
+    res.set("Cache-Control", "no-store");
+    res.json({ address, at: new Date(at).toISOString(), ...r });
+  } catch (e) {
+    if (e.busy) return res.status(429).json({ error: e.message });
+    console.error("Balances-at error:", e.message);
+    res.status(502).json({ error: "Couldn't read the history from Horizon. Try again in a minute." });
+  }
+});
+
 // Claimable balances
 //
 // Up to 1,000 (Horizon's pages of 200); `more` says there are others. Each
