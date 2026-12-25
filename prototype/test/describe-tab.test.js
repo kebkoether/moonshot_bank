@@ -13,6 +13,8 @@ const fs = require("fs");
 const path = require("path");
 
 const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+// Operation names in everyday words (public/plain-words.js).
+const PlainWords = require("../public/plain-words");
 
 function lift(name) {
   const at = html.indexOf(`function ${name}(`);
@@ -34,13 +36,13 @@ const twoHoursAgo = () => new Date(Date.now() - 2 * 3600_000 - 60_000).toISOStri
 async function tab(history) {
   const fns = ["loadJson", "loadFailedHtml", "renderHistory", "describedRow", "historyExportBar", "historyHiddenNote", "lookalikeBadge", "offerText", "contractCallText", "shortenAddr", "timeAgo"];
   const p = new Function("env", `
-    const { API_BASE, currentData, historyShowAll, historyExport, HISTORY_EXPORT_HINT, fetch, escapeHtml } = env;
+    const { API_BASE, currentData, historyShowAll, historyExport, HISTORY_EXPORT_HINT, fetch, escapeHtml, PlainWords } = env;
     let historyData = null;
     ${fns.map(lift).join("\n")}
     return { renderHistory };
   `)({
     API_BASE: "", currentData: { address: ME }, historyShowAll: false, historyExport: null, HISTORY_EXPORT_HINT: "hint",
-    escapeHtml,
+    escapeHtml, PlainWords,
     fetch: async () => ({ ok: true, status: 200, json: async () => ({ history, hidden: { dust: 0, claimable: 0 } }) }),
   });
   const container = { innerHTML: "" };
@@ -61,7 +63,7 @@ test("a row leads with its sentence; type, exact amount, time and the transactio
   assert.ok(row.includes('<div class="tx-sentence" title="Written by the “send” rule">Sent 12.5 US&lt;b&gt;DC to GOTHER...BOTH</div>'), row);
   const meta = row.slice(row.indexOf('<div class="tx-meta">'));
   assert.ok(row.indexOf("tx-sentence") < row.indexOf("tx-meta"), "the sentence comes first");
-  assert.ok(meta.includes('<span class="tx-type payment">payment</span>'));
+  assert.ok(meta.includes('<span class="tx-type payment"><span title="Sent a token from one wallet to another. Stellar&#39;s name: payment.">Payment</span></span>'), meta);
   assert.ok(meta.includes('<span class="tx-meta-amount">12.5000000 US&lt;b&gt;DC</span>'), "the exact amount, escaped");
   assert.ok(meta.includes('<span class="tx-meta-time">2h ago</span>'));
   assert.ok(meta.includes(`<a class="tx-link" href="https://stellar.expert/explorer/public/tx/${HASH}" target="_blank" rel="noopener noreferrer"`));
@@ -82,7 +84,8 @@ test("a contract call keeps its function, contract and net amounts under the sen
   assert.ok(row.includes('<div class="tx-sentence" title="Written by the “amm-swap” rule">Swapped 200 EURC for 215.48 USDC on Aquarius</div>'));
   assert.ok(row.includes(`<span class="tx-meta-call">Called <strong>swap_chained</strong> on <span title="${ROUTER}">CROUTE...CRTR</span></span>`), row);
   assert.ok(row.includes('<span class="tx-meta-amount">−200.0000000 EURC · +215.4794223 USDC</span>'));
-  assert.ok(row.includes('<span class="tx-type default">invoke host function</span>'));
+  assert.ok(row.includes(`<span class="tx-type default">${PlainWords.opLabelHtml("invoke_host_function")}</span>`));
+  assert.match(row, /<span class="tx-type default"><span title="[^"]*Stellar&#39;s name: invoke_host_function\.">Smart contract<\/span><\/span>/);
 });
 
 test("fallback sentences are muted; possible spam and scams are marked; the look-alike tag stays", async () => {
@@ -113,7 +116,7 @@ test("a record without a sentence keeps the old row; no link without a real tran
   ]);
   assert.equal(rows(out).length, 2, "one row per record");
   const [old, noLink] = rows(out);
-  assert.match(old, /^<div class="tx-row">\s*<div class="tx-type payment">payment<\/div>\s*<div class="tx-details"><strong>to<\/strong> GOTHER...BOTH<\/div>\s*<div class="tx-amount">3.0000000 XLM<\/div>/);
+  assert.match(old, /^<div class="tx-row">\s*<div class="tx-type payment"><span title="[^"]+">Payment<\/span><\/div>\s*<div class="tx-details"><strong>to<\/strong> GOTHER...BOTH<\/div>\s*<div class="tx-amount">3.0000000 XLM<\/div>/);
   assert.ok(!old.includes("tx-sentence"));
   assert.ok(noLink.includes('<div class="tx-sentence">Sent 3 XLM to GOTHER...BOTH</div>'), "no rule, no tooltip");
   assert.ok(!noLink.includes("tx-link") && !noLink.includes("<img"), "an odd hash isn't linked or written");

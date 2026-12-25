@@ -69,8 +69,10 @@ test("the wallet route reports these figures, and no copy of the old formula is 
   assert.doesNotMatch(src, /2 \+ account\.subentry_count \* 0\.5/);
 });
 
-test("the page shows XLM in open offers beside Available", () => {
+test("the page shows XLM in open orders beside what it can send, and why it's less", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-  assert.match(html, /Available: \$\{xlmBal \? xlmBal\.available : "0"\}\$\{xlmBal && parseFloat\(xlmBal\.inOffers\) > 0 \? ` · \$\{fmt\(parseFloat\(xlmBal\.inOffers\), 2\)\} in offers` : ""\}/);
-  assert.match(html, /the balance less the minimum the network holds back \(1 XLM, plus 0\.5 XLM for each trustline/);
+  assert.match(html, /Can send: \$\{xlmBal \? xlmBal\.available : "0"\}\$\{xlmBal && parseFloat\(xlmBal\.inOffers\) > 0 \? ` · \$\{fmt\(parseFloat\(xlmBal\.inOffers\), 2\)\} in open orders` : ""\}\$\{PlainWords\.tipHtml\("reserve"\)\}/);
+  // The (?) says what's held back (public/plain-words.js).
+  const { TERMS } = require("../public/plain-words");
+  assert.match(TERMS.reserve[1], /1 XLM, plus 0\.5 XLM for each token it can hold, open order, extra signer and data entry/);
 });
