@@ -713,6 +713,36 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
   }
 });
 
+// One transaction by its hash (lib/tx-view.js), for the page the search box
+// opens when it's given a hash (#/tx/<hash>): two Horizon reads, the
+// transaction and its operations (at most 100, so one page). Each operation
+// is described from the point of view of the wallet that made it. A
+// transaction never changes once it's in a ledger, so answers are cached.
+app.get("/api/v1/tx/:hash", async (req, res) => {
+  const { txView, txHash } = require("./lib/tx-view");
+  const hash = txHash(req.params.hash);
+  if (!hash) return res.status(400).json({ error: "Not a transaction hash: it has 64 characters, 0-9 and a-f." });
+  try {
+    const h = _deps.getHorizon();
+    const [tx, ops] = await Promise.all([
+      h.transactions().transaction(hash).call(),
+      h.operations().forTransaction(hash).limit(200).call(),
+    ]);
+    const view = txView(tx, ops.records, {
+      recordOf: historyRecord,
+      describeOp: (op, address) => describe(op, { address, lookalikeOf: null, dustBelowXLM: DUST_XLM }),
+    });
+    res.set("Cache-Control", "public, max-age=3600");
+    res.json(view);
+  } catch (e) {
+    if (e && e.response && e.response.status === 404) {
+      return res.status(404).json({ error: "No transaction with this hash in Horizon's history (it keeps about 13 months).", notFound: true });
+    }
+    console.error("Transaction fetch error:", e.message);
+    res.status(502).json({ error: "Couldn't read this transaction from Horizon just now. Try again in a minute." });
+  }
+});
+
 
 // The wallet's whole history, one row per balance change
 // (lib/history-export.js): as far back as Horizon keeps it, up to 10,000 rows.
