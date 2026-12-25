@@ -12,8 +12,10 @@
  * first (new pools are recent), a few seconds at a time: a long history is
  * finished over the next loads, and later loads only read what's new. Each
  * contract the wallet called is kept as a pool if it runs Blend's v2 pool
- * code, the same code as every pool Blend's factory has deployed. A pool the
- * factory didn't deploy is still read (the money in it is real) and labelled.
+ * code, the same code as every pool Blend's factories have deployed. Blend
+ * has two (docs.blend.capital/mainnet-deployments): v2's, and v2.1's, which
+ * deployed "Fixed v2.1". A pool neither deployed is still read (the money in
+ * it is real) and labelled.
  */
 const StellarSdk = require("@stellar/stellar-sdk");
 const { simulateContractCall, getContractData, contractDataScVal, isTransientRpcError } = require("../soroban-rpc");
@@ -22,7 +24,7 @@ const { Address, xdr, scValToNative } = StellarSdk;
 
 const HORIZON = "https://horizon.stellar.org";
 // Blend v2's pool contract (blend-contracts-v2, pool/). Fixed, YieldBlox,
-// Orbit, Forex and Etherfuse V2 all run it.
+// Orbit, Forex and Etherfuse V2 all run it, and so does v2.1's Fixed v2.1.
 const BLEND_V2_POOL_WASM = "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e";
 const PAGE = 200;
 const NEW_ACTIVITY_EVERY_MS = 60_000; // how often to look for operations newer than the last read
@@ -122,8 +124,12 @@ async function _scan(address, deadline) {
   return w;
 }
 
-/** Whether a contract is a Blend v2 pool, and its name. Throws if it can't tell. */
-async function _classify(contractId, factoryId) {
+/**
+ * Whether a contract is a Blend v2 pool, its name, and whether one of
+ * Blend's factories deployed it (each asked in turn, until one says yes).
+ * Throws if it can't tell.
+ */
+async function _classify(contractId, factoryIds) {
   const entry = await getContractData(contractId, xdr.ScVal.scvLedgerKeyContractInstance(), "persistent");
   const instance = entry ? contractDataScVal(entry)?.instance : null;
   const hash = instance?.executable?.wasmHash; // absent for a Stellar Asset Contract
@@ -133,8 +139,12 @@ async function _classify(contractId, factoryId) {
   for (const e of instance.storage || []) {
     try { if (scValToNative(e.key) === "Name") name = String(scValToNative(e.val)); } catch (_) { /* other keys */ }
   }
-  const isPool = await simulateContractCall(factoryId, "is_pool", [new Address(contractId).toScVal()]);
-  return { pool: true, contractId, name, factory: scValToNative(isPool) === true };
+  let factory = false;
+  for (const factoryId of factoryIds) {
+    const isPool = await simulateContractCall(factoryId, "is_pool", [new Address(contractId).toScVal()]);
+    if (scValToNative(isPool) === true) { factory = true; break; }
+  }
+  return { pool: true, contractId, name, factory };
 }
 
 /**
@@ -143,7 +153,7 @@ async function _classify(contractId, factoryId) {
  * when time runs out, it returns what it has found so far, and tries the rest
  * on the next call.
  */
-async function walletBlendPools(address, { deadline, factoryId }) {
+async function walletBlendPools(address, { deadline, factoryIds }) {
   if (!address || !address.startsWith("G")) return [];
   let w;
   try {
@@ -159,7 +169,7 @@ async function walletBlendPools(address, { deadline, factoryId }) {
   const worker = async () => {
     while (next < todo.length && Date.now() < deadline) {
       const c = todo[next++];
-      const check = _classify(c, factoryId).then(
+      const check = _classify(c, factoryIds).then(
         (result) => { _contracts.set(c, result); },
         (e) => {
           // Not cached: asked again next time.

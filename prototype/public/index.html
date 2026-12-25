@@ -775,6 +775,30 @@
       font-size: 14px;
     }
 
+    /* ── A transaction, by its hash (#/tx/<hash>) ─────────────
+       It wraps by itself down to 320 px, with no phone rules of its own. */
+    .tx-page { display: flex; flex-direction: column; gap: 16px; padding: 24px 0 40px; }
+    .tx-page h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 22px; margin: 0; }
+    .tx-page-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+    .tx-page-status.ok { background: rgba(34,197,94,0.15); color: var(--green); }
+    .tx-page-status.failed { background: rgba(239,68,68,0.15); color: var(--red); }
+    .tx-page-hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; margin-top: 6px; }
+    .tx-page-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+    .tx-page-fact { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+    .tx-page-label { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .tx-page-none { color: var(--text-muted); }
+    .tx-page-note { color: var(--red); font-size: 14px; }
+    .tx-page-h { display: flex; align-items: baseline; gap: 10px; font-size: 16px; margin: 8px 0 0; }
+    .tx-page-count { color: var(--text-muted); font-size: 13px; font-weight: 400; }
+    .tx-page-op { background: var(--bg-card); border-radius: var(--radius); padding: 12px 16px; min-width: 0; }
+    .tx-page-sentence { font-size: 15px; overflow-wrap: anywhere; }
+    .tx-page-op.failed .tx-page-sentence { color: var(--text-muted); text-decoration: line-through; }
+    .tx-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+    .tx-page-meta .tx-type { padding: 2px 8px; font-size: 12px; }
+    .tx-page-wallets { display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .tx-page a { color: var(--accent-light); text-decoration: none; }
+    .tx-page a:hover { text-decoration: underline; }
+
     /* ── Time Travel Date Picker ─────────────────────────────── */
     .time-travel-bar {
       background: var(--bg-card);
@@ -3356,7 +3380,7 @@
     </div>
     <div class="search-container">
       <div class="search-box">
-        <input type="text" id="addressInput" placeholder="Enter Stellar address (G...)" spellcheck="false" />
+        <input type="text" id="addressInput" placeholder="Address (G...) or transaction hash" spellcheck="false" />
         <button class="btn" id="searchBtn" data-action="load-portfolio">Look Up</button>
         <button class="btn btn-secondary" id="addToPortfolioBtn" data-action="add-current-to-portfolio" title="Add this address to your portfolio" style="padding: 12px 14px; font-size: 13px;">+ Save</button>
       </div>
@@ -5103,6 +5127,8 @@
       if (m) return { page: "rwa-detail", slug: m[1] };
       const md = h.match(/^#\/defi\/(.+)$/);
       if (md) return { page: "defi-detail", protocolId: md[1] };
+      const tx = WalletUrl.txFromHash(h);
+      if (tx) return { page: "tx", hash: tx };
       return { page: "portfolio" };
     }
 
@@ -5118,9 +5144,13 @@
     }
 
     window.addEventListener("hashchange", async () => {
-      const { page, slug, protocolId, address } = pageFromHash();
+      const { page, slug, protocolId, address, hash } = pageFromHash();
       if (page === "account") {
         await showAccountFromHash(address);
+        return;
+      }
+      if (page === "tx") {
+        await showTransactionFromHash(hash);
         return;
       }
       if (page === "defi-detail") {
@@ -5411,9 +5441,13 @@
 
       // Honor deep-links (#/account/{address}, #/rwas, #/rwa/{slug}, #/defi,
       // #/defi/{id}) before loading leaderboards.
-      const { page, slug, protocolId, address } = pageFromHash();
+      const { page, slug, protocolId, address, hash } = pageFromHash();
       if (page === "account") {
         showAccountFromHash(address);
+        return;
+      }
+      if (page === "tx") {
+        showTransactionFromHash(hash);
         return;
       }
       if (page === "rwas" || page === "defi") {
@@ -6999,6 +7033,8 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const input = document.getElementById("addressInput");
       const address = input.value.trim();
       if (!address) return;
+      // A transaction hash instead of a wallet: the transaction's own page.
+      if (WalletUrl.hashForTx(address)) return loadTransaction(address);
 
       // The wallet goes in the address bar (a new history entry), so a
       // refresh keeps it, the link can be shared, and Back returns to the
@@ -7057,6 +7093,109 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
     document.getElementById("addressInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") loadPortfolio();
     });
+
+    // ── A transaction, by its hash (#/tx/<hash>) ──────────────
+    // The search box takes a transaction hash as well as a wallet address.
+    // The page shows the server's GET /api/v1/tx/:hash (lib/tx-view.js): when,
+    // whether it went through, who made it and paid its fee, the memo, each
+    // operation in a sentence, and the wallets it names, each a link.
+    function showTransactionFromHash(hash) {
+      currentPage = "portfolio";
+      document.querySelectorAll(".page-nav-tab").forEach((t) => {
+        t.classList.toggle("active", t.getAttribute("data-page") === "portfolio");
+      });
+      document.getElementById("addressInput").value = hash;
+      return loadTransaction(hash);
+    }
+
+    async function loadTransaction(input) {
+      const txHash = WalletUrl.hashForTx(input);
+      if (!txHash) return;
+      const hash = txHash.slice("#/tx/".length);
+      // In the address bar like a wallet: a refresh keeps it, Back returns.
+      if (location.hash !== txHash) history.pushState(null, "", location.pathname + location.search + txHash);
+      const render = claimRender();
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="color: var(--text-secondary);">Loading transaction...</div>
+          <div style="color: var(--text-muted); font-size: 13px; margin-top: 8px;">${hash.slice(0, 8)}...${hash.slice(-8)}</div>
+        </div>
+      `;
+      let res = null;
+      let data = null;
+      try {
+        res = await fetch(`${API_BASE}/api/v1/tx/${hash}`);
+        data = await res.json().catch(() => null);
+      } catch (e) { /* no answer: said below */ }
+      if (renderSuperseded(render)) return;
+      if (res && res.ok && data && Array.isArray(data.operations)) {
+        app.innerHTML = transactionPageHtml(data);
+        return;
+      }
+      const older = res && res.status === 404
+        ? `<p>Older transactions are on <a href="https://stellar.expert/explorer/public/tx/${hash}" target="_blank" rel="noopener noreferrer">stellar.expert ↗</a>.</p>`
+        : "<p>Check the hash and try again.</p>";
+      app.innerHTML = `
+        <div class="error-banner">${escapeHtml((data && data.error) || "Couldn't load this transaction.")}</div>
+        <div class="welcome" style="padding-top: 40px;">${older}</div>
+      `;
+    }
+
+    function transactionPageHtml(t) {
+      const wallet = (a) => `<a href="#/account/${escapeHtml(a)}" title="${escapeHtml(a)}">${escapeHtml(shortenAddr(a))}</a>`;
+      const when = new Date(t.createdAt);
+      const whenText = Number.isFinite(when.getTime())
+        ? `${when.toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} (${timeAgo(t.createdAt)})`
+        : "";
+      // The fee in XLM, trailing zeros dropped: 0.0000100 → 0.00001.
+      const fee = String(t.feeCharged).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      const memo = t.memo == null ? '<span class="tx-page-none">None</span>'
+        : escapeHtml(t.memo) + (t.memoType === "text" ? "" : ` <span class="tx-page-none">(${escapeHtml(t.memoType)} memo)</span>`);
+      const facts = [
+        ["When", escapeHtml(whenText)],
+        ["Made by", wallet(t.sourceAccount)],
+        ["Fee", `${escapeHtml(fee)} XLM${t.feeAccount ? `, paid by ${wallet(t.feeAccount)}` : ""}`],
+        ["Memo", memo],
+        ["Ledger", t.ledger == null ? "" : escapeHtml(Number(t.ledger).toLocaleString("en-US"))],
+      ];
+      const badge = (type) => ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "create_passive_sell_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(type) ? type : "default";
+      const n = t.operations.length;
+      let html = `
+        <div class="tx-page">
+          <div>
+            <h2>Transaction <span class="tx-page-status ${t.successful ? "ok" : "failed"}">${t.successful ? "Successful" : "Failed"}</span></h2>
+            <div class="tx-page-hash">${escapeHtml(t.hash)}</div>
+          </div>
+          <div class="tx-page-facts">${facts.map(([label, value]) => `<div class="tx-page-fact"><div class="tx-page-label">${label}</div><div>${value}</div></div>`).join("")}</div>
+          ${t.successful ? "" : '<div class="tx-page-note">It failed, so none of its operations took effect. Only the fee was paid.</div>'}
+          <h3 class="tx-page-h">What it did <span class="tx-page-count">${n} operation${n === 1 ? "" : "s"}</span></h3>
+          <div class="tx-list">`;
+      for (const op of t.operations) {
+        // A contract call: the function and contract, and what the wallet that made it sent or got (HTML, escaped there).
+        const { details, amount } = op.type === "invoke_host_function" ? contractCallText(op, op.source) : { details: "", amount: "" };
+        const meta = [
+          `<span class="tx-type ${badge(op.type)}">${escapeHtml(String(op.type).replace(/_/g, " "))}</span>`,
+          op.source !== t.sourceAccount ? `<span>by ${wallet(op.source)}</span>` : "",
+          details && details !== "Contract call" ? `<span>${details}</span>` : "",
+          amount ? `<span>${amount}</span>` : "",
+        ].join("");
+        html += `
+            <div class="tx-page-op${t.successful ? "" : " failed"}">
+              <div class="tx-page-sentence">${escapeHtml(op.description || String(op.type).replace(/_/g, " "))}</div>
+              <div class="tx-page-meta">${meta}</div>
+            </div>`;
+      }
+      const role = (a) => (a === t.sourceAccount ? ' <span class="tx-page-none">made it</span>' : a === t.feeAccount ? ' <span class="tx-page-none">paid the fee</span>' : "");
+      html += `
+          </div>
+          <h3 class="tx-page-h">Wallets involved</h3>
+          <div class="tx-page-wallets">${t.accounts.map((a) => `<div><a href="#/account/${escapeHtml(a)}">${escapeHtml(a)}</a>${role(a)}</div>`).join("")}</div>
+          ${WalletUrl.hashForTx(t.hash) ? `<div><a href="https://stellar.expert/explorer/public/tx/${escapeHtml(t.hash)}" target="_blank" rel="noopener noreferrer">View on stellar.expert ↗</a></div>` : ""}
+        </div>`;
+      return html;
+    }
 
     // ── Render Portfolio ──────────────────────────────────────
     function renderPortfolio() {
