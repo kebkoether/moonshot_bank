@@ -1379,7 +1379,7 @@ app.get("/api/v1/rwa-stats", async (req, res) => {
         // A Stellar Asset Contract (USDC, PYUSD, EURCV) is its classic asset:
         // the catalog lists it by contractId, with the asset's classicIssuer.
         const classicIssuer = a.issuer || a.classicIssuer;
-        if (classicIssuer && a.code) {
+        if (classicIssuer && a.code && !a.faceValue) {
           const live = await fetchClassicMarketCap(a.code, classicIssuer, xlmPrice);
           if (!live || !live.marketCapUSD) missed = true;
           // No market price just now (CoinGecko rate-limited, say): an asset
@@ -1397,6 +1397,20 @@ app.get("/api/v1/rwa-stats", async (req, res) => {
                 : `Horizon (supply × ${a.peg === "USD" ? "$1" : `${a.peg}/USD`}: no market price just now)`;
               entry.marketCapAsOf = new Date().toISOString().slice(0, 10);
             }
+          }
+        }
+        // Layer 2b: a bond with no market price whose issuer still holds much
+        // of the issue (NYALA's SPX, DN): face value of the units investors
+        // hold, never every unit issued (lib/face-value.js).
+        if (a.faceValue && a.issuer && a.code) {
+          const { placedAtFaceValue } = require("./lib/face-value");
+          const placed = await placedAtFaceValue(a, { horizonUrl: HORIZON_URL, fxUsd: rwaPegUsd(a.faceValue.currency) });
+          if (!placed) missed = true;
+          else {
+            entry.supplyTokens = placed.units;
+            entry.marketCap = formatBigUSD(placed.usd);
+            entry.tvlSource = placed.source;
+            entry.marketCapAsOf = new Date().toISOString().slice(0, 10);
           }
         }
         // Layer 3: per-asset live yield overrides.
