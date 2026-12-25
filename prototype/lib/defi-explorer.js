@@ -19,7 +19,7 @@
  *                           5 min after a failure
  *       Blend               (~30 RPC calls)      → 5 min
  *       Sentora             (1 RPC call)         → 5 min
- *       SushiSwap           (universe 1h, data 5 min)
+ *       SushiSwap           (pools found once; data 5 min)
  *       Soroswap            (universe 1h, TVL 15 min — 214 pairs is heavy)
  *       Templar             (static card, refreshed daily for custody TVL)
  *
@@ -40,6 +40,7 @@ const UpshiftAdapter = require("./adapters/upshift");
 const StellarSdk = require("@stellar/stellar-sdk");
 const { untilAborted } = require("./until-aborted");
 const { upshiftApy } = require("./upshift-apy");
+const tokenUniverse = require("./token-universe");
 const { Address, nativeToScVal, scValToNative } = StellarSdk;
 
 // ── Config ──────────────────────────────────────────────────────────────────
@@ -335,9 +336,9 @@ async function fetchBlend() {
 // ── SushiSwap V3 ────────────────────────────────────────────────────────────
 
 const SUSHI_FACTORY = "CD3KRKGDRVWPXVB3VXLUMQKMX6XZ6Q2H334IVZD4XXNAMKSRVQL5GLYF";
-// Token set from Sushi's own frontend bundle (validated live). Pools with
-// tokens outside this set won't be discovered — acceptable v1 limitation,
-// documented in the PR.
+// Token set from Sushi's own frontend bundle: every pair of these is looked
+// up. The factory has no list of its pools; it answers get_pool for a pair
+// and a fee tier.
 const SUSHI_TOKENS = {
   XLM: XLM_SAC,
   USDC: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
@@ -349,44 +350,87 @@ const SUSHI_TOKENS = {
   xSolvBTC: "CAUP7NFABXE5TJRL3FKTPMWRLC7IAXYDCTHQRFSCLR5TMGKHOOQO772J",
   PYUSD: "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
 };
+// Every other token Stellar Scope knows (lib/token-universe.js) is looked up
+// against these. Only the nine above were before: on 2026-12-17 the factory
+// had 38 pools, not 6, and the others (USDT0, deJTRSY, deJAAA, XAUM, USDe…)
+// held about $10M the card left out. Every pool found paired one of these.
+const SUSHI_QUOTES = ["XLM", "USDC", "EURC", "PYUSD"];
 const SUSHI_FEE_TIERS = [100, 500, 3000, 10000];
-const SUSHI_UNIVERSE_TTL = 60 * 60_000; // pool set changes rarely
+// A lookup that found no pool is asked again after this long: pools only get
+// added. A pool once found is kept.
+const SUSHI_NO_POOL_TTL = 6 * 60 * 60_000;
+// Tokens looked up against the quotes, at most (the token list had 69).
+const SUSHI_MAX_TOKENS = 200;
+const SUSHI_SYMBOLS = Object.fromEntries(Object.entries(SUSHI_TOKENS).map(([sym, id]) => [id, sym]));
 
-let _sushiUniverse = { pools: [], ts: 0 };
+// "tokenA:tokenB:fee" (tokens sorted) -> { tokens, fee, address }, once found
+const _sushiPools = new Map();
+// "tokenA:tokenB:fee" -> when the factory last said it has no pool
+const _sushiNoPool = new Map();
+// The tokens to look up against the quotes; tests replace this.
+const _sushiDeps = { tokens: () => tokenUniverse.getContractIds() };
 
-async function _sushiPoolUniverse() {
-  const now = Date.now();
-  if (_sushiUniverse.pools.length > 0 && now - _sushiUniverse.ts < SUSHI_UNIVERSE_TTL) {
-    return _sushiUniverse.pools;
-  }
+/** Every lookup to make: [key, { tokens, fee }], each pair once. */
+function _sushiLookups() {
+  const out = new Map();
+  const add = (a, b, fee) => {
+    if (a === b) return;
+    const key = `${[a, b].sort().join(":")}:${fee}`;
+    if (!out.has(key)) out.set(key, { tokens: [a, b], fee });
+  };
   const names = Object.keys(SUSHI_TOKENS);
-  const combos = [];
   for (let i = 0; i < names.length; i++) {
     for (let j = i + 1; j < names.length; j++) {
-      for (const fee of SUSHI_FEE_TIERS) {
-        combos.push({ a: names[i], b: names[j], fee });
-      }
+      for (const fee of SUSHI_FEE_TIERS) add(SUSHI_TOKENS[names[i]], SUSHI_TOKENS[names[j]], fee);
     }
   }
-  const found = [];
-  // Sequential with a small delay — 144 read-only simulations; keep RPC happy.
-  // The factory answers None for a combo with no pool. A read that fails
-  // throws: treating it as "no pool" left that pool out of the TVL for the
-  // hour the pool list is kept.
-  for (const c of combos) {
-    const raw = await simulateContractCall(SUSHI_FACTORY, "get_pool", [
-      new Address(SUSHI_TOKENS[c.a]).toScVal(),
-      new Address(SUSHI_TOKENS[c.b]).toScVal(),
-      nativeToScVal(c.fee, { type: "u32" }),
-    ]);
-    const addr = raw == null ? null : scValToNative(raw);
-    if (addr && String(addr).startsWith("C")) {
-      found.push({ pair: [c.a, c.b], fee: c.fee, address: addr });
+  const others = [...new Set(_sushiDeps.tokens())]
+    .filter((id) => typeof id === "string" && id.startsWith("C") && !SUSHI_SYMBOLS[id])
+    .slice(0, SUSHI_MAX_TOKENS);
+  for (const id of others) {
+    for (const q of SUSHI_QUOTES) {
+      for (const fee of SUSHI_FEE_TIERS) add(id, SUSHI_TOKENS[q], fee);
+    }
+  }
+  return out;
+}
+
+/**
+ * The factory's pools, as [{ tokens, fee, address }]. Asks only what it
+ * hasn't been told: the first refresh makes about 1,300 lookups, later ones
+ * only new tokens' and, every 6 hours, the empty pairs' again. A lookup that
+ * fails isn't taken for "no pool" (that left a pool out of the TVL for an
+ * hour): the refresh fails, the last good TVL stays, and the next refresh
+ * asks only what's left.
+ */
+async function _sushiPoolUniverse() {
+  const now = Date.now();
+  const todo = [..._sushiLookups()].filter(([key]) =>
+    !_sushiPools.has(key) && !(now - (_sushiNoPool.get(key) ?? -Infinity) < SUSHI_NO_POOL_TTL));
+  let failed = 0;
+  // Two at a time, pausing between reads: keep the RPC happy.
+  await _parallelMap(todo, async ([key, lookup]) => {
+    try {
+      const raw = await simulateContractCall(SUSHI_FACTORY, "get_pool", [
+        new Address(lookup.tokens[0]).toScVal(),
+        new Address(lookup.tokens[1]).toScVal(),
+        nativeToScVal(lookup.fee, { type: "u32" }),
+      ]);
+      const addr = raw == null ? null : scValToNative(raw);
+      if (addr && String(addr).startsWith("C")) _sushiPools.set(key, { ...lookup, address: String(addr) });
+      else _sushiNoPool.set(key, now);
+    } catch (e) {
+      failed++;
     }
     await _sleep(50);
-  }
-  if (found.length > 0) _sushiUniverse = { pools: found, ts: now };
-  return _sushiUniverse.pools;
+  }, 2);
+  if (failed > 0) throw new Error(`${failed} of ${todo.length} SushiSwap pool lookups failed; asked again next refresh`);
+  return [..._sushiPools.values()];
+}
+
+/** "USDC", "USDT0": Sushi's own name, else the token list's, else the contract's. */
+async function _sushiSymbol(id) {
+  return SUSHI_SYMBOLS[id] || tokenUniverse.get(id)?.symbol || _tokenSymbol(id);
 }
 
 async function fetchSushi() {
@@ -400,19 +444,21 @@ async function fetchSushi() {
   // then served, marked stale, rather than a total with a side or a pool
   // missing.
   const rows = await _parallelMap(universe, async (u) => {
-    const [symA, symB] = u.pair;
+    const [tokenA, tokenB] = u.tokens;
+    const [symA, symB] = await Promise.all([_sushiSymbol(tokenA), _sushiSymbol(tokenB)]);
     const [balARaw, balBRaw] = await Promise.all([
-      getTokenBalanceStrict(SUSHI_TOKENS[symA], u.address),
-      getTokenBalanceStrict(SUSHI_TOKENS[symB], u.address),
+      getTokenBalanceStrict(tokenA, u.address),
+      getTokenBalanceStrict(tokenB, u.address),
     ]);
+    // A token with no price counts as $0, its pool's other side still counts.
     const [priceA, priceB] = await Promise.all([
-      _priceToken(SUSHI_TOKENS[symA]),
-      _priceToken(SUSHI_TOKENS[symB]),
+      _priceToken(tokenA),
+      _priceToken(tokenB),
     ]);
-    // All Sushi-bundled tokens are 7-dec SACs except Solv (8).
+    // Most are 7-decimal SACs; Solv has 8, Centrifuge's deRWA tokens 18.
     const [decA, decB] = await Promise.all([
-      _decimals(SUSHI_TOKENS[symA]),
-      _decimals(SUSHI_TOKENS[symB]),
+      _decimals(tokenA),
+      _decimals(tokenB),
     ]);
     const amtA = Number(balARaw) / 10 ** decA;
     const amtB = Number(balBRaw) / 10 ** decB;
@@ -1224,7 +1270,8 @@ function _resetForTests() {
   cache.clear();
   _refreshing = false;
   _decimalsCache.clear();
-  _sushiUniverse = { pools: [], ts: 0 };
+  _sushiPools.clear();
+  _sushiNoPool.clear();
 }
 
-module.exports = { start, getSnapshot, getProtocolDetail, refreshOnce, _resetForTests, _setDeadlineForTests, MIN_POOL_TVL_USD };
+module.exports = { start, getSnapshot, getProtocolDetail, refreshOnce, _resetForTests, _setDeadlineForTests, _sushiDeps, MIN_POOL_TVL_USD };

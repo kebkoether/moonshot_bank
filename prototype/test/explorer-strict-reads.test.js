@@ -86,12 +86,14 @@ rpc.getTokenMetadata = async (contract) => ({
 const pricing = require("../lib/pricing-engine");
 pricing.priceSorobanToken = async (contract) => (PRICES[contract] ? { usd: PRICES[contract], source: "test" } : null);
 
-// Discovery pauses 50 ms between its 144 reads; not in a test.
+// Discovery pauses 50 ms between its reads; not in a test.
 const realSetTimeout = global.setTimeout;
 global.setTimeout = (fn, ms, ...rest) => realSetTimeout(fn, ms === 50 ? 0 : ms, ...rest);
 test.after(() => { global.setTimeout = realSetTimeout; });
 
 const explorer = require("../lib/defi-explorer");
+// Only Sushi's own tokens here (test/explorer-sushi-pools.test.js has the rest).
+if (explorer._sushiDeps) explorer._sushiDeps.tokens = () => []; // (absent on main)
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
