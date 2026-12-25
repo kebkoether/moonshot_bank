@@ -764,7 +764,8 @@ app.get("/api/v1/account/:address/history/export", sameOriginOnly, async (req, r
   };
   try {
     // Its balances, read once the history has been: each row's balance after it.
-    const r = await historyExport.exportHistory(address, { page, account: () => h.loadAccount(address) });
+    // The tab's dust threshold, so the file calls the same payments spam.
+    const r = await historyExport.exportHistory(address, { page, account: () => h.loadAccount(address), dustBelowXLM: DUST_XLM });
     if (r.notFound) return res.status(404).json({ error: "Horizon has no history for this account." });
     if (!r.rows.length && !r.complete) {
       return res.status(502).json({ error: "Couldn't read the history from Horizon. Try again in a minute." });
@@ -784,8 +785,10 @@ app.get("/api/v1/account/:address/history/export", sameOriginOnly, async (req, r
       openingBalances: r.openingBalances,
       balancesMoved: r.balancesMoved,
       openingCheck: r.openingCheck,
-      // Arrays in the order of `columns`: a third the size of objects.
-      columns: historyExport.COLUMNS,
+      // Arrays in the order of `columns`: a third the size of objects. The
+      // file's columns, then description_rule, which the page uses and
+      // leaves out of the file.
+      columns: historyExport.JSON_COLUMNS,
       rows: historyExport.asArrays(r.rows),
     });
   } catch (e) {

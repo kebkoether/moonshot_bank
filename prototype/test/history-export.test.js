@@ -334,14 +334,30 @@ test("GET /api/v1/account/:address/history/export sends the rows, for the page t
       balancesMoved: [],
       openingCheck: [],
     });
-    assert.deepEqual(columns, H.COLUMNS);
+    // The file's columns (description last), then the rule that wrote each
+    // description, which the page uses and leaves out of the file.
+    assert.deepEqual(columns, H.JSON_COLUMNS);
+    assert.deepEqual(H.JSON_COLUMNS, [...H.COLUMNS, "description_rule"]);
+    assert.equal(H.COLUMNS[H.COLUMNS.length - 1], "description");
     assert.equal(rows.length, 27);
     const last = Object.fromEntries(columns.map((c, i) => [c, rows[26][i]]));
     assert.deepEqual([last.type, last.amount, last.asset, last.counterparty, last.memo], ["payment", "-5.0000000", "XLM", BOB, "rent"]);
+    assert.deepEqual([last.description, last.description_rule], [`Sent 5 XLM to ${BOB.slice(0, 6)}...${BOB.slice(-4)}`, "send"]);
+    assert.ok(rows.every((r) => r[columns.indexOf("description")]), "every row has a sentence");
     assert.equal(last.balance_after, held.XLM, "the newest row ends at today's balance");
     assert.deepEqual(asked.map((q) => q.forAccount), Array(asked.length).fill(ME));
     assert.ok(asked.every((q) => q.order === "desc" && q.limit === 200));
     assert.ok(asked.filter((q) => q.kind === "transactions").every((q) => q.includeFailed === true), "failed transactions' fees too");
+    // The tab's dust threshold, so the file calls the same payments spam.
+    const realExport = H.exportHistory;
+    let opts = null;
+    H.exportHistory = (address, o) => { opts = o; return realExport(address, o); };
+    try {
+      assert.equal((await request(app, "GET", `/api/v1/account/${ME}/history/export`)).status, 200);
+    } finally {
+      H.exportHistory = realExport;
+    }
+    assert.equal(opts && opts.dustBelowXLM, 0.01);
 
     assert.equal((await request(app, "GET", "/api/v1/account/not-an-address/history/export")).status, 400);
     const foreign = await request(app, "GET", `/api/v1/account/${ME}/history/export`, { headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://evil.example" } });

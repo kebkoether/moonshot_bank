@@ -6,14 +6,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const C = require("../public/history-csv.js");
-const { COLUMNS: SERVER_COLUMNS } = require("../lib/history-export.js");
+const { COLUMNS: SERVER_COLUMNS, JSON_COLUMNS } = require("../lib/history-export.js");
+const fs = require("fs");
+const path = require("path");
 
 const A = "GCTSFIICPYZW2R6HWA25IWDHQYSFBJJUAXVYHGUQ7K64G54ZQ6OOJUF6";
 const B = "GDQCD6CECHJZRSX5LYRM4LAQ3HVK7WOPV2NO5KC7NFJTXB5CF3BIWMOG";
 
 /** A wallet's export as the server sends it: rows as arrays in `columns` order. */
 function exported(address, rows, meta = {}) {
-  const columns = SERVER_COLUMNS;
+  const columns = JSON_COLUMNS;
   const full = rows.map((r) => ({
     wallet: address, direction: String(r.amount).startsWith("-") ? "out" : "in", asset: "XLM", asset_id: "native",
     counterparty: "", operation_type: "payment", memo: "", transaction_hash: "", operation_id: "", notes: "", type: "payment", ...r,
@@ -127,4 +129,51 @@ test("the page says when a balance moved during the download, or doesn't add up 
   assert.match(C.summary([moved]), /The wallet's USDC balance changed while the file was being made, so its balance_after is blank\. Download again for it\.$/);
   const off = exported(A, [day("2026-11-06")], { openingCheck: [{ asset: "AQUA", asset_id: "GBNZ", balance: "5.0000000" }] });
   assert.match(C.summary([off]), /From the account's creation every balance should start at 0, but AQUA starts at 5\.0000000: a change is missing from the file\.$/);
+});
+
+const C3 = "GAMRXLLH7C4OXRFAOAXBZRDGHC2JAKIDYHS3F55FNHXGBAEP57KFGZLJ";
+const shortOf = (a) => `${a.slice(0, 6)}...${a.slice(-4)}`;
+
+test("transfers between the user's own wallets say so; a look-alike warning and other addresses are left as they are", () => {
+  const row = (date, amount, counterparty, description, rule) => ({ date_utc: date, amount, counterparty, description, description_rule: rule });
+  const a = { ...exported(A, [
+    row("2026-01-01T00:00:01Z", "-500.0000000", B, `Sent 500 USDC to ${shortOf(B)}`, "send"),
+    row("2026-01-01T00:00:02Z", "13.0000000", B, `Received 13 XLM from ${shortOf(B)}`, "receive"),
+    row("2026-01-01T00:00:03Z", "3.0000000", B, `${shortOf(B)} closed its wallet and moved its 3 XLM here`, "merge-in"),
+    row("2026-01-01T00:00:04Z", "-1.0000000", B, `Sent 1 XLM to ${shortOf(B)}. Check this address: it looks like ${shortOf(C3)}, which you've also paid`, "lookalike-out"),
+    row("2026-01-01T00:00:05Z", "-2.0000000", C3, `Sent 2 XLM to ${shortOf(C3)}`, "send"),
+  ]), label: "Main" };
+  const b = { ...exported(B, [
+    row("2026-01-01T00:00:06Z", "500.0000000", A, `Received 500 USDC from ${shortOf(A)}`, "receive"),
+    row("2026-01-01T00:00:07Z", "1.0000000", A, `Possible scam: 1 XLM from ${shortOf(A)}, a look-alike of ${shortOf(C3)}, an address you've paid`, "lookalike-in"),
+  ]), label: "" };
+  const own = [{ address: A, label: "Main" }, { address: B, label: "Savings $& $1" }];
+  const desc = (csv) => parse(csv).slice(1).map((l) => l.split(",").slice(C.COLUMNS.indexOf("description")).join(","));
+  assert.deepEqual(desc(C.build([a, b], { ownWallets: own })), [
+    `Sent 500 USDC to your own wallet Savings $& $1 (${shortOf(B)})`,
+    `Received 13 XLM from your own wallet Savings $& $1 (${shortOf(B)})`,
+    `Your own wallet Savings $& $1 (${shortOf(B)}) closed its wallet and moved its 3 XLM here`,
+    `"Sent 1 XLM to ${shortOf(B)}. Check this address: it looks like ${shortOf(C3)}, which you've also paid"`,
+    `Sent 2 XLM to ${shortOf(C3)}`,
+    `Received 500 USDC from your own wallet Main (${shortOf(A)})`,
+    `"Possible scam: 1 XLM from ${shortOf(A)}, a look-alike of ${shortOf(C3)}, an address you've paid"`,
+  ]);
+  // A saved wallet with no label; and no saved wallets at all.
+  assert.equal(desc(C.build([a], { ownWallets: [{ address: B, label: "" }] }))[0], `Sent 500 USDC to your own wallet (${shortOf(B)})`);
+  assert.equal(desc(C.build([a]))[0], `Sent 500 USDC to ${shortOf(B)}`);
+});
+
+test("the description is the file's last column, opening balances have one, and the page passes its saved wallets", () => {
+  assert.equal(C.COLUMNS[C.COLUMNS.length - 1], "description");
+  assert.ok(!C.COLUMNS.includes("description_rule"), "the rule isn't in the file");
+  const w = { ...exported(A, [{ date_utc: "2026-01-02T00:00:00Z", amount: "1.0000000", description: "Received 1 XLM", description_rule: "plain" }], {
+    openingBalances: [{ asset: "XLM", asset_id: "native", balance: "5.0000000" }, { asset: "USDC", asset_id: "GA5Z", balance: "" }],
+  }), label: "Main" };
+  const lines = parse(C.build([w]));
+  assert.ok(lines[1].endsWith(",Opening balance, before this wallet's first row in the file") || lines[1].endsWith(`,"Opening balance, before this wallet's first row in the file"`), lines[1]);
+  assert.ok(lines[2].endsWith(`,"Opening balance: unknown, it moved while the file was being made"`), lines[2]);
+  assert.ok(lines[3].endsWith(",Received 1 XLM"), lines[3]);
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+  assert.match(html, /HistoryCsv\.build\(\[result\], \{ ownWallets: loadWalletListLocal\(\) \}\)/);
+  assert.match(html, /HistoryCsv\.build\(ok, \{ ownWallets: loadWalletListLocal\(\) \}\)/);
 });
