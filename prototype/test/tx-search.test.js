@@ -112,6 +112,8 @@ let horizon; // hash -> { tx, ops } | Error
 const asked = [];
 __setTestDeps({
   getHorizon: () => ({
+    // The transaction's effects, for the balance changes (test/tx-balances.test.js): none here.
+    effects: () => ({ forTransaction: () => ({ limit: () => ({ call: async () => ({ records: [] }) }) }) }),
     transactions: () => ({ transaction: (h) => ({ call: async () => { asked.push(["tx", h]); const t = horizon[h]; if (t instanceof Error) throw t; return t.tx; } }) }),
     operations: () => ({ forTransaction: (h) => ({ limit: (n) => ({ call: async () => { asked.push(["ops", h, n]); const t = horizon[h]; if (t instanceof Error) throw t; return { records: t.ops }; } }) }) }),
   }),
@@ -165,6 +167,7 @@ const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 
 /** The page's search and transaction functions, with a fake fetch, address bar and #app. */
 function page({ answer, input = "", hash = "" } = {}) {
+  const alsoLifted = ["balanceSummaryHtml"];
   const env = { calls: [], pushed: [], app: { innerHTML: "" }, input: { value: input }, location: { hash, pathname: "/", search: "" }, epoch: 0 };
   const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText"];
   const p = new Function("env", `
@@ -179,7 +182,7 @@ function page({ answer, input = "", hash = "" } = {}) {
     const fetch = async (url) => { env.calls.push(url); const [status, body] = env.answer(); if (status === 0) throw new Error("offline"); return { ok: status < 300, status, json: async () => body }; };
     const claimRender = () => ++env.epoch;
     const renderSuperseded = (t) => t !== env.epoch;
-    ${fns.map(lift).join("\n")}
+    ${[...fns, ...alsoLifted].map(lift).join("\n")}
     return { loadPortfolio, showTransactionFromHash, loadTransaction, transactionPageHtml, pageFromHash, page: () => currentPage };
   `)(Object.assign(env, { API_BASE: "", escapeHtml, WalletUrl, answer }));
   return { ...p, env };
