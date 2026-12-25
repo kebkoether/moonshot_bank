@@ -23,5 +23,8 @@
   "devDependencies": {
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "esbuild": "^0.28.2"
+  },
+  "overrides": {
+    "axios": "^1.22.0"
   }
 }
