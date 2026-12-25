@@ -24,9 +24,11 @@
 const {
   simulateContractCall,
   getTokenMetadata,
+  getContractData,
+  contractDataScVal,
 } = require("../soroban-rpc");
 const StellarSdk = require("@stellar/stellar-sdk");
-const { Address, nativeToScVal, scValToNative } = StellarSdk;
+const { Address, nativeToScVal, scValToNative, xdr } = StellarSdk;
 const tokenUniverse = require("../token-universe");
 const { priceSorobanToken } = require("../pricing-engine");
 const { walletBlendPools } = require("./blend-wallet-pools");
@@ -46,10 +48,14 @@ const BLEND_V2_RATE_SCALAR_DECIMALS = 12;
 const BLEND_IR_MOD_SCALAR = 1e7;
 const SCALAR_7 = 1e7;
 
-// Blend v2's pool factory: asked whether it deployed a pool found in a
-// wallet's history (lib/adapters/blend-wallet-pools.js).
-const BLEND_POOL_FACTORY = process.env.BLEND_POOL_FACTORY ||
-  "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU";
+// Blend's pool factories, v2's and v2.1's (docs.blend.capital/mainnet-deployments):
+// asked whether they deployed a pool found in a wallet's history
+// (lib/adapters/blend-wallet-pools.js). v2.1's deployed "Fixed v2.1", which
+// runs the same pool code as v2's pools.
+const BLEND_POOL_FACTORIES = [
+  process.env.BLEND_POOL_FACTORY || "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU", // v2
+  process.env.BLEND_POOL_FACTORY_V2_1 || "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL", // v2.1
+];
 
 const KNOWN_POOLS = [
   { contractId: "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD", name: "Fixed Pool V2" },
@@ -758,7 +764,7 @@ async function getPositions(userAddress) {
   const run = { cancelled: false }; // stops this call's pending-BLND lookups
   const discovery = walletBlendPools(userAddress, {
     deadline: startedAt + WALLET_POOLS_BUDGET_MS,
-    factoryId: BLEND_POOL_FACTORY,
+    factoryIds: BLEND_POOL_FACTORIES,
   });
 
   let failedPools = 0;
@@ -781,8 +787,8 @@ async function getPositions(userAddress) {
   };
 
   // Pools from the wallet's own history that aren't built in, read as soon as
-  // they're known. A pool Blend's factory didn't deploy is read the same way,
-  // and its name says so.
+  // they're known. A pool neither of Blend's factories deployed is read the
+  // same way, and its name says so.
   const builtIn = getConfiguredPools();
   const known = new Set(builtIn.map((p) => p.contractId));
   let found = [];
@@ -793,7 +799,7 @@ async function getPositions(userAddress) {
         .filter((p) => !known.has(p.contractId))
         .map((p) => ({
           contractId: p.contractId,
-          name: p.factory ? p.name : `${p.name || "Blend pool"} (not deployed by Blend's factory)`,
+          name: p.factory ? p.name : `${p.name || "Blend pool"} (not deployed by Blend's factories)`,
         }));
       return readPools(found);
     }),
@@ -835,8 +841,67 @@ function isConfigured() {
  *
  * Additive export — does not touch the getPositions() user path.
  */
+// Blend's backstops, v2's and v2.1's (docs.blend.capital/mainnet-deployments).
+// Each keeps a reward zone: the pools that get BLND emissions, at most 50.
+// The DeFi tab adds them to the built-in pools, so a pool such as v2.1's
+// "Fixed v2.1" counts in Blend's total.
+const BLEND_BACKSTOPS = [
+  "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7", // v2
+  "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ", // v2.1
+];
+// A reward zone pool checked with its backstop's factory: { contractId, name },
+// or null when the factory says it didn't deploy it. Neither ever changes.
+const _rewardZoneChecked = new Map();
+
+/** A value in a contract's instance storage, by its symbol key, or null. */
+function _instanceValue(entry, key) {
+  for (const e of entry ? contractDataScVal(entry)?.instance?.storage || [] : []) {
+    try { if (scValToNative(e.key) === key) return scValToNative(e.val); } catch (_) { /* other keys */ }
+  }
+  return null;
+}
+
+/**
+ * The pools in Blend's backstops' reward zones, as { contractId, name }: each
+ * one the backstop's own pool factory (its PoolFact) says it deployed, asked
+ * once per pool. Throws if a backstop can't be read: a refresh that can't see
+ * every pool shouldn't report a smaller Blend.
+ */
+async function rewardZonePools() {
+  const out = [];
+  for (const backstop of BLEND_BACKSTOPS) {
+    const [instance, zone] = await Promise.all([
+      getContractData(backstop, xdr.ScVal.scvLedgerKeyContractInstance(), "persistent"),
+      getContractData(backstop, xdr.ScVal.scvSymbol("RZ"), "persistent"),
+    ]);
+    const factory = _instanceValue(instance, "PoolFact");
+    if (!factory) throw new Error(`Blend backstop ${backstop.slice(0, 8)} has no pool factory`);
+    const ids = zone ? scValToNative(contractDataScVal(zone)) : []; // no entry: an empty zone
+    for (const id of Array.isArray(ids) ? ids : []) {
+      if (!_rewardZoneChecked.has(id)) {
+        const deployed = scValToNative(await simulateContractCall(factory, "is_pool", [new Address(id).toScVal()])) === true;
+        const name = deployed
+          ? _instanceValue(await getContractData(id, xdr.ScVal.scvLedgerKeyContractInstance(), "persistent"), "Name")
+          : null;
+        _rewardZoneChecked.set(id, deployed ? { contractId: id, name: name ? String(name) : null } : null);
+      }
+      const pool = _rewardZoneChecked.get(id);
+      if (pool) out.push(pool);
+    }
+  }
+  return out;
+}
+
 async function getPoolsOverview() {
-  const pools = getConfiguredPools();
+  // The built-in pools, then the reward zones' others.
+  const builtIn = getConfiguredPools();
+  const pools = [...builtIn];
+  const known = new Set(builtIn.map((p) => p.contractId));
+  for (const p of await rewardZonePools()) {
+    if (known.has(p.contractId)) continue;
+    known.add(p.contractId);
+    pools.push({ contractId: p.contractId, name: p.name || "Blend pool" });
+  }
   const out = [];
   for (const pool of pools) {
     try {
@@ -924,6 +989,7 @@ const BlendAdapter = {
   currentEmissionIndex,
   _clearEmissionsCache: () => _reserveEmissionsCache.clear(), // tests only
   _attachPendingBlndUSD, // tests only
+  _clearRewardZoneCache: () => _rewardZoneChecked.clear(), // tests only
 };
 
 module.exports = BlendAdapter;
