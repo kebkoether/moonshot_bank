@@ -1653,6 +1653,21 @@
     .tx-amount { font-weight: 600; text-align: right; }
     .tx-time { color: var(--text-muted); font-size: 12px; text-align: right; white-space: nowrap; }
 
+    /* A row led by its sentence, with the details smaller under it. One
+       column at every width: the sentence wraps inside the row. */
+    .tx-row.tx-described { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .tx-sentence { color: var(--text-primary); overflow-wrap: break-word; }
+    .tx-sentence.muted { color: var(--text-secondary); }
+    .tx-sentence.spam { color: var(--yellow); }
+    .tx-sentence.scam { color: var(--red); }
+    .tx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--text-muted); font-size: 12px; }
+    .tx-meta .tx-type { font-size: 11px; padding: 2px 8px; }
+    .tx-meta .lookalike-badge { margin-left: 0; }
+    .tx-meta-call, .tx-meta-amount { color: var(--text-secondary); }
+    .tx-meta-time { white-space: nowrap; }
+    .tx-link { color: var(--accent-light); text-decoration: none; white-space: nowrap; }
+    .tx-link:hover { text-decoration: underline; }
+
     /* ── Claimable Balances ─────────────────────────────────── */
     .claim-row {
       display: grid;
@@ -6709,6 +6724,34 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       return { details, amount: moved.join(" · ") };
     }
 
+    // A Transactions row led by its sentence (lib/describe.js, sent by the
+    // server). Under it, smaller: the operation's type, its exact amount, a
+    // contract call's function and contract, the look-alike tag, the time and
+    // a link to the transaction. The tooltip names the rule that wrote the
+    // sentence, for anyone checking it. Sentences that only say what moved
+    // (rules "fallback-…") are muted.
+    function describedRow(tx, typeClass, typeLabel, details, amount) {
+      const rule = String(tx.descriptionRule || "");
+      const tone = /^fallback/.test(rule) ? " muted" : rule === "spam-dust" ? " spam" : rule === "lookalike-in" ? " scam" : "";
+      const title = rule ? ` title="${escapeHtml(`Written by the “${rule}” rule`)}"` : "";
+      const hash = /^[0-9a-f]{64}$/i.test(String(tx.transactionHash || "")) ? tx.transactionHash : "";
+      const link = hash
+        ? `<a class="tx-link" href="https://stellar.expert/explorer/public/tx/${hash}" target="_blank" rel="noopener noreferrer" title="This transaction on Stellar Expert">Transaction ↗</a>`
+        : "";
+      return `
+          <div class="tx-row tx-described">
+            <div class="tx-sentence${tone}"${title}>${escapeHtml(tx.description)}</div>
+            <div class="tx-meta">
+              <span class="tx-type ${typeClass}">${typeLabel}</span>${details ? `
+              <span class="tx-meta-call">${details}</span>` : ""}${amount ? `
+              <span class="tx-meta-amount">${amount}</span>` : ""}${lookalikeBadge(tx, currentData.address)}
+              <span class="tx-meta-time">${timeAgo(tx.createdAt)}</span>${link ? `
+              ${link}` : ""}
+            </div>
+          </div>
+        `;
+    }
+
     function timeAgo(dateStr) {
       const diff = Date.now() - new Date(dateStr).getTime();
       const mins = Math.floor(diff / 60000);
@@ -8001,6 +8044,10 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
           details = tx.type.replace(/_/g, " ");
         }
 
+        if (tx.description) {
+          html += describedRow(tx, typeClass, typeLabel, tx.type === "invoke_host_function" ? details : "", amount);
+          return;
+        }
         html += `
           <div class="tx-row">
             <div class="tx-type ${typeClass}">${typeLabel}</div>
