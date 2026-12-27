@@ -113,7 +113,11 @@ const asked = [];
 __setTestDeps({
   getHorizon: () => ({
     transactions: () => ({ transaction: (h) => ({ call: async () => { asked.push(["tx", h]); const t = horizon[h]; if (t instanceof Error) throw t; return t.tx; } }) }),
-    operations: () => ({ forTransaction: (h) => ({ limit: (n) => ({ call: async () => { asked.push(["ops", h, n]); const t = horizon[h]; if (t instanceof Error) throw t; return { records: t.ops }; } }) }) }),
+    operations: () => ({
+      forTransaction: (h) => ({ limit: (n) => ({ call: async () => { asked.push(["ops", h, n]); const t = horizon[h]; if (t instanceof Error) throw t; return { records: t.ops }; } }) }),
+      // The wallets' latest operations, for look-alike warnings (test/tx-warnings.test.js): none here.
+      forAccount: () => ({ order: () => ({ limit: () => ({ call: async () => ({ records: [] }) }) }) }),
+    }),
   }),
 });
 const notFound = () => Object.assign(new Error("Not Found"), { response: { status: 404 } });
@@ -166,7 +170,7 @@ const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 /** The page's search and transaction functions, with a fake fetch, address bar and #app. */
 function page({ answer, input = "", hash = "" } = {}) {
   const env = { calls: [], pushed: [], app: { innerHTML: "" }, input: { value: input }, location: { hash, pathname: "/", search: "" }, epoch: 0 };
-  const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText"];
+  const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "txWarningsHtml", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText"];
   const p = new Function("env", `
     const { API_BASE, escapeHtml, WalletUrl, location } = env;
     let currentPage = "rwas";
