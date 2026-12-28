@@ -160,7 +160,7 @@ function lift(name) {
   return src.slice(0, src.indexOf("\n    }\n") + 6);
 }
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const box = new Function("escapeHtml", `${lift("shortenAddr")}\n${lift("txWarningsHtml")}\nreturn txWarningsHtml;`)(escapeHtml);
+const box = new Function("escapeHtml", `${["shortenAddr", "txIcon", "walletAvatar", "walletChip", "txWarningsHtml"].map(lift).join("\n")}\nreturn txWarningsHtml;`)(escapeHtml);
 const items = (out) => (out.match(/<li>.*?<\/li>/gs) || []).map((li) => li.replace(/<[^>]+>/g, ""));
 
 test("the caution box", () => {
@@ -197,7 +197,7 @@ test("the caution box", () => {
   assert.match(box({ warnings: [{ kind: "dust", payments: 1, wallets: 1, to: ME, amounts: ["0.0001000"] }], lookalikeCheck: "failed" }), /look-alike addresses weren't checked/);
 });
 
-test("the box sits under the transaction's title, before its facts", () => {
+test("the box sits under the transaction's title, before its cards", () => {
   const at = html.indexOf("${txWarningsHtml(t)}");
-  assert.ok(at > html.indexOf('<div class="tx-page-hash">') && at < html.indexOf('<div class="tx-page-facts">'));
+  assert.ok(at > html.indexOf('<span class="tx-page-hash">') && at < html.indexOf('<div class="txp-row">'));
 });

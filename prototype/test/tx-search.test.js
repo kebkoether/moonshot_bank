@@ -173,7 +173,7 @@ const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 function page({ answer, input = "", hash = "" } = {}) {
   const alsoLifted = ["balanceSummaryHtml"];
   const env = { calls: [], pushed: [], app: { innerHTML: "" }, input: { value: input }, location: { hash, pathname: "/", search: "" }, epoch: 0 };
-  const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "txWarningsHtml", "nameWalletLinks", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText"];
+  const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "txWarningsHtml", "nameWalletLinks", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText", "txIcon", "walletAvatar", "walletChip", "txKind", "txHeadline"];
   const p = new Function("env", `
     const { API_BASE, escapeHtml, WalletUrl, location } = env;
     let currentPage = "rwas";
@@ -203,13 +203,13 @@ test("the search box: a hash opens the transaction's page; anything else is look
   assert.deepEqual(p.env.calls, [`/api/v1/tx/${HASH}`]);
   assert.deepEqual(p.env.pushed, [`/#/tx/${HASH}`], "in the address bar");
   const out = p.env.app.innerHTML;
-  assert.match(out, /Transaction <span class="tx-page-status ok">Successful<\/span>/);
+  assert.match(out, /5 payments <span class="tx-page-status ok"><i><\/i>Successful<\/span>/);
   assert.match(out, /Sent 0\.00244 TREAD to GC5BIF\.\.\.LPIR/);
-  assert.match(out, />0\.00005 XLM</, "the fee, trailing zeros dropped");
+  assert.match(out, />0\.00005 <small>XLM<\/small></, "the fee, trailing zeros dropped");
   assert.match(out, />TREAD\/BRAINFROG LP rewards</);
   assert.match(out, /5 operations/);
   assert.equal((out.match(/<a href="#\/account\/G[A-Z2-7]{55}">G[A-Z2-7]{55}<\/a>/g) || []).length, 6, "each wallet a link to its page");
-  assert.match(out, /<span class="tx-page-none">made it<\/span>/);
+  assert.match(out, /<span class="txp-chip">made it<\/span>/);
   assert.match(out, new RegExp(`href="https://stellar.expert/explorer/public/tx/${HASH}" target="_blank" rel="noopener noreferrer"`));
   assert.doesNotMatch(out, /tx-page-note/, "no failure note");
 
@@ -232,16 +232,17 @@ test("the search box: a hash opens the transaction's page; anything else is look
 test("the page: a fee bump, a failed transaction, a contract call, escaping, and when it can't load", async () => {
   const b = page({ answer: ok(served("bump")) });
   await b.loadTransaction(TX.bump.tx.hash);
-  assert.match(b.env.app.innerHTML, /0\.0065657 XLM, paid by <a href="#\/account\/G[A-Z2-7]{55}"/);
-  assert.match(b.env.app.innerHTML, /<span class="tx-page-none">paid the fee<\/span>/);
+  assert.match(b.env.app.innerHTML, /0\.0065657 <small>XLM<\/small>/);
+  assert.match(b.env.app.innerHTML, /Paid by <span class="txp-wallet"><svg.*?<\/svg><a href="#\/account\/G[A-Z2-7]{55}"/s);
+  assert.match(b.env.app.innerHTML, /<span class="txp-chip">paid the fee<\/span>/);
   assert.match(b.env.app.innerHTML, /Called <strong>swap_chained<\/strong> on/, "a contract call names its function");
 
   const f = page({ answer: ok(served("failed")) });
   await f.loadTransaction(TX.failed.tx.hash);
-  assert.match(f.env.app.innerHTML, /tx-page-status failed">Failed/);
+  assert.match(f.env.app.innerHTML, /tx-page-status failed"><i><\/i>Failed/);
   assert.match(f.env.app.innerHTML, /It failed, so none of its operations took effect\. Only the fee was paid\./);
   assert.match(f.env.app.innerHTML, /class="tx-page-op failed"/);
-  assert.match(f.env.app.innerHTML, /<span>by <a href="#\/account\//, "an operation another wallet made says whose");
+  assert.match(f.env.app.innerHTML, /<span>by <span class="txp-wallet"><svg/, "an operation another wallet made says whose");
 
   // Text from the chain is escaped: the memo, a sentence, a hash memo's type.
   const evil = { ...served("memo"), memo: '<img src=x onerror=alert(1)>', operations: [{ ...served("memo").operations[0], description: "<b>x</b>", type: "payment<script>" }] };
@@ -254,7 +255,7 @@ test("the page: a fee bump, a failed transaction, a contract call, escaping, and
   assert.match(hashMemo.env.app.innerHTML, /(ab){32} <span class="tx-page-none">\(hash memo\)<\/span>/);
   const none = page({ answer: ok(served("swap")) });
   await none.loadTransaction(TX.swap.tx.hash);
-  assert.match(none.env.app.innerHTML, /<div class="tx-page-label">Memo<\/div><div><span class="tx-page-none">None<\/span>/);
+  assert.match(none.env.app.innerHTML, /<div class="txp-kv"><span>Memo<\/span><span><span class="tx-page-none">None<\/span><\/span><\/div>/);
 
   // Not in Horizon's history: say so, and link stellar.expert.
   const missing = page({ answer: () => [404, { error: "No transaction with this hash in Horizon's history (it keeps about 13 months).", notFound: true }] });
