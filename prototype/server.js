@@ -713,6 +713,75 @@ app.get("/api/v1/account/:address/history", async (req, res) => {
   }
 });
 
+// One transaction by its hash (lib/tx-view.js), for the page the search box
+// opens when it's given a hash (#/tx/<hash>): two Horizon reads, the
+// transaction and its operations (at most 100, so one page). Each operation
+// is described from the point of view of the wallet that made it. A
+// transaction never changes once it's in a ledger, so answers are cached.
+// Spam and look-alike warnings (lib/tx-warnings.js): when it pays at most 5
+// wallets, the latest 200 operations of each wallet that pays or is paid
+// (up to 8 s each; a wallet Horizon doesn't have has none). Meanwhile its
+// wallets' and contracts' names and tags from Stellar Expert's directory
+// (lib/directory.js): names for the page, flags for the warnings.
+app.get("/api/v1/tx/:hash", async (req, res) => {
+  const { txView, txHash } = require("./lib/tx-view");
+  const hash = txHash(req.params.hash);
+  if (!hash) return res.status(400).json({ error: "Not a transaction hash: it has 64 characters, 0-9 and a-f." });
+  try {
+    const h = _deps.getHorizon();
+    const [tx, ops] = await Promise.all([
+      h.transactions().transaction(hash).call(),
+      h.operations().forTransaction(hash).limit(200).call(),
+    ]);
+    // Its effects, for each wallet's balance changes (up to 2,000, 10 pages).
+    // Without all of them the page lists the operations alone.
+    let effects = null;
+    try {
+      const all = [];
+      let page = await h.effects().forTransaction(hash).limit(200).call();
+      for (let n = 1; n <= 10; n++) {
+        all.push(...page.records);
+        if (page.records.length < 200) { effects = all; break; }
+        if (n < 10) page = await page.next();
+      }
+    } catch (e) {
+      console.error("Transaction effects error:", e.message);
+    }
+    const view = txView(tx, ops.records, {
+      recordOf: historyRecord,
+      describeOp: (op, address) => describe(op, { address, lookalikeOf: null, dustBelowXLM: DUST_XLM }),
+      effects,
+    });
+    const { txWarnings, historiesNeeded } = require("./lib/tx-warnings");
+    const { directoryEntries } = require("./lib/directory");
+    const histories = new Map();
+    const timedOut = () => new Promise((_, reject) => { const t = setTimeout(() => reject(new Error("timed out")), 8000); if (t.unref) t.unref(); });
+    const contracts = [...new Set(view.operations.map((o) => o.contractId).filter(Boolean))];
+    const [, directory] = await Promise.all([
+      Promise.all(historiesNeeded(ops.records).map(async (account) => {
+        try {
+          const page = await Promise.race([h.operations().forAccount(account).order("desc").limit(200).call(), timedOut()]);
+          histories.set(account, page.records);
+        } catch (e) {
+          histories.set(account, e && e.response && e.response.status === 404 ? [] : null);
+        }
+      })),
+      directoryEntries([...view.accounts, ...contracts]).catch(() => ({ entries: new Map(), failed: true })),
+    ]);
+    const checked = txWarnings({ hash, memoType: view.memoType, memo: view.memo, accounts: view.accounts, contracts }, ops.records, { dustBelowXLM: DUST_XLM, histories, directory: directory.entries });
+    const names = Object.fromEntries([...directory.entries].map(([address, e]) => [address, { name: e.name, tags: e.tags }]));
+    // Not cached for long when a history or the directory couldn't be read: the next look may check it.
+    res.set("Cache-Control", `public, max-age=${checked.lookalikeCheck === "failed" || directory.failed ? 60 : 3600}`);
+    res.json({ ...view, ...checked, names, directoryCheck: directory.failed ? "failed" : "done", dustBelowXLM: DUST_XLM });
+  } catch (e) {
+    if (e && e.response && e.response.status === 404) {
+      return res.status(404).json({ error: "No transaction with this hash in Horizon's history (it keeps about 13 months).", notFound: true });
+    }
+    console.error("Transaction fetch error:", e.message);
+    res.status(502).json({ error: "Couldn't read this transaction from Horizon just now. Try again in a minute." });
+  }
+});
+
 
 // The wallet's whole history, one row per balance change
 // (lib/history-export.js): as far back as Horizon keeps it, up to 10,000 rows.
