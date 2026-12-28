@@ -133,7 +133,7 @@ function lift(name) {
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // The page's own functions; the transaction page also calls the caution box's when the page has one.
 const fns = ["balanceSummaryHtml", "transactionPageHtml", "shortenAddr", "timeAgo", "contractCallText", "txIcon", "walletAvatar", "walletChip", "txKind", "txHeadline"].concat(html.includes("    function txWarningsHtml(") ? ["txWarningsHtml"] : []);
-const P = new Function("escapeHtml", "WalletUrl", `${fns.map(lift).join("\n")}\nreturn { balanceSummaryHtml, transactionPageHtml };`)(escapeHtml, require("../public/wallet-url"));
+const P = new Function("escapeHtml", "WalletUrl", "PlainWords", `${fns.map(lift).join("\n")}\nreturn { balanceSummaryHtml, transactionPageHtml };`)(escapeHtml, require("../public/wallet-url"), require("../public/plain-words"));
 const lines = (out) => (out.match(/<div class="tx-page-balance">.*?<\/div><\/div>/gs) || []).map((l) => l.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 const short = (a) => `${a.slice(0, 6)}...${a.slice(-4)}`;
 
@@ -176,7 +176,7 @@ const view = (k, extra = {}) => ({
   ...extra,
 });
 
-test("the page: the summary above the operations; a long list of operations or wallets folded after 10", () => {
+test("the page: the summary above the actions; a long list of actions or wallets folded after 10", () => {
   const swap = P.transactionPageHtml(view("swap"));
   assert.ok(swap.includes('<div class="tx-page-balances">') && swap.indexOf("Balance changes") < swap.indexOf("What it did"), "the summary, above the operations");
   assert.doesNotMatch(swap, /<details/, "one operation, one wallet: nothing folded");
@@ -186,7 +186,7 @@ test("the page: the summary above the operations; a long list of operations or w
   const ops = Array.from({ length: 30 }, (_, i) => ({ ...many.operations[i % 12], id: String(i), source: many.sourceAccount, description: `Sent 0.001 XLM (${i})` }));
   const accounts = [many.sourceAccount, ...Array.from({ length: 30 }, (_, i) => many.accounts[1 + (i % 12)].slice(0, 50) + String(100000 + i).slice(-6))];
   const out = P.transactionPageHtml({ ...many, operations: ops, accounts });
-  const [shown, folded] = out.split('<details class="tx-page-more"><summary>Show the other 20 operations</summary>');
+  const [shown, folded] = out.split('<details class="tx-page-more"><summary>Show the other 20 actions</summary>');
   assert.ok(folded, "the operations fold after 10");
   assert.equal((shown.match(/class="tx-page-op"/g) || []).length, 10);
   assert.match(folded, /Sent 0\.001 XLM \(29\)/, "the rest are there");

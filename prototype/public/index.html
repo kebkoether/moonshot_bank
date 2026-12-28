@@ -827,6 +827,7 @@
     .txp-bar { height: 6px; border-radius: 999px; background: var(--bg-hover); overflow: hidden; }
     .txp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-light)); }
     .txp-split, .txp-type-row { display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 12.5px; }
+    .txp-nowrap { white-space: nowrap; }
     .txp-type-row { margin-top: 4px; color: var(--text-secondary); }
     .txp-source { font-size: 16px; font-weight: 600; }
     .txp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
@@ -7254,7 +7255,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const ins = list.filter((b) => b.changes.some((c) => !String(c.amount).startsWith("-"))).length;
       const outs = list.filter((b) => b.changes.some((c) => String(c.amount).startsWith("-"))).length;
       return `
-          <div class="txp-card-head"><span class="txp-icon green">${txIcon("balance")}</span><div class="txp-card-titles"><h3 class="tx-page-h">Balance changes <span class="tx-page-count">${list.length} wallet${list.length === 1 ? "" : "s"}</span></h3><div class="txp-card-sub">Net, per wallet and asset, fee included · ${ins} in · ${outs} out</div></div></div>
+          <div class="txp-card-head"><span class="txp-icon green">${txIcon("balance")}</span><div class="txp-card-titles"><h3 class="tx-page-h">Balance changes <span class="tx-page-count">${list.length} wallet${list.length === 1 ? "" : "s"}</span></h3><div class="txp-card-sub">What each wallet gained or lost, fees included · ${ins} received · ${outs} sent</div></div></div>
           <div class="tx-page-balances">${rows}</div>`;
     }
 
@@ -7319,11 +7320,16 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (/offer/.test(type)) return ["order", "orders", "swap"];
       if (type === "claim_claimable_balance") return ["claim", "claims", "balance"];
       if (type === "create_claimable_balance") return ["pending payment", "pending payments", "balance"];
-      const words = type.replace(/_/g, " ");
-      return [words, words, "ops"];
+      if (type === "change_trust") return op.limit != null && !(parseFloat(op.limit) > 0) ? ["token removed", "tokens removed", "balance"] : ["token added", "tokens added", "balance"];
+      if (type === "set_options") return ["settings change", "settings changes", "user"];
+      if (type === "liquidity_pool_deposit") return ["pool deposit", "pool deposits", "balance"];
+      if (type === "liquidity_pool_withdraw") return ["pool withdrawal", "pool withdrawals", "balance"];
+      // Anything else by its plain name (public/plain-words.js): "counter update", "3 counter update actions".
+      const words = PlainWords.opLabel(type, op).toLowerCase();
+      return [words, `${words} actions`, "ops"];
     }
 
-    // The page's headline: "Payment", "98 payments", "Swap on Aquarius", "3 operations".
+    // The page's headline: "Payment", "98 payments", "Swap on Aquarius", "3 actions".
     function txHeadline(t) {
       const ops = Array.isArray(t.operations) ? t.operations : [];
       const kinds = ops.map(txKind);
@@ -7331,7 +7337,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       if (!kinds.length) return { text: "Transaction", icon: "ops" };
       const same = kinds.every((k) => k[0] === kinds[0][0]);
       if (kinds.length === 1) return { text: cap(kinds[0][0]), icon: kinds[0][2] };
-      return same ? { text: `${kinds.length} ${kinds[0][1]}`, icon: kinds[0][2] } : { text: `${kinds.length} operations`, icon: "ops" };
+      return same ? { text: `${kinds.length} ${kinds[0][1]}`, icon: kinds[0][2] } : { text: `${kinds.length} actions`, icon: "ops" };
     }
 
     function transactionPageHtml(t) {
@@ -7345,7 +7351,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
       const offered = t.maxFee != null ? trim(t.maxFee) : null;
       const share = offered && Number(t.maxFee) > 0 ? Math.min(100, (Number(t.feeCharged) / Number(t.maxFee)) * 100) : null;
       const memo = t.memo == null ? '<span class="tx-page-none">None</span>'
-        : escapeHtml(t.memo) + (t.memoType === "text" ? "" : ` <span class="tx-page-none">(${escapeHtml(t.memoType)} memo)</span>`);
+        : escapeHtml(t.memo) + (t.memoType === "text" ? "" : ` <span class="tx-page-none">(${{ id: "a number", hash: "a code", return: "a refund code" }[t.memoType] || `${escapeHtml(t.memoType)} memo`})</span>`);
       const badge = (type) => ["payment", "create_account", "change_trust", "manage_sell_offer", "manage_buy_offer", "create_passive_sell_offer", "path_payment_strict_receive", "path_payment_strict_send"].includes(type) ? type : "default";
       const n = t.operations.length;
       const head = txHeadline(t);
@@ -7367,26 +7373,26 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             <div class="txp-hero-text">
               <h2>${escapeHtml(head.text)} <span class="tx-page-status ${t.successful ? "ok" : "failed"}"><i></i>${t.successful ? "Successful" : "Failed"}</span></h2>
               <div class="txp-hero-sub">
-                <span>Transaction</span>
+                <span>Transaction ID${PlainWords.tipHtml("hash")}</span>
                 <span class="tx-page-hash">${escapeHtml(t.hash)}</span>${hashOk ? `<button type="button" class="txp-copy" data-copy="${escapeHtml(t.hash)}" title="Copy the hash" aria-label="Copy the hash">${txIcon("copy", 14)}</button>` : ""}
               </div>
-              <div class="txp-hero-meta">${[t.ledger == null ? "" : `Ledger ${escapeHtml(Number(t.ledger).toLocaleString("en-US"))}`, known ? escapeHtml(dateText) : ""].filter(Boolean).join('<span class="txp-sep">·</span>')}</div>
+              <div class="txp-hero-meta">${[t.ledger == null ? "" : `Block ${escapeHtml(Number(t.ledger).toLocaleString("en-US"))}`, known ? escapeHtml(dateText) : ""].filter(Boolean).join('<span class="txp-sep">·</span>')}</div>
             </div>
             ${hashOk ? `<a class="txp-button" href="https://stellar.expert/explorer/public/tx/${escapeHtml(t.hash)}" target="_blank" rel="noopener noreferrer">View on stellar.expert ${txIcon("external", 14)}</a>` : ""}
           </div>
           ${txWarningsHtml(t)}
-          ${t.successful ? "" : '<div class="tx-page-note">It failed, so none of its operations took effect. Only the fee was paid.</div>'}
+          ${t.successful ? "" : '<div class="tx-page-note">It failed, so none of its actions took effect. Only the fee was paid.</div>'}
           <div class="txp-row">
             <div class="txp-card txp-wide">
-              ${cardHead("action", "blue", "Action", n === 1 ? "The only operation" : `The first of ${n} operations`, n > 1 ? `<span class="txp-chip">+${n - 1} more</span>` : "")}
-              <div class="txp-action${t.successful ? "" : " failed"}">${first ? escapeHtml(first.description || String(first.type).replace(/_/g, " ")) : "No operations"}</div>
+              ${cardHead("action", "blue", n > 1 ? "First action" : "Action", n === 1 ? "The only action" : `The first of ${n} actions`, n > 1 ? `<span class="txp-chip">+${n - 1} more</span>` : "")}
+              <div class="txp-action${t.successful ? "" : " failed"}">${first ? escapeHtml(first.description || PlainWords.opLabel(first.type, first)) : "No actions"}</div>
               <div class="txp-card-foot">Made by ${wallet(t.sourceAccount)}</div>
             </div>
             <div class="txp-card">
-              ${cardHead("fee", "pink", "Fee", t.feeAccount ? "Paid by another wallet" : "Charged either way")}
+              ${cardHead("fee", "pink", `Network fee${PlainWords.tipHtml("fee")}`, t.feeAccount ? "Paid by another wallet" : "Paid even if it fails")}
               <div class="txp-big">${escapeHtml(fee)} <small>XLM</small></div>
-              ${offered ? `<div class="txp-card-sub">of ${escapeHtml(offered)} XLM offered</div>` : ""}
-              ${share != null ? `<div class="txp-bar"><i style="width:${Math.max(2, share).toFixed(1)}%"></i></div><div class="txp-split"><span>charged</span><span>${share < 0.01 ? "under 0.01" : Number(share.toFixed(2))}% of the bid</span></div>` : ""}
+              ${offered ? `<div class="txp-card-sub">Offered up to ${escapeHtml(offered)} <span class="txp-nowrap">XLM${PlainWords.tipHtml("maxFee")}</span></div>` : ""}
+              ${share != null ? `<div class="txp-bar"><i style="width:${Math.max(2, share).toFixed(1)}%"></i></div><div class="txp-split"><span>charged</span><span>${share < 0.01 ? "under 0.01" : Number(share.toFixed(2))}% of that</span></div>` : ""}
               ${t.feeAccount ? `<div class="txp-card-foot">Paid by ${wallet(t.feeAccount)}</div>` : ""}
             </div>
             <div class="txp-card">
@@ -7395,32 +7401,32 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
               <div class="txp-card-sub">${known ? escapeHtml(when.toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit", timeZoneName: "short" })) : ""}</div>
             </div>
             <div class="txp-card">
-              ${cardHead("ops", "teal", "Operations", `${types.size} type${types.size === 1 ? "" : "s"}`)}
-              <div class="txp-big">${n} <small>op${n === 1 ? "" : "s"}</small></div>
+              ${cardHead("ops", "teal", `Actions${PlainWords.tipHtml("operations")}`, `${types.size} kind${types.size === 1 ? "" : "s"}`)}
+              <div class="txp-big">${n} <small>action${n === 1 ? "" : "s"}</small></div>
               ${typeRows}
             </div>
           </div>
           <div class="txp-row">
             ${Array.isArray(t.balanceChanges) && t.balanceChanges.length ? `<div class="txp-card txp-wide">${balanceSummaryHtml(t)}</div>` : ""}
             <div class="txp-card">
-              ${cardHead("user", "violet", "Source", "The wallet that made it")}
+              ${cardHead("user", "violet", "Made by", "The wallet that started it")}
               <div class="txp-source">${wallet(t.sourceAccount)}</div>
-              <div class="txp-kv"><span>Memo</span><span>${memo}</span></div>
-              <div class="txp-kv"><span>Fee payer</span><span>${t.feeAccount ? wallet(t.feeAccount) : "the source"}</span></div>
-              <div class="txp-kv"><span>Ledger</span><span>${t.ledger == null ? "" : escapeHtml(Number(t.ledger).toLocaleString("en-US"))}</span></div>
+              <div class="txp-kv"><span>Memo${PlainWords.tipHtml("memo")}</span><span>${memo}</span></div>
+              <div class="txp-kv"><span>Fee paid by</span><span>${t.feeAccount ? wallet(t.feeAccount) : "the same wallet"}</span></div>
+              <div class="txp-kv"><span>Block${PlainWords.tipHtml("ledger")}</span><span>${t.ledger == null ? "" : escapeHtml(Number(t.ledger).toLocaleString("en-US"))}</span></div>
             </div>
           </div>
           <div class="txp-card">
-            ${cardHead("list", "slate", `<h3 class="tx-page-h">What it did <span class="tx-page-count">${n} operation${n === 1 ? "" : "s"}</span></h3>`, "In transaction order")}
+            ${cardHead("list", "slate", `<h3 class="tx-page-h">What it did <span class="tx-page-count">${n} action${n === 1 ? "" : "s"}</span></h3>`, "In the order they ran")}
             <div class="tx-list">`;
       // A long list: the first 10, the rest folded away.
       const shownOps = n > 12 ? 10 : n;
       t.operations.forEach((op, i) => {
-        if (i === shownOps) html += `</div><details class="tx-page-more"><summary>Show the other ${n - shownOps} operations</summary><div class="tx-list">`;
+        if (i === shownOps) html += `</div><details class="tx-page-more"><summary>Show the other ${n - shownOps} actions</summary><div class="tx-list">`;
         // A contract call: the function and contract, and what the wallet that made it sent or got (HTML, escaped there).
         const { details, amount } = op.type === "invoke_host_function" ? contractCallText(op, op.source) : { details: "", amount: "" };
         const meta = [
-          `<span class="tx-type ${badge(op.type)}">${escapeHtml(String(op.type).replace(/_/g, " "))}</span>`,
+          `<span class="tx-type ${badge(op.type)}">${PlainWords.opLabelHtml(op.type, op)}</span>`,
           op.source !== t.sourceAccount ? `<span>by ${wallet(op.source)}</span>` : "",
           details && details !== "Contract call" ? `<span>${details}</span>` : "",
           amount ? `<span>${amount}</span>` : "",
@@ -7429,7 +7435,7 @@ app.innerHTML = walletPanelHTML + buildTimeTravelBar() + renderAggregatedContent
             <div class="tx-page-op${t.successful ? "" : " failed"}">
               <span class="txp-num">${i + 1}</span>
               <div class="txp-op-body">
-                <div class="tx-page-sentence">${escapeHtml(op.description || String(op.type).replace(/_/g, " "))}</div>
+                <div class="tx-page-sentence">${escapeHtml(op.description || PlainWords.opLabel(op.type, op))}</div>
                 <div class="tx-page-meta">${meta}</div>
               </div>
             </div>`;

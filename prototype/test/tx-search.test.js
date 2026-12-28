@@ -175,7 +175,7 @@ function page({ answer, input = "", hash = "" } = {}) {
   const env = { calls: [], pushed: [], app: { innerHTML: "" }, input: { value: input }, location: { hash, pathname: "/", search: "" }, epoch: 0 };
   const fns = ["loadPortfolio", "showTransactionFromHash", "loadTransaction", "transactionPageHtml", "txWarningsHtml", "nameWalletLinks", "pageFromHash", "shortenAddr", "timeAgo", "contractCallText", "txIcon", "walletAvatar", "walletChip", "txKind", "txHeadline"];
   const p = new Function("env", `
-    const { API_BASE, escapeHtml, WalletUrl, location } = env;
+    const { API_BASE, escapeHtml, WalletUrl, PlainWords, location } = env;
     let currentPage = "rwas";
     const FEATURES = {};
     const document = {
@@ -188,7 +188,7 @@ function page({ answer, input = "", hash = "" } = {}) {
     const renderSuperseded = (t) => t !== env.epoch;
     ${[...fns, ...alsoLifted].map(lift).join("\n")}
     return { loadPortfolio, showTransactionFromHash, loadTransaction, transactionPageHtml, pageFromHash, page: () => currentPage };
-  `)(Object.assign(env, { API_BASE: "", escapeHtml, WalletUrl, answer }));
+  `)(Object.assign(env, { API_BASE: "", escapeHtml, WalletUrl, PlainWords: require("../public/plain-words"), answer }));
   return { ...p, env };
 }
 const ok = (body) => () => [200, body];
@@ -207,7 +207,7 @@ test("the search box: a hash opens the transaction's page; anything else is look
   assert.match(out, /Sent 0\.00244 TREAD to GC5BIF\.\.\.LPIR/);
   assert.match(out, />0\.00005 <small>XLM<\/small></, "the fee, trailing zeros dropped");
   assert.match(out, />TREAD\/BRAINFROG LP rewards</);
-  assert.match(out, /5 operations/);
+  assert.match(out, /5 actions/);
   assert.equal((out.match(/<a href="#\/account\/G[A-Z2-7]{55}">G[A-Z2-7]{55}<\/a>/g) || []).length, 6, "each wallet a link to its page");
   assert.match(out, /<span class="txp-chip">made it<\/span>/);
   assert.match(out, new RegExp(`href="https://stellar.expert/explorer/public/tx/${HASH}" target="_blank" rel="noopener noreferrer"`));
@@ -240,7 +240,7 @@ test("the page: a fee bump, a failed transaction, a contract call, escaping, and
   const f = page({ answer: ok(served("failed")) });
   await f.loadTransaction(TX.failed.tx.hash);
   assert.match(f.env.app.innerHTML, /tx-page-status failed"><i><\/i>Failed/);
-  assert.match(f.env.app.innerHTML, /It failed, so none of its operations took effect\. Only the fee was paid\./);
+  assert.match(f.env.app.innerHTML, /It failed, so none of its actions took effect\. Only the fee was paid\./);
   assert.match(f.env.app.innerHTML, /class="tx-page-op failed"/);
   assert.match(f.env.app.innerHTML, /<span>by <span class="txp-wallet"><svg/, "an operation another wallet made says whose");
 
@@ -252,10 +252,13 @@ test("the page: a fee bump, a failed transaction, a contract call, escaping, and
   assert.match(e.env.app.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
   const hashMemo = page({ answer: ok({ ...served("swap"), memoType: "hash", memo: "ab".repeat(32) }) });
   await hashMemo.loadTransaction(TX.swap.tx.hash);
-  assert.match(hashMemo.env.app.innerHTML, /(ab){32} <span class="tx-page-none">\(hash memo\)<\/span>/);
+  assert.match(hashMemo.env.app.innerHTML, /(ab){32} <span class="tx-page-none">\(a code\)<\/span>/);
+  const oddMemo = page({ answer: ok({ ...served("swap"), memoType: "<i>new", memo: "1" }) });
+  await oddMemo.loadTransaction(TX.swap.tx.hash);
+  assert.match(oddMemo.env.app.innerHTML, /1 <span class="tx-page-none">\(&lt;i&gt;new memo\)<\/span>/, "a kind it doesn't know, escaped");
   const none = page({ answer: ok(served("swap")) });
   await none.loadTransaction(TX.swap.tx.hash);
-  assert.match(none.env.app.innerHTML, /<div class="txp-kv"><span>Memo<\/span><span><span class="tx-page-none">None<\/span><\/span><\/div>/);
+  assert.match(none.env.app.innerHTML, /<div class="txp-kv"><span>Memo<button type="button" class="help-tip"[^>]*>\?<\/button><\/span><span><span class="tx-page-none">None<\/span><\/span><\/div>/);
 
   // Not in Horizon's history: say so, and link stellar.expert.
   const missing = page({ answer: () => [404, { error: "No transaction with this hash in Horizon's history (it keeps about 13 months).", notFound: true }] });
