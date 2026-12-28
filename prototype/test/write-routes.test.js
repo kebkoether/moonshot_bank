@@ -208,14 +208,19 @@ test("the five-minute snapshot throttle actually throttles", async () => {
 });
 
 test("addresses are validated and capped", async () => {
+  // A bad address, or one over the cap, is a wallet with an error, not a 400
+  // for the whole list (test/portfolio-bad-wallet.test.js); still nothing
+  // loaded for it.
   const bad = await request(app, "POST", "/api/v1/portfolio", { body: { addresses: ["gABC"] } });
-  assert.equal(bad.status, 400);
+  assert.equal(bad.status, 200);
+  assert.deepEqual(bad.body.wallets.map((w) => [w.address, w.error]), [["gABC", "Not a valid Stellar address"]]);
 
   const many = await request(app, "POST", "/api/v1/portfolio", {
     body: { addresses: Array.from({ length: 26 }, addr) },
   });
-  assert.equal(many.status, 400);
-  assert.match(many.body.error, /Too many addresses/);
+  assert.equal(many.status, 200);
+  assert.equal(many.body.wallets.filter((w) => !w.error).length, 25);
+  assert.match(many.body.wallets.find((w) => w.error).error, /25 wallets at most/);
 
   // The empty-payload response is unchanged.
   const empty = await request(app, "POST", "/api/v1/portfolio", { body: { addresses: [] } });
