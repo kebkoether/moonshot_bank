@@ -3,9 +3,13 @@
 //
 // The adapter's pool-factory discovery called rpc.getEventsForContract, which
 // doesn't exist, so only the five built-in pools were ever read: one wallet's
-// 900 XLM in "Fixed v2.1" (a Blend pool deployed outside the factory) didn't
-// show. lib/adapters/blend-wallet-pools.js reads the contracts the wallet has
-// called from Horizon and keeps the ones running Blend's v2 pool code.
+// 900 XLM in "Fixed v2.1" didn't show. lib/adapters/blend-wallet-pools.js
+// reads the contracts the wallet has called from Horizon and keeps the ones
+// running Blend's v2 pool code.
+//
+// "Fixed v2.1" came from Blend's v2.1 pool factory, which only v2's was asked
+// about, so the page called it "not deployed by Blend's factory". Both are
+// asked now (docs.blend.capital/mainnet-deployments lists both).
 
 const { wallet } = require("./helpers");
 
@@ -27,10 +31,12 @@ const Blend = require("../lib/adapters/blend");
 
 const { BLEND_V2_POOL_WASM } = walletPools;
 const id = (n) => StrKey.encodeContract(Buffer.alloc(32, n));
-const FACTORY = "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU";
+const FACTORY = "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU"; //     v2's
+const FACTORY_V21 = "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL"; // v2.1's
 const FIXED = "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"; // built in
-const PACT = id(1); //    a factory pool that isn't built in
-const CUSTOM = id(2); //  Blend's code, not deployed by the factory
+const FIXED_V21 = "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO"; // v2.1's "Fixed v2.1"
+const PACT = id(1); //    a v2 factory pool that isn't built in
+const CUSTOM = id(2); //  Blend's code, deployed by neither factory
 const AMM = id(3); //     some other contract
 const SAC = id(4); //     a Stellar Asset Contract
 const GONE = id(5); //    no instance on the ledger
@@ -44,17 +50,23 @@ function instance(wasmHex, name) {
 const LEDGER = {
   [FIXED]: instance(BLEND_V2_POOL_WASM, "Fixed"),
   [PACT]: instance(BLEND_V2_POOL_WASM, "Pact"),
-  [CUSTOM]: instance(BLEND_V2_POOL_WASM, "Fixed v2.1"),
+  [FIXED_V21]: instance(BLEND_V2_POOL_WASM, "Fixed v2.1"),
+  [CUSTOM]: instance(BLEND_V2_POOL_WASM, "Custom"),
   [AMM]: instance("ab".repeat(32), null),
   [SAC]: instance(null, null),
 };
-const FACTORY_POOLS = new Set([FIXED, PACT]);
+const FACTORY_POOLS = { [FACTORY]: new Set([FIXED, PACT]), [FACTORY_V21]: new Set([FIXED_V21]) };
+let isPoolCalls; // [factory, contract] for each is_pool asked
+const isPool = (contract, args) => {
+  isPoolCalls.push([contract, scValToNative(args[0])]);
+  return nativeToScVal(FACTORY_POOLS[contract].has(scValToNative(args[0])));
+};
 function rateLimit() { const e = new Error("Request failed with status code 429"); e.response = { status: 429 }; return e; }
 
 function classifyMocks() {
   contractData = async (c) => LEDGER[c] || null;
   simulate = async (contract, method, args) => {
-    if (contract === FACTORY && method === "is_pool") return nativeToScVal(FACTORY_POOLS.has(scValToNative(args[0])));
+    if (FACTORY_POOLS[contract] && method === "is_pool") return isPool(contract, args);
     throw new Error(`unexpected simulate ${method}`);
   };
 }
@@ -89,23 +101,47 @@ function horizon(ops, msPerCall = 0) {
 test.beforeEach((t) => {
   walletPools._resetForTests();
   horizonCalls = [];
+  isPoolCalls = [];
   clock = Date.UTC(2026, 9, 30, 12);
   t.mock.method(Date, "now", () => clock);
   classifyMocks();
 });
 
-const find = (address, ms = 3000) => walletPools.walletBlendPools(address, { deadline: Date.now() + ms, factoryId: FACTORY });
+const find = (address, ms = 3000) => walletPools.walletBlendPools(address, { deadline: Date.now() + ms, factoryIds: [FACTORY, FACTORY_V21] });
 
 // ── Finding pools ───────────────────────────────────────────────────────────
 
-test("keeps the contracts the wallet called that run Blend's pool code, with their names", async () => {
-  horizon([invoke(AMM), payment(), invoke(PACT), invoke(SAC), invoke(GONE), invoke(CUSTOM), invoke(PACT), invoke(FIXED)]);
+test("keeps the contracts the wallet called that run Blend's pool code, with their names and whether Blend deployed them", async () => {
+  horizon([invoke(AMM), payment(), invoke(PACT), invoke(SAC), invoke(GONE), invoke(CUSTOM), invoke(FIXED_V21), invoke(PACT), invoke(FIXED)]);
   const pools = await find(wallet().publicKey());
   assert.deepEqual(pools.map((p) => [p.contractId, p.name, p.factory]).sort(), [
     [FIXED, "Fixed", true],
     [PACT, "Pact", true],
-    [CUSTOM, "Fixed v2.1", false],
+    [FIXED_V21, "Fixed v2.1", true],
+    [CUSTOM, "Custom", false],
   ].sort());
+});
+
+test("Blend's factories are asked in turn: v2.1's only when v2's says no", async () => {
+  horizon([invoke(PACT), invoke(FIXED_V21), invoke(CUSTOM)]);
+  await find(wallet().publicKey());
+  const asked = (c) => isPoolCalls.filter(([, pool]) => pool === c).map(([f]) => f);
+  assert.deepEqual(asked(PACT), [FACTORY], "a v2 pool: one question");
+  assert.deepEqual(asked(FIXED_V21), [FACTORY, FACTORY_V21]);
+  assert.deepEqual(asked(CUSTOM), [FACTORY, FACTORY_V21], "neither: both asked");
+  assert.deepEqual(asked(AMM), [], "not Blend's code: no factory asked");
+});
+
+test("a factory that can't answer now leaves the pool to be asked about again", async () => {
+  horizon([invoke(FIXED_V21)]);
+  const a = wallet().publicKey();
+  simulate = async (contract, method, args) => {
+    if (contract === FACTORY_V21) throw rateLimit();
+    return isPool(contract, args);
+  };
+  assert.deepEqual(await find(a), [], "not remembered as deployed by neither");
+  classifyMocks();
+  assert.deepEqual((await find(a)).map((p) => [p.contractId, p.factory]), [[FIXED_V21, true]]);
 });
 
 test("a long history is read newest first, and the next load carries on where this one stopped", async () => {
@@ -177,11 +213,11 @@ let poolReads;
 function blendPoolMocks({ failCustom = false } = {}) {
   poolReads = [];
   simulate = async (contract, method, args = []) => {
-    if (contract === FACTORY && method === "is_pool") return nativeToScVal(FACTORY_POOLS.has(scValToNative(args[0])));
+    if (FACTORY_POOLS[contract] && method === "is_pool") return isPool(contract, args);
     if (method === "get_reserve_list") {
       poolReads.push(contract);
       if (contract === CUSTOM && failCustom) throw rateLimit();
-      return nativeToScVal(contract === CUSTOM ? [XLM_SAC] : []);
+      return nativeToScVal([CUSTOM, FIXED_V21, PACT].includes(contract) ? [XLM_SAC] : []);
     }
     if (method === "get_positions") {
       return nativeToScVal({ collateral: { 0: 900_0000000n }, liabilities: {}, supply: {} });
@@ -197,16 +233,18 @@ function blendPoolMocks({ failCustom = false } = {}) {
   };
 }
 
-test("Blend: a pool from the wallet's history is read, named, and a built-in pool isn't read twice", async () => {
-  horizon([invoke(CUSTOM), invoke(FIXED)]);
+test("Blend: pools from the wallet's history are read and named; only one neither factory deployed says so; a built-in pool isn't read twice", async () => {
+  horizon([invoke(PACT), invoke(FIXED_V21), invoke(CUSTOM), invoke(FIXED)]);
   blendPoolMocks();
   const positions = await Blend.getPositions(wallet().publicKey());
-  assert.deepEqual(positions.map((p) => [p.poolName, p.asset, p.underlyingAmount]), [
-    ["Fixed v2.1 (not deployed by Blend's factory)", "XLM", 900],
+  assert.deepEqual(positions.map((p) => [p.poolName, p.asset, p.underlyingAmount]).sort(), [
+    ["Custom (not deployed by Blend's factories)", "XLM", 900],
+    ["Fixed v2.1", "XLM", 900],
+    ["Pact", "XLM", 900],
   ]);
-  assert.ok(Math.abs(positions[0].valueUSD - 900 * 0.17) < 1e-9);
+  assert.ok(positions.every((p) => Math.abs(p.valueUSD - 900 * 0.17) < 1e-9));
   assert.equal(poolReads.filter((c) => c === FIXED).length, 1, "a built-in pool in the history isn't read a second time");
-  assert.equal(positions.__blendPoolGroups[0].poolContractId, CUSTOM);
+  assert.deepEqual(positions.__blendPoolGroups.map((g) => g.poolContractId).sort(), [PACT, FIXED_V21, CUSTOM].sort());
 });
 
 test("Blend: a found pool that can't be read fails the adapter, like a built-in pool", async () => {
