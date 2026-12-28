@@ -16,7 +16,12 @@
  * - accounts: every wallet (G…) the transaction names, the one that made
  *   it first, then the fee payer, then in order of appearance. Asset
  *   issuers are left out: they're part of an asset's name, not a party.
+ * - balanceChanges: each wallet's balance changes, netted per asset, fee
+ *   included (lib/tx-balances.js), when `effects` (Horizon's for the
+ *   transaction) are given; else null.
  */
+
+const { balanceChanges } = require("./tx-balances");
 
 const ACCOUNT = /^G[A-Z2-7]{55}$/;
 const HASH = /^[0-9a-f]{64}$/;
@@ -54,7 +59,7 @@ function accountsIn(op) {
   return found;
 }
 
-function txView(tx, ops, { recordOf, describeOp }) {
+function txView(tx, ops, { recordOf, describeOp, effects = null }) {
   const operations = ops.map((op) => {
     const source = op.source_account || tx.source_account;
     const d = describeOp(op, source);
@@ -75,6 +80,7 @@ function txView(tx, ops, { recordOf, describeOp }) {
     operationCount: tx.operation_count ?? operations.length,
     operations,
     accounts,
+    balanceChanges: Array.isArray(effects) ? balanceChanges(tx, ops, effects) : null,
   };
 }
 

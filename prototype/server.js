@@ -733,9 +733,24 @@ app.get("/api/v1/tx/:hash", async (req, res) => {
       h.transactions().transaction(hash).call(),
       h.operations().forTransaction(hash).limit(200).call(),
     ]);
+    // Its effects, for each wallet's balance changes (up to 2,000, 10 pages).
+    // Without all of them the page lists the operations alone.
+    let effects = null;
+    try {
+      const all = [];
+      let page = await h.effects().forTransaction(hash).limit(200).call();
+      for (let n = 1; n <= 10; n++) {
+        all.push(...page.records);
+        if (page.records.length < 200) { effects = all; break; }
+        if (n < 10) page = await page.next();
+      }
+    } catch (e) {
+      console.error("Transaction effects error:", e.message);
+    }
     const view = txView(tx, ops.records, {
       recordOf: historyRecord,
       describeOp: (op, address) => describe(op, { address, lookalikeOf: null, dustBelowXLM: DUST_XLM }),
+      effects,
     });
     const { txWarnings, historiesNeeded } = require("./lib/tx-warnings");
     const { directoryEntries } = require("./lib/directory");

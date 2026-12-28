@@ -430,7 +430,10 @@ function describe(op, ctx) {
       const amount = `${fmtAmount(op.amount)} ${op.asset_type === "native" ? "XLM" : assetLabel(op.asset_code, op.asset_issuer)}`;
       if (op.to === address && op.from !== address) {
         if (op.asset_type === "native" && parseFloat(op.amount) < dust) {
-          return result(`Possible spam: a tiny payment of ${amount} from ${short(op.from)}${lookIn}`, "spam-dust");
+          // From a look-alike of an address the wallet paid, a tiny payment is
+          // address poisoning: it's there to be copied by mistake next time.
+          if (lookIn) return result(`Possible scam: a tiny payment of ${amount} from ${short(op.from)}${lookIn}`, "lookalike-in");
+          return result(`Possible spam: a tiny payment of ${amount} from ${short(op.from)}`, "spam-dust");
         }
         if (lookIn) return result(`Possible scam: ${amount} from ${short(op.from)}${lookIn}`, "lookalike-in");
         return result(`Received ${amount} from ${short(op.from)}`, "receive");
