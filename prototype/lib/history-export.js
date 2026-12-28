@@ -19,11 +19,14 @@
  * pages of each kind, or 100 seconds. A limit cuts the file at a whole
  * transaction, and the result says so.
  *
- * Each row also has the wallet's balance of that asset right after it
+ * Each row also says what happened in one plain sentence (description, from
+ * lib/describe-row.js), and has the wallet's balance of that asset right after it
  * (balance_after), counted back from the wallet's balances read once the
  * history has been read, and the result has each asset's balance before the
  * file's first row (its opening balance for the period).
  */
+
+const { rowDescriber } = require("./describe-row");
 
 const PAGE_SIZE = 200;
 const MAX_ROWS = 10_000;
@@ -31,10 +34,14 @@ const MAX_PAGES = 100;
 const TIME_LIMIT_MS = 100_000;
 
 // Each row's fields, in the file's order (the file adds the wallet's label).
+// description is last, so columns read by position stay where they were.
 const COLUMNS = [
   "date_utc", "wallet", "type", "direction", "amount", "asset", "asset_id", "balance_after",
-  "counterparty", "operation_type", "memo", "transaction_hash", "operation_id", "notes",
+  "counterparty", "operation_type", "memo", "transaction_hash", "operation_id", "notes", "description",
 ];
+// What the page gets: the file's columns, and the rule that wrote each
+// description (the page names the user's own wallets with it; not in the file).
+const JSON_COLUMNS = [...COLUMNS, "description_rule"];
 
 // ── Ids ─────────────────────────────────────────────────────────────────────
 // Horizon ids are TOIDs: ledger << 32 | transaction order << 12 | operation
@@ -202,8 +209,9 @@ function memoOf(tx) {
  * Rows from what was read. `floor`: transactions with a lower id are left out
  * (the cut when a limit stopped the reading).
  */
-function buildRows(address, { effects, operations, transactions }, floor = 0n, { opsComplete = true } = {}) {
+function buildRows(address, { effects, operations, transactions }, floor = 0n, { opsComplete = true, dustBelowXLM } = {}) {
   const noOp = opsComplete ? "another account's operation" : NO_OPERATION_LISTED;
+  const describer = rowDescriber(address, { effects, operations }, { opsComplete, dustBelowXLM });
   const ops = new Map(operations.map((o) => [String(o.id), o]));
   const txs = new Map(transactions.map((t) => [txIdOf(t.paging_token), t]));
 
@@ -221,7 +229,7 @@ function buildRows(address, { effects, operations, transactions }, floor = 0n, {
     const index = Number(String(e.paging_token).split("-")[1] || 0);
     legsOf(e, debitedIn.has(opId)).forEach((leg, i) => {
       const incoming = !leg.amount.startsWith("-");
-      rows.push({
+      const row = {
         sort: [txId, BigInt(opId), index, i],
         date_utc: e.created_at,
         wallet: address,
@@ -236,7 +244,11 @@ function buildRows(address, { effects, operations, transactions }, floor = 0n, {
         transaction_hash: (op && op.transaction_hash) || (tx && tx.hash) || "",
         operation_id: opId,
         notes: [leg.notes, op ? "" : noOp].filter(Boolean).join("; "),
-      });
+      };
+      const d = describer.leg(e, op, row);
+      row.description = d.text;
+      row.description_rule = d.rule;
+      rows.push(row);
     });
   }
 
@@ -249,7 +261,7 @@ function buildRows(address, { effects, operations, transactions }, floor = 0n, {
     const notes = [];
     if (tx.successful === false) notes.push("failed transaction: only the fee was charged");
     if (tx.fee_account && tx.source_account && tx.source_account !== address) notes.push(`fee paid for ${tx.source_account}`);
-    rows.push({
+    const row = {
       sort: [txId, 0n, -1, 0], // charged before the transaction's operations run
       date_utc: tx.created_at,
       wallet: address,
@@ -264,7 +276,11 @@ function buildRows(address, { effects, operations, transactions }, floor = 0n, {
       transaction_hash: tx.hash || "",
       operation_id: "",
       notes: notes.join("; "),
-    });
+    };
+    const d = describer.fee(tx, row);
+    row.description = d.text;
+    row.description_rule = d.rule;
+    rows.push(row);
   }
 
   rows.sort((a, b) => {
@@ -372,6 +388,7 @@ function byDeadline(promise, deadline, now) {
  */
 async function readHistory(address, {
   page, account, maxRows = MAX_ROWS, maxPages = MAX_PAGES, timeLimitMs = TIME_LIMIT_MS, now = Date.now, retryDelayMs = 1000,
+  dustBelowXLM,
 }) {
   const deadline = now() + timeLimitMs;
   const stream = () => ({ records: [], cursor: null, done: false, stopped: null, pages: 0, oldestTx: null, reachedFloor: false });
@@ -473,7 +490,7 @@ async function readHistory(address, {
   const floor = effectsFloor === null || txFloor === null ? null : (effectsFloor > txFloor ? effectsFloor : txFloor);
   let rows = floor === null ? [] : buildRows(address, {
     effects: s.effects.records, operations: s.operations.records, transactions: s.transactions.records,
-  }, floor, { opsComplete: !!(s.operations.done || s.operations.reachedFloor) });
+  }, floor, { opsComplete: !!(s.operations.done || s.operations.reachedFloor), dustBelowXLM });
   let complete = floor === 0n;
   let limit = complete ? null
     : s.effects.stopped || s.transactions.stopped || s.operations.stopped || "limit";
@@ -558,10 +575,10 @@ function _resetForTests() {
   running.clear();
 }
 
-/** Rows as arrays in COLUMNS order, for JSON. */
-const asArrays = (rows) => rows.map((r) => COLUMNS.map((c) => r[c]));
+/** Rows as arrays in JSON_COLUMNS order, for JSON. */
+const asArrays = (rows) => rows.map((r) => JSON_COLUMNS.map((c) => r[c]));
 
 module.exports = {
-  readHistory, exportHistory, buildRows, asArrays, addBalances, COLUMNS,
+  readHistory, exportHistory, buildRows, asArrays, addBalances, COLUMNS, JSON_COLUMNS,
   PAGE_SIZE, MAX_ROWS, MAX_PAGES, TIME_LIMIT_MS, _resetForTests,
 };
