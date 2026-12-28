@@ -36,11 +36,11 @@ function page(routes) {
   };
   const src = ["loadJson", "loadFailedHtml", "renderHistory", "renderNfts"].map(lift).join("\n");
   const p = new Function("env", `
-    const { API_BASE, currentData, historyShowAll, fetch, escapeHtml, shortenAddr, safeUrl } = env;
+    const { API_BASE, currentData, historyShowAll, fetch, escapeHtml, shortenAddr, safeUrl, PlainWords } = env;
     let historyData = null, nftsData = null;
     ${src}
     return { loadJson, loadFailedHtml, renderHistory, renderNfts, state: () => ({ historyData, nftsData }) };
-  `)({ API_BASE: "", currentData: { address: "GME" }, historyShowAll: false, fetch, escapeHtml, shortenAddr: (a) => String(a).slice(0, 4), safeUrl: (u) => u });
+  `)({ API_BASE: "", currentData: { address: "GME" }, historyShowAll: false, fetch, escapeHtml, shortenAddr: (a) => String(a).slice(0, 4), safeUrl: (u) => u, PlainWords: require("../public/plain-words") });
   return { ...p, calls };
 }
 
@@ -68,7 +68,7 @@ test("History: a failed load shows why, isn't kept, and the next visit tries aga
 
   answer = [200, { history: [], hidden: { dust: 0, claimable: 0 } }];
   await p.renderHistory(tab);
-  assert.match(tab.innerHTML, /No transaction history/);
+  assert.match(tab.innerHTML, /No activity yet/);
   await p.renderHistory(tab);
   assert.equal(p.calls.length, 2, "a good answer is kept");
 
@@ -99,7 +99,7 @@ test("NFTs: each check that failed is named, the rest still shows, and failures 
   nfts = [200, { nfts: [] }];
   await p.renderNfts(tab);
   assert.match(tab.innerHTML, /^<div class="error-banner">Couldn't load Soroban smart-contract collections \(SEP-50\): Failed to fetch collectibles<\/div>/);
-  assert.match(tab.innerHTML, /No NFTs detected\.[\s\S]*Checked classic Stellar assets \(SEP-39\)\./);
+  assert.match(tab.innerHTML, /No NFTs in this wallet\.[\s\S]*Checked classic Stellar assets \(SEP-39\)\./);
   assert.doesNotMatch(tab.innerHTML, /Checked[^<]*SEP-50/);
   assert.equal(p.calls.length, 4);
 
@@ -119,5 +119,5 @@ test("NFTs: what the other check found still shows under the failed one's note",
   await p.renderNfts(tab);
   assert.match(tab.innerHTML, /^<div class="error-banner">Couldn't load Soroban smart-contract collections \(SEP-50\): Rate limit exceeded — 60 requests per minute<\/div>/);
   assert.match(tab.innerHTML, /Classic Stellar NFTs[\s\S]*Skull #1/);
-  assert.doesNotMatch(tab.innerHTML, /No NFTs detected/);
+  assert.doesNotMatch(tab.innerHTML, /No NFTs in this wallet/);
 });
