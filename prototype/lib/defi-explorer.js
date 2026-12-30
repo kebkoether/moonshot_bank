@@ -34,6 +34,7 @@
  */
 
 const { simulateContractCall, getTokenBalanceStrict, getTokenMetadata } = require("./soroban-rpc");
+const { soroswapPairAddresses } = require("./soroswap-pairs");
 const pricingEngine = require("./pricing-engine");
 const BlendAdapter = require("./adapters/blend");
 const UpshiftAdapter = require("./adapters/upshift");
@@ -498,40 +499,28 @@ async function fetchSushi() {
 
 // ── Soroswap ────────────────────────────────────────────────────────────────
 
-const SOROSWAP_FACTORY = "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2";
-const SOROSWAP_UNIVERSE_TTL = 60 * 60_000;
-
-let _soroswapUniverse = { pairs: [], ts: 0 };
+// Every pair (lib/soroswap-pairs.js, shared with LP Discovery), each with its
+// two tokens. A pair's tokens never change: kept once read. A pair whose
+// tokens can't be read fails this refresh (the card keeps its last good
+// value, marked stale), where it used to be left out for an hour.
+const _soroswapPairTokens = new Map(); // pair -> { token0, token1 }
 
 async function _soroswapPairUniverse() {
-  const now = Date.now();
-  if (_soroswapUniverse.pairs.length > 0 && now - _soroswapUniverse.ts < SOROSWAP_UNIVERSE_TTL) {
-    return _soroswapUniverse.pairs;
-  }
-  const lenRaw = await simulateContractCall(SOROSWAP_FACTORY, "all_pairs_length");
-  const total = Number(scValToNative(lenRaw));
-  if (!Number.isFinite(total) || total <= 0) return _soroswapUniverse.pairs;
-
-  const idxs = Array.from({ length: total }, (_, i) => i);
-  const addrs = await _parallelMap(idxs, async (i) => {
-    const r = await simulateContractCall(SOROSWAP_FACTORY, "all_pairs", [
-      nativeToScVal(i, { type: "u32" }),
-    ]);
-    return scValToNative(r);
-  });
-
-  // Resolve token ids per pair (cache these with the universe — they never change)
-  const pairs = await _parallelMap(addrs.filter(Boolean), async (addr) => {
+  const addrs = await soroswapPairAddresses();
+  const missing = addrs.filter((a) => !_soroswapPairTokens.has(a));
+  const read = await _parallelMap(missing, async (addr) => {
     const [t0raw, t1raw] = await Promise.all([
       simulateContractCall(addr, "token_0"),
       simulateContractCall(addr, "token_1"),
     ]);
-    return { address: addr, token0: scValToNative(t0raw), token1: scValToNative(t1raw) };
+    const token0 = scValToNative(t0raw), token1 = scValToNative(t1raw);
+    if (typeof token0 !== "string" || typeof token1 !== "string") throw new Error(`no tokens for ${addr.slice(0, 8)}`);
+    return { token0, token1 };
   });
-
-  const clean = pairs.filter(Boolean);
-  if (clean.length > 0) _soroswapUniverse = { pairs: clean, ts: now };
-  return _soroswapUniverse.pairs;
+  read.forEach((t, i) => { if (t) _soroswapPairTokens.set(missing[i], t); });
+  const failed = read.filter((t) => !t).length;
+  if (failed > 0) throw new Error(`${failed} of ${addrs.length} Soroswap pairs' tokens couldn't be read`);
+  return addrs.map((address) => ({ address, ..._soroswapPairTokens.get(address) }));
 }
 
 async function fetchSoroswap() {
@@ -1272,6 +1261,7 @@ function _resetForTests() {
   _decimalsCache.clear();
   _sushiPools.clear();
   _sushiNoPool.clear();
+  _soroswapPairTokens.clear();
 }
 
 module.exports = { start, getSnapshot, getProtocolDetail, refreshOnce, _resetForTests, _setDeadlineForTests, _sushiDeps, MIN_POOL_TVL_USD };

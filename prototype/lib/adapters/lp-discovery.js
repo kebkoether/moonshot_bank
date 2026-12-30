@@ -9,9 +9,10 @@
  *                including per-token deposited amounts.
  *
  *   Soroswap   — Factory contract enumeration. factory.all_pairs_length() +
- *                factory.all_pairs(i) yields every pair on mainnet (once,
- *                cached for 1 hour). Then balance(user) on each pair; any
- *                nonzero result is a position.
+ *                factory.all_pairs(i) yields every pair on mainnet
+ *                (lib/soroswap-pairs.js: complete or not used, refreshed
+ *                hourly). Then balance(user) on each pair; any nonzero
+ *                result is a position.
  *
  * SushiSwap V3 is intentionally NOT handled here — the existing
  * lp-positions.js already implements Uniswap-V3 concentrated-liquidity
@@ -28,15 +29,13 @@ const {
   isTransientRpcError,
 } = require("../soroban-rpc");
 const StellarSdk = require("@stellar/stellar-sdk");
-const { Address, nativeToScVal, scValToNative } = StellarSdk;
+const { Address, scValToNative } = StellarSdk;
 const { lpTokenUSD } = require("../lp-token-price");
+const { soroswapPairAddresses } = require("../soroswap-pairs");
 
 // ── Config ──────────────────────────────────────────────────────────────────
 
 const AQUA_API = "https://amm-api.aqua.network/api/external/v2";
-const SOROSWAP_FACTORY = "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2";
-
-const SOROSWAP_UNIVERSE_TTL = 60 * 60_000; // pool universe changes rarely; refresh hourly
 // Soroban RPC parallel batch size. 5 was safe-but-slow: a 214-pair balance
 // sweep took ~8s/wallet and dominated portfolio load time. 10 halves that;
 // tune via env if the RPC provider starts returning 429s.
@@ -56,13 +55,10 @@ function _shortAmount(v, decimals = 7) {
 
 function _sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-// Run `worker` over each item with bounded concurrency. Retries once on
-// transient rate-limit errors (HTTP 429) with a small backoff, since
-// Soroban RPC providers return those under load. Errors that survive the
-// retry produce a null slot for that item.
-// Like _parallelMap but returns Promise.allSettled-style records so callers
-// can tell "read fine, zero" from "could not read". Rate-limit retries are
-// handled one layer down in soroban-rpc's withRpcRetry.
+// Run `worker` over each item with bounded concurrency, returning
+// Promise.allSettled-style records so callers can tell "read fine, zero"
+// from "could not read". Rate-limit retries are handled one layer down in
+// soroban-rpc's withRpcRetry.
 async function _parallelMapSettled(items, worker, concurrency = CONCURRENCY) {
   const out = new Array(items.length);
   let i = 0;
@@ -73,27 +69,6 @@ async function _parallelMapSettled(items, worker, concurrency = CONCURRENCY) {
         out[idx] = { status: "fulfilled", value: await worker(items[idx], idx) };
       } catch (e) {
         out[idx] = { status: "rejected", reason: e };
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, pump));
-  return out;
-}
-
-async function _parallelMap(items, worker, concurrency = CONCURRENCY) {
-  const out = new Array(items.length);
-  let i = 0;
-  async function pump() {
-    while (i < items.length) {
-      const idx = i++;
-      try {
-        out[idx] = await worker(items[idx], idx);
-      } catch (e) {
-        if (/429|rate/i.test(e?.message || "")) {
-          await _sleep(300 + Math.random() * 400);
-          try { out[idx] = await worker(items[idx], idx); }
-          catch (e2) { out[idx] = null; }
-        } else { out[idx] = null; }
       }
     }
   }
@@ -175,38 +150,10 @@ async function discoverAquariusPositions(userAddress, priceCtx) {
 
 // ── Soroswap (on-chain factory enumeration) ─────────────────────────────────
 
-let _soroswapUniverse = { pairs: [], ts: 0 };
-
-async function _refreshSoroswapUniverse() {
-  const now = Date.now();
-  if (_soroswapUniverse.pairs.length > 0 && now - _soroswapUniverse.ts < SOROSWAP_UNIVERSE_TTL) {
-    return _soroswapUniverse.pairs;
-  }
-  try {
-    const lenResult = await simulateContractCall(SOROSWAP_FACTORY, "all_pairs_length");
-    const total = Number(scValToNative(lenResult));
-    if (!Number.isFinite(total) || total <= 0) return _soroswapUniverse.pairs;
-
-    const indices = Array.from({ length: total }, (_, i) => i);
-    const addresses = await _parallelMap(indices, async (i) => {
-      const r = await simulateContractCall(SOROSWAP_FACTORY, "all_pairs", [
-        nativeToScVal(i, { type: "u32" }),
-      ]);
-      const v = scValToNative(r);
-      return typeof v === "string" ? v : (v?.toString?.() || null);
-    });
-    const pairs = addresses.filter(Boolean);
-    _soroswapUniverse = { pairs, ts: Date.now() };
-    console.log(`[lp-discovery] Soroswap universe: ${pairs.length} pairs cached`);
-    return pairs;
-  } catch (e) {
-    console.warn("[lp-discovery] Soroswap universe fetch failed:", e.message);
-    return _soroswapUniverse.pairs;
-  }
-}
-
 async function discoverSoroswapPositions(userAddress, priceCtx) {
-  const pairs = await _refreshSoroswapUniverse();
+  // Every pair, or a throw (lib/soroswap-pairs.js): a pair left out of the
+  // list would be a position nobody sees, with nothing marked missing.
+  const pairs = await soroswapPairAddresses();
   if (pairs.length === 0) return [];
 
   // Phase 1: fan out balance() calls in parallel. Almost all wallets hold
@@ -351,4 +298,4 @@ module.exports.discoverSoroswapPositions = discoverSoroswapPositions;
 // Exposed so the server can hydrate the Soroswap pair universe at boot /
 // on a schedule — enumerating the factory takes many seconds, and doing it
 // lazily made the first wallet load of the hour eat the whole cost.
-module.exports.warmSoroswapUniverse = _refreshSoroswapUniverse;
+module.exports.warmSoroswapUniverse = () => soroswapPairAddresses({ refresh: true });
