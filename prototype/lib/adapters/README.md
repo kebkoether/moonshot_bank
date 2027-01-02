@@ -24,8 +24,11 @@ itself on-chain. **A property of the token contract.** Examples:
 Resolution path (already implemented by adapters):
 
 1. Check `token-universe.js` for an explicit entry — these are canonical.
-2. If not found, call `getTokenMetadata()` on the Soroban contract.
-3. Fall back to 7 as a last resort and emit a warning.
+2. If not found, call `getTokenMetadata()` on the Soroban contract. It
+   throws when the RPC couldn't be asked (a 429 or a network error after
+   the retries): let that fail the adapter or leave the position out, and
+   don't cache it.
+3. Only a token that has no `decimals` function gets 7 from it.
 
 **Never hardcode 7 in an adapter.** Every position must trace its decimals
 back to the actual token, or you will silently misreport 8-decimal tokens

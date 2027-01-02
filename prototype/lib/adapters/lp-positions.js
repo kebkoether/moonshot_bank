@@ -190,12 +190,11 @@ async function _detectSushiV3(userAddress, priceCtx) {
       const owed1 = BigInt(info.tokens_owed1 ?? 0);
       if (liquidity === 0n && owed0 === 0n && owed1 === 0n) continue; // closed-out NFT
 
-      const [meta0, meta1] = await Promise.all([
-        getTokenMetadata(info.token0).catch(() => null),
-        getTokenMetadata(info.token1).catch(() => null),
-      ]);
-      const token0 = { contractId: info.token0, code: meta0?.symbol || "?", decimals: meta0?.decimals ?? 7 };
-      const token1 = { contractId: info.token1, code: meta1?.symbol || "?", decimals: meta1?.decimals ?? 7 };
+      // A read that couldn't be made throws (caught below: the adapter
+      // fails), rather than counting the token at 7 decimals.
+      const [meta0, meta1] = await Promise.all([getTokenMetadata(info.token0), getTokenMetadata(info.token1)]);
+      const token0 = { contractId: info.token0, code: meta0.symbol || "?", decimals: meta0.decimals };
+      const token1 = { contractId: info.token1, code: meta1.symbol || "?", decimals: meta1.decimals };
 
       // Principal at the live pool price. A failed pool/principal read is
       // an ERROR, not a zero: the old code logged it and carried on with
@@ -333,15 +332,10 @@ async function _classifyPool(contractId) {
 
   // Resolve token metadata for nice display.
   const { getTokenMetadata } = require("../soroban-rpc");
+  // A read that couldn't be made throws: the pool can't be valued now.
   const tokenMeta = await Promise.all(
     tokens.map((t) =>
-      getTokenMetadata(t)
-        .then((m) => ({
-          contractId: t,
-          code: m?.symbol || "?",
-          decimals: m?.decimals ?? 7,
-        }))
-        .catch(() => ({ contractId: t, code: "?", decimals: 7 }))
+      getTokenMetadata(t).then((m) => ({ contractId: t, code: m.symbol || "?", decimals: m.decimals }))
     )
   );
 
@@ -366,6 +360,11 @@ async function _discoverPools(userAddress) {
 
   // Probe in parallel — each takes ~3 RPC calls, so cap concurrency.
   const classifications = await Promise.allSettled(candidates.map((c) => _classifyPool(c)));
+  // A pool whose tokens couldn't be read fails the adapter (the server then
+  // serves its last good result), rather than going missing or counting at
+  // 7 decimals; nothing is cached.
+  const failed = classifications.find((r) => r.status === "rejected");
+  if (failed) throw new Error(`LP Positions: ${failed.reason?.message || failed.reason}`);
   const discovered = classifications
     .filter((r) => r.status === "fulfilled" && r.value !== null)
     .map((r) => r.value);

@@ -344,19 +344,24 @@ async function _resolveAssetMetadata(assetAddress) {
   }
 
   if (decimals == null || !symbol) {
+    let meta = null;
     try {
-      const meta = await getTokenMetadata(assetAddress);
-      if (meta) {
-        if (decimals == null) decimals = meta.decimals;
-        if (!symbol) symbol = meta.symbol;
-        try {
-          tokenUniverse.add(assetAddress, { symbol, decimals, source: "blend-discovered" });
-        } catch (_) {}
-      }
-    } catch (_) {}
+      meta = await getTokenMetadata(assetAddress);
+    } catch (e) {
+      // Couldn't ask. Without the decimals the reserve can't be valued:
+      // fail (the adapter, or this reserve on the DeFi tab) rather than
+      // guess 7. A missing symbol alone can wait.
+      if (decimals == null) throw e;
+    }
+    if (meta) {
+      if (decimals == null) decimals = meta.decimals;
+      if (!symbol) symbol = meta.symbol;
+      try {
+        tokenUniverse.add(assetAddress, { symbol, decimals, source: "blend-discovered" });
+      } catch (_) {}
+    }
   }
 
-  if (decimals == null) decimals = 7;
   if (!symbol) symbol = "???";
   return { symbol, decimals };
 }

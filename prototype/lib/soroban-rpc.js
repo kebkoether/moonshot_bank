@@ -184,31 +184,33 @@ async function getTokenBalanceStrict(contractId, userAddress) {
 }
 
 /**
- * Get token metadata (name, symbol, decimals)
+ * Get token metadata (name, symbol, decimals).
+ *
+ * A read the RPC couldn't make (a 429 or a network error, still failing
+ * after withRpcRetry's tries) THROWS. It used to come back as
+ * { symbol: "???", decimals: 7 }, as if that were the token's own answer:
+ * a 9-decimal token's position read 100 times its size, an 18-decimal one
+ * 10^11 times, and LP Discovery kept the wrong answer until a restart.
+ * Only the contract's own answer falls back: a simulation that fails
+ * because the contract has no such function gives "Unknown", "???" or 7,
+ * as before.
  */
 async function getTokenMetadata(contractId) {
-  try {
-    const [nameResult, symbolResult, decimalsResult] = await Promise.allSettled([
-      simulateContractCall(contractId, "name"),
-      simulateContractCall(contractId, "symbol"),
-      simulateContractCall(contractId, "decimals"),
-    ]);
-
-    return {
-      name: nameResult.status === "fulfilled" && nameResult.value
-        ? scValToNative(nameResult.value)
-        : "Unknown",
-      symbol: symbolResult.status === "fulfilled" && symbolResult.value
-        ? scValToNative(symbolResult.value)
-        : "???",
-      decimals: decimalsResult.status === "fulfilled" && decimalsResult.value
-        ? Number(scValToNative(decimalsResult.value))
-        : 7,
-    };
-  } catch (e) {
-    console.error(`Token metadata error for ${contractId}:`, e.message);
-    return { name: "Unknown", symbol: "???", decimals: 7 };
-  }
+  const read = async (method, fallback, convert) => {
+    try {
+      const value = await simulateContractCall(contractId, method);
+      return value ? convert(scValToNative(value)) : fallback;
+    } catch (e) {
+      if (/^Simulation failed:/.test(String(e?.message || "")) && !isTransientRpcError(e)) return fallback;
+      throw new Error(`Token metadata for ${contractId.slice(0, 8)}… couldn't be read: ${e?.message || e}`);
+    }
+  };
+  const [name, symbol, decimals] = await Promise.all([
+    read("name", "Unknown", String),
+    read("symbol", "???", String),
+    read("decimals", 7, Number),
+  ]);
+  return { name, symbol, decimals };
 }
 
 /**
