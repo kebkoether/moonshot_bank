@@ -12,6 +12,17 @@
 
 const REFRESH_INTERVAL_MS = parseInt(process.env.PRICE_MAP_REFRESH_MS || "21600000", 10); // 6h
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
+// After a failed refresh (a 429, a 5xx, no answer), the next try waits: a
+// minute, then twice as long each time, up to an hour, or longer if CoinGecko's
+// Retry-After asks (up to an hour). Every price lookup used to start another
+// full-list request right away: 100 in 2 seconds of a wallet load, which kept
+// the server's IP rate-limited and so blanked /simple/price too.
+const RETRY_MIN_MS = 60_000;
+const RETRY_MAX_MS = 60 * 60_000;
+// The list is several MB. A request (or its body) that hangs is given up on,
+// instead of holding the shared refresh, and every later one, until a restart.
+const REFRESH_TIMEOUT_MS = 60_000;
+const { untilAborted } = require("./until-aborted");
 
 // ── Static seed (snapshot of CoinGecko's Stellar-platform coins) ─────────────
 // Each entry: { coingeckoId, symbol, kind: 'soroban'|'classic', contractId?, code?, issuer? }
@@ -143,6 +154,8 @@ for (const { coingeckoId, code, issuer } of PRICED_AS) {
 
 let lastRefreshTs = 0;
 let refreshInFlight = null;
+let failures = 0;    // failed refreshes in a row
+let nextTryTs = 0;   // after a failure, no automatic try before this
 
 // ── Lookup API ───────────────────────────────────────────────────────────────
 
@@ -195,17 +208,35 @@ function lookupClassic(code, issuer, { strict = false } = {}) {
  *
  * Triggered automatically when lookups occur and the cache is stale.
  */
+// Seconds or an HTTP date, as Retry-After allows; 0 when absent or unreadable.
+function _retryAfterMs(res) {
+  const v = res && res.headers && typeof res.headers.get === "function" ? res.headers.get("retry-after") : null;
+  if (!v) return 0;
+  const ms = /^\d+$/.test(v.trim()) ? Number(v) * 1000 : Date.parse(v) - Date.now();
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+function _failed(why, retryAfterMs = 0) {
+  failures++;
+  const backoff = Math.min(RETRY_MIN_MS * 2 ** (failures - 1), RETRY_MAX_MS);
+  const wait = Math.max(backoff, Math.min(retryAfterMs, RETRY_MAX_MS));
+  nextTryTs = Date.now() + wait;
+  console.error(`[token-price-map] CoinGecko refresh failed (${why}); next try in ${Math.round(wait / 1000)} s`);
+}
+
 async function refreshFromCoinGecko() {
   if (refreshInFlight) return refreshInFlight;
   refreshInFlight = (async () => {
     try {
-      const res = await fetch(`${COINGECKO_API}/coins/list?include_platform=true`);
+      const signal = AbortSignal.timeout(REFRESH_TIMEOUT_MS);
+      const res = await fetch(`${COINGECKO_API}/coins/list?include_platform=true`, { signal });
       if (!res.ok) {
-        console.error(`[token-price-map] CoinGecko refresh HTTP ${res.status}`);
+        _failed(`HTTP ${res.status}`, _retryAfterMs(res));
         return;
       }
-      const all = await res.json();
-      const stellar = all.filter((c) => c.platforms && c.platforms.stellar);
+      const all = await untilAborted(res.json(), signal);
+      if (!Array.isArray(all)) throw new Error("the answer isn't a list");
+      const stellar = all.filter((c) => c && c.platforms && c.platforms.stellar);
       let added = 0;
       for (const c of stellar) {
         const addr = c.platforms.stellar;
@@ -232,9 +263,11 @@ async function refreshFromCoinGecko() {
         }
       }
       lastRefreshTs = Date.now();
+      failures = 0;
+      nextTryTs = 0;
       console.log(`[token-price-map] refreshed: +${added} new entries (total: ${sorobanMap.size} soroban + ${classicMap.size} classic)`);
     } catch (e) {
-      console.error("[token-price-map] refresh error:", e.message);
+      _failed(e.message);
     } finally {
       refreshInFlight = null;
     }
@@ -243,7 +276,8 @@ async function refreshFromCoinGecko() {
 }
 
 function _maybeRefresh() {
-  if (Date.now() - lastRefreshTs > REFRESH_INTERVAL_MS) {
+  const now = Date.now();
+  if (now - lastRefreshTs > REFRESH_INTERVAL_MS && now >= nextTryTs) {
     refreshFromCoinGecko().catch(() => {}); // fire and forget
   }
 }
@@ -261,6 +295,8 @@ function stats() {
     classicByCodeOnly: classicByCodeOnly.size,
     lastRefreshTs,
     lastRefreshAgoMs: lastRefreshTs ? Date.now() - lastRefreshTs : null,
+    failedRefreshes: failures,
+    nextTryInMs: nextTryTs > Date.now() ? nextTryTs - Date.now() : 0,
   };
 }
 
@@ -272,6 +308,13 @@ function knownSorobanContracts() {
   return Array.from(sorobanMap.keys());
 }
 
+function _resetForTests() {
+  lastRefreshTs = 0;
+  refreshInFlight = null;
+  failures = 0;
+  nextTryTs = 0;
+}
+
 module.exports = {
   lookupSoroban,
   lookupClassic,
@@ -280,4 +323,5 @@ module.exports = {
   _maybeRefresh,
   knownSorobanContracts,
   stats,
+  _resetForTests,
 };
